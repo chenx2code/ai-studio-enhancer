@@ -4,7 +4,8 @@
   <p><b>Browser Extension for Google AI Studio</b></p>
   <p><a href="README_zh-CN.md">简体中文</a> · English</p>
   <p>
-    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://img.shields.io/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?logo=googlechrome&logoColor=white" alt="Chrome Web Store Version" /></a>
+    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://custom-icon-badges.demolab.com/badge/dynamic/json?url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fnckipahndddlakbhjiapfhkpmcaehfep&query=%24.version&prefix=v&label=edge%20add-ons&logo=edge-white&logoColor=white&color=0078D7" alt="Microsoft Edge Add-ons Version" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_Policy-Read-lightgrey.svg" alt="Privacy Policy" /></a>
   </p>
@@ -12,7 +13,7 @@
 
 ---
 
-**AI Studio Enhancer** is a Chrome browser extension built for Google AI Studio. It delivers a floating sidebar outline for long conversation navigation, structured Markdown export, seamless 1-click Obsidian sync, terminal-like prompt history recall, and background completion alerts—elevating your conversation archiving, knowledge management, and daily workflows.
+**AI Studio Enhancer** is a browser extension built for Google AI Studio (available for Google Chrome and Microsoft Edge). It delivers a floating sidebar outline for long conversation navigation, structured Markdown export, seamless 1-click Obsidian sync, terminal-like prompt history recall, and background completion alerts—elevating your conversation archiving, knowledge management, and daily workflows.
 
 ---
 
@@ -85,7 +86,7 @@ Free yourself to switch tabs during long generations. Receive native desktop not
 
 ### 6. Personalization Settings Center
 
-Click the extension icon in your Chrome toolbar to open the configuration popup with instant auto-saving.
+Click the extension icon in your browser toolbar to open the configuration popup with instant auto-saving.
 
 * **Export Preferences:** Toggle thought process, original link, account email, and prompt sequence numbers.
 * **Notification Control:** Toggle background generation completion alerts.
@@ -97,33 +98,34 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
 
 ## Installation
 
-This extension supports **Google Chrome** and other Chromium-based browsers (e.g. Microsoft Edge, Brave).
+This extension officially supports **Google Chrome** and **Microsoft Edge**, and is compatible with other Chromium-based browsers (e.g. Brave, Arc).
 
-### Method 1: Chrome Web Store (Recommended)
+### Method 1: Official Extension Stores (Recommended)
 
 The easiest way to install, offering **automatic background updates** without needing Developer Mode:
 
-1. Visit the [AI Studio Enhancer Chrome Web Store Page](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo).
-2. Click **"Add to Chrome"**.
-3. Click the Extensions (puzzle piece) icon in your toolbar and pin **AI Studio Enhancer** for quick access.
+* **Google Chrome:** Visit the [Chrome Web Store](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo) and click **"Add to Chrome"**.
+* **Microsoft Edge:** Visit [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep) and click **"Get"**.
+
+After installing, click the Extensions (puzzle piece) icon in your browser toolbar and pin **AI Studio Enhancer** for quick access.
 
 ---
 
 ### Method 2: Manual Installation from Release (Offline)
 
-If you cannot access the Chrome Web Store or prefer installing manually:
+If you cannot access the official extension stores or prefer installing manually:
 
 1. **Download the ZIP Archive:**
    Go to the [Releases page](https://github.com/chenx2code/ai-studio-enhancer/releases), locate the latest release, and download `ai-studio-enhancer-vX.X.X.zip`.
 2. **Extract Files:**
    Extract the downloaded `.zip` file into a permanent local folder (do not delete or move this folder after installing).
-3. **Load in Chrome:**
-   * Open Chrome and navigate to `chrome://extensions/`.
-   * Enable the **"Developer mode"** toggle in the top-right corner.
-   * Click the **"Load unpacked"** button in the top-left corner.
+3. **Load in Browser:**
+   * Open Chrome (`chrome://extensions/`) or Edge (`edge://extensions/`).
+   * Enable the **"Developer mode"** toggle.
+   * Click the **"Load unpacked"** button.
    * Select the extracted folder containing `manifest.json`.
 4. **Pin to Toolbar:**
-   Click the puzzle icon (Extensions) in Chrome's toolbar, locate **AI Studio Enhancer**, and click the pin icon to keep settings readily accessible.
+   Click the puzzle icon (Extensions) in your browser's toolbar, locate **AI Studio Enhancer**, and click the pin icon to keep settings readily accessible.
 
 ---
 
@@ -134,7 +136,7 @@ If you cannot access the Chrome Web Store or prefer installing manually:
    git clone https://github.com/chenx2code/ai-studio-enhancer.git
    ```
 2. **Load Extension:**
-   Follow step 3 from Method 2 to load the cloned root directory in `chrome://extensions/`.
+   Follow step 3 from Method 2 to load the cloned root directory in `chrome://extensions/` (or `edge://extensions/`).
 
 ---
 
@@ -144,9 +146,9 @@ If you cannot access the Chrome Web Store or prefer installing manually:
   Google AI Studio automatically syncs conversation data to Google Drive in real time. This extension relies on the internal data stream triggered by this auto-save mechanism to capture the complete, lossless conversation history. If you just sent a prompt, wait 1–3 seconds until the cloud save indicator appears near the top (e.g. "Saved to Drive" / cloud icon) before exporting or refreshing the outline.
 
 * **Why does "Export to Obsidian" not open Obsidian?**
-  1-Click Obsidian export requires the Obsidian desktop application installed on your machine. On the first export, Chrome may prompt for permission to open the `obsidian://` protocol; click "Allow".
+  1-Click Obsidian export requires the Obsidian desktop application installed on your machine. On the first export, your browser may prompt for permission to open the `obsidian://` protocol; click "Allow".
 * **Browser Compatibility:**
-  Currently tailored and tested specifically for Google Chrome. Official compatibility for Edge, Firefox, Safari, or other browsers is not yet supported.
+  Officially supports **Google Chrome** and **Microsoft Edge**, and works on most other Chromium-based browsers (e.g. Brave). Official compatibility for Firefox, Safari, or other non-Chromium browsers is not yet supported.
 * **Google AI Studio Interface Changes:**
   The extension depends on Google AI Studio's DOM structure and network responses. Major UI redesigns by Google may affect button placement or outline parsing. If this occurs, please open an Issue and we will update promptly.
 

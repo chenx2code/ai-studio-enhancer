@@ -4,7 +4,8 @@
   <p><b>Google AI Studio 增强浏览器扩展</b></p>
   <p>简体中文 · <a href="README.md">English</a></p>
   <p>
-    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://img.shields.io/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?logo=googlechrome&logoColor=white" alt="Chrome Web Store Version" /></a>
+    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
+    <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://custom-icon-badges.demolab.com/badge/dynamic/json?url=https%3A%2F%2Fmicrosoftedge.microsoft.com%2Faddons%2Fgetproductdetailsbycrxid%2Fnckipahndddlakbhjiapfhkpmcaehfep&query=%24.version&prefix=v&label=edge%20add-ons&logo=edge-white&logoColor=white&color=0078D7" alt="Microsoft Edge Add-ons Version" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_Policy-Read-lightgrey.svg" alt="Privacy Policy" /></a>
   </p>
@@ -12,7 +13,7 @@
 
 ---
 
-AI Studio Enhancer 是一款专为 Google AI Studio 设计的 Chrome 浏览器扩展，提供长对话侧边栏目录导航、结构化 Markdown 导出、Obsidian 一键同步、终端式提问回溯以及后台生成通知等功能，显著提升对话管理、内容沉淀与日常交互体验。
+AI Studio Enhancer 是一款专为 Google AI Studio 设计的浏览器扩展（支持 Google Chrome 与 Microsoft Edge），提供长对话侧边栏目录导航、结构化 Markdown 导出、Obsidian 一键同步、终端式提问回溯以及后台生成通知等功能，显著提升对话管理、内容沉淀与日常交互体验。
 
 ---
 
@@ -97,33 +98,34 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
 
 ## 安装方法
 
-本扩展支持 **Google Chrome** 及主流 Chromium 内核浏览器（如 Microsoft Edge、Brave 等）。
+本扩展官方支持 **Google Chrome** 与 **Microsoft Edge**，同时兼容其他主流 Chromium 内核浏览器（如 Brave、Arc 等）。
 
-### 方法一：从 Chrome Web Store 安装（推荐）
+### 方法一：从官方应用商店安装（推荐）
 
 最便捷的安装方式，无需开启开发者模式，且后续支持跟随商店**自动静默更新**：
 
-1. 前往 [Chrome 网上应用店 - AI Studio Enhancer](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo)。
-2. 点击 **“添加至 Chrome”** (Add to Chrome)。
-3. 在浏览器工具栏中点击拼图图标（扩展程序），找到 **AI Studio Enhancer** 并点击图钉固定，方便随时查看状态与配置。
+* **Google Chrome：** 前往 [Chrome 网上应用店](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo)，点击 **“添加至 Chrome”** (Add to Chrome)。
+* **Microsoft Edge：** 前往 [Microsoft Edge 外接程序商店](https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep)，点击 **“获取”** (Get)。
+
+安装完成后，在浏览器工具栏中点击拼图图标（扩展程序），找到 **AI Studio Enhancer** 并点击图钉固定，方便随时查看状态与配置。
 
 ---
 
 ### 方法二：从 Release 离线安装（无法访问商店时）
 
-如果网络环境无法直接访问 Chrome 应用店，可下载离线包手动安装：
+如果网络环境无法直接访问官方应用商店，可下载离线包手动安装：
 
 1. **下载 ZIP 压缩包：**
    访问本项目的 [Releases 页面](https://github.com/chenx2code/ai-studio-enhancer/releases)，找到最新版本并下载 `ai-studio-enhancer-vX.X.X.zip`。
 2. **解压文件：**
    将下载的 `.zip` 文件解压到一个固定的本地文件夹中（请勿解压后移动或删除该文件夹）。
-3. **在 Chrome 中加载扩展：**
-   * 打开 Chrome 浏览器，在地址栏输入 `chrome://extensions/` 并按回车。
+3. **在浏览器中加载扩展：**
+   * 打开 Chrome（`chrome://extensions/`）或 Edge（`edge://extensions/`）。
    * 打开页面右上角的**“开发者模式 (Developer mode)”**开关。
-   * 点击左上角的**“加载已解压的扩展程序 (Load unpacked)”**按钮。
+   * 点击**“加载已解压的扩展程序 (Load unpacked)”**按钮。
    * 在弹出的文件选择器中，选中刚解压出的文件夹（确保该目录下直接包含 `manifest.json`）。
 4. **固定到工具栏：**
-   点击 Chrome 右上角的拼图图标（扩展管理），找到 **AI Studio Enhancer** 并点击图钉图标，将其固定在浏览器工具栏以便随时打开设置。
+   点击浏览器右上角的拼图图标（扩展管理），找到 **AI Studio Enhancer** 并点击图钉图标，将其固定在浏览器工具栏以便随时打开设置。
 
 ---
 
@@ -134,7 +136,7 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
    git clone https://github.com/chenx2code/ai-studio-enhancer.git
    ```
 2. **加载扩展：**
-   参照“方法二”中的步骤 3，在 `chrome://extensions/` 中选择克隆下来的项目根目录即可。
+   参照“方法二”中的步骤 3，在 `chrome://extensions/`（或 `edge://extensions/`）中选择克隆下来的项目根目录即可。
 
 ---
 
@@ -144,9 +146,9 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
   Google AI Studio 会实时将对话内容自动同步至 Google Drive。本扩展依赖自动保存时触发的内部数据流来捕获完整、无损的对话历史。如果刚刚完成提问，请等待 1~3 秒直到页面顶部出现云端保存状态（如 "Saved to Drive" / 云端图标）后再点击导出或刷新目录。
 
 * **点击“导出至 Obsidian”后没有唤起软件？**
-  一键导出功能依赖本机已安装的 Obsidian 客户端。如果是首次使用，Chrome 可能会弹出“是否允许打开 Obsidian”的系统授权提示，点击“允许”即可。
+  一键导出功能依赖本机已安装的 Obsidian 客户端。如果是首次使用，浏览器可能会弹出“是否允许打开 Obsidian”的系统授权提示，点击“允许”即可。
 * **浏览器兼容性说明：**
-  当前版本专为 Google Chrome 深度定制和测试，暂未对 Edge、Firefox、Safari 或其他浏览器进行官方适配。
+  当前版本官方支持并适配 **Google Chrome** 与 **Microsoft Edge**（同时兼容大多数 Chromium 内核浏览器，如 Brave）；暂未对 Firefox、Safari 等非 Chromium 浏览器进行官方适配。
 * **网页结构变动风险：**
   本扩展依赖 Google AI Studio 当前的前端 DOM 结构与内部网络响应。如果 Google 官方进行了重大界面改版，可能会导致部分按钮或目录定位失效。遇此情况欢迎提交 Issue，我们将第一时间跟进更新。
 
