@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/chenx2code/ai-studio-enhancer/master/icons/icon128.png" width="100" alt="AI Studio Enhancer Logo" />
   <h1>AI Studio Enhancer</h1>
-  <p><b>Google AI Studio 对话目录、Markdown 下载与 Obsidian 导出扩展</b></p>
+  <p><b>Google AI Studio 对话目录、Markdown 下载与 Obsidian 导出</b></p>
   <p>简体中文 · <a href="README.md">English</a></p>
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
