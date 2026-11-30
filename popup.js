@@ -25,7 +25,7 @@ const I18N_STRINGS = {
     promptNumberTitle: '包含提问序号',
     promptNumberDesc: '在导出的每个提问标题前添加轮次序号（如：## 1.）',
     notificationSectionTitle: '通知提醒',
-    notificationsTitle: '桌面通知',
+    notificationsTitle: '后台回复提醒',
     notificationsDesc: '生成完毕时发送通知（仅后台标签触发）',
     obsidianSectionTitle: 'Obsidian 设置',
     obsidianPromptFolderTitle: '导出前询问目标文件夹',

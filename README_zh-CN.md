@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/chenx2code/ai-studio-enhancer/master/icons/icon128.png" width="100" alt="AI Studio Enhancer Logo" />
   <h1>AI Studio Enhancer</h1>
-  <p><b>Google AI Studio 增强浏览器扩展</b></p>
+  <p><b>Google AI Studio 对话目录、Markdown 下载与 Obsidian 导出扩展</b></p>
   <p>简体中文 · <a href="README.md">English</a></p>
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
@@ -13,7 +13,7 @@
 
 ---
 
-AI Studio Enhancer 是一款专为 Google AI Studio 设计的浏览器扩展（支持 Google Chrome 与 Microsoft Edge），提供长对话侧边栏目录导航、结构化 Markdown 导出、Obsidian 一键同步、终端式提问回溯以及后台生成通知等功能，显著提升对话管理、内容沉淀与日常交互体验。
+AI Studio Enhancer 是一款专为 Google AI Studio 设计的浏览器扩展（支持 Google Chrome 与 Microsoft Edge），提供长对话侧边栏目录导航、结构化 Markdown 下载、Obsidian 一键同步、终端式提问回溯以及后台回复提醒等功能，显著提升对话管理、内容沉淀与日常交互体验。
 
 ---
 
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
 
 ---
 
-### 2. Markdown 格式导出
+### 2. Markdown 下载
 
 一键将长对话转录为结构清晰、排版规范的 `.md` 文件，完整支持代码块、表格、数学公式与附件信息。
 
@@ -64,23 +64,23 @@ https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
 
 ---
 
-### 4. 终端式提问历史回溯
+### 4. 终端式提问回溯
 
 把终端命令行极度顺手的 `ArrowUp` / `ArrowDown` 体验带入 AI Studio 输入框，轻松调出曾经发过的 Prompt。
 
 * **快速翻阅：** 在输入框中按下上箭头连续查看历史提问，按下箭头向前翻阅。
-* **智能防误触：** 仅当光标位于输入框最前（索引 0）时按 `ArrowUp` 才会触发历史回溯模式；正常多行编辑、按左右键移动光标或鼠标点击时立刻自动退出，绝不干扰正常打字。
-* **未发送草稿保护：** 若当前输入框已有未发出的内容，进入历史模式时会被自动暂存为草稿；只需按 `ArrowDown` 回到底部即可完美还原草稿。
+* **智能防误触：** 仅当光标位于输入框最前（索引 0）时按 `ArrowUp` 才会触发提问回溯模式；正常多行编辑、按左右键移动光标或鼠标点击时立刻自动退出，绝不干扰正常打字。
+* **未发送草稿保护：** 若当前输入框已有未发出的内容，进入提问回溯模式时会被自动暂存为草稿；只需按 `ArrowDown` 回到底部即可完美还原草稿。
 
 ---
 
-### 5. 智能后台桌面通知
+### 5. 智能后台回复提醒
 
-在生成长文本或深度思考内容时放心切换标签页，AI 生成完毕后自动接收系统原生桌面通知。
+在生成长文本或深度思考内容时放心切换标签页，AI 生成完毕后自动接收后台回复提醒。
 
-* **生成完成提醒：** 当模型完成整段回复后发送系统原生通知，点击通知可直接切换回对应标签页。
+* **生成完成提醒：** 当模型完成整段回复后发送后台回复提醒，点击提醒可直接切换回对应标签页。
 * **智能离开检测：** 仅在用户离开当前页面（如切换至其他标签页、最小化窗口或在其他屏幕工作）时才会触发，正视页面时绝不弹窗打扰。
-* **会话标题感知：** 通知卡片包含当前对话的标题，多开任务时一目了然。
+* **会话标题感知：** 提醒卡片包含当前对话的标题，多开任务时一目了然。
 
 ---
 
@@ -89,7 +89,7 @@ https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
 点击浏览器工具栏中的扩展图标，即可呼出设置面板，所有配置实时自动生效。
 
 * **导出偏好控制：** 自由开关思考过程、对话原链接、账号邮箱与提问轮次序号。
-* **后台通知开关：** 随时开启或关闭生成完成桌面通知。
+* **后台回复提醒开关：** 随时开启或关闭生成完成后的后台回复提醒。
 * **Obsidian 行为配置：** 切换是否在导出前询问目标文件夹、设定默认目标路径及 Obsidian Vault 仓库名称。
 
 https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
@@ -107,7 +107,7 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
 * **Google Chrome：** 前往 [Chrome 网上应用店](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo)，点击 **“添加至 Chrome”** (Add to Chrome)。
 * **Microsoft Edge：** 前往 [Microsoft Edge 外接程序商店](https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep)，点击 **“获取”** (Get)。
 
-安装完成后，在浏览器工具栏中点击拼图图标（扩展程序），找到 **AI Studio Enhancer** 并点击图钉固定，方便随时查看状态与配置。
+安装完成后，在浏览器工具栏中点击拼图图标（扩展程序），找到 **Google AI Studio 对话目录...**（蓝底加号图标）并点击图钉固定，方便随时查看状态与配置。
 
 ---
 
@@ -125,7 +125,7 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
    * 点击**“加载已解压的扩展程序 (Load unpacked)”**按钮。
    * 在弹出的文件选择器中，选中刚解压出的文件夹（确保该目录下直接包含 `manifest.json`）。
 4. **固定到工具栏：**
-   点击浏览器右上角的拼图图标（扩展管理），找到 **AI Studio Enhancer** 并点击图钉图标，将其固定在浏览器工具栏以便随时打开设置。
+   点击浏览器右上角的拼图图标（扩展管理），找到 **Google AI Studio 对话目录...**（蓝底加号图标）并点击图钉，将其固定在浏览器工具栏以便随时打开设置。
 
 ---
 
