@@ -107,7 +107,7 @@ The easiest way to install, offering **automatic background updates** without ne
 * **Google Chrome:** Visit the [Chrome Web Store](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo) and click **"Add to Chrome"**.
 * **Microsoft Edge:** Visit [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep) and click **"Get"**.
 
-After installing, click the Extensions (puzzle piece) icon in your browser toolbar and pin **AI Studio Enhancer** for quick access.
+After installing, click the Extensions (puzzle piece) icon in your browser toolbar and pin **Chat Outline for Google AI Studio...** for quick access.
 
 ---
 
@@ -125,7 +125,7 @@ If you cannot access the official extension stores or prefer installing manually
    * Click the **"Load unpacked"** button.
    * Select the extracted folder containing `manifest.json`.
 4. **Pin to Toolbar:**
-   Click the puzzle icon (Extensions) in your browser's toolbar, locate **AI Studio Enhancer**, and click the pin icon to keep settings readily accessible.
+   Click the puzzle icon (Extensions) in your browser's toolbar, locate **Chat Outline for Google AI Studio...**, and click the pin icon to keep settings readily accessible.
 
 ---
 

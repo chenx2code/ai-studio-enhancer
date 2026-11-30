@@ -1,11 +1,19 @@
 {
   "extensionName": {
-    "message": "AI Studio Enhancer",
-    "description": "The name of the extension."
+    "message": "Chat Outline for Google AI Studio: Markdown/Obsidian Export & Notifications",
+    "description": "Store ASO title (75/75 chars)."
+  },
+  "extensionShortName": {
+    "message": "AI Studio+",
+    "description": "Short name for narrow UI spaces (10/12 chars)."
+  },
+  "extensionActionTitle": {
+    "message": "Outline & Export for Google AI Studio",
+    "description": "Hover tooltip on the browser toolbar icon."
   },
   "extensionDescription": {
-    "message": "Boost Google AI Studio with one-click Obsidian & Markdown export, chat outline, prompt history, and desktop notifications.",
-    "description": "The description of the extension."
+    "message": "100% local, open-source toolkit: table of contents (TOC) to navigate chats, save LaTeX, code & thinking, prompt history & alerts.",
+    "description": "Complementary store summary (129/132 chars)."
   },
   "tooltipDownloadMarkdown": {
     "message": "Download conversation as Markdown (.md)",
