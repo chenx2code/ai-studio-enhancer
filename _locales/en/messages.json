@@ -12,8 +12,8 @@
     "description": "Hover tooltip on the browser toolbar icon."
   },
   "extensionDescription": {
-    "message": "100% local, open-source toolkit: table of contents (TOC) to navigate chats, save LaTeX, code & thinking, prompt history & alerts.",
-    "description": "Complementary store summary (129/132 chars)."
+    "message": "Boost Google AI Studio with sidebar TOC navigation, 1-click save to Markdown & Obsidian, prompt history, and desktop notifications.",
+    "description": "Store short description (131/132 chars)."
   },
   "tooltipDownloadMarkdown": {
     "message": "Download conversation as Markdown (.md)",
