@@ -9,7 +9,7 @@ const DEFAULT_SETTINGS = {
   enableNotifications: true,
   obsidianFolder: 'AI Studio',
   obsidianVault: '',
-  obsidianPromptFolder: false
+  obsidianPromptFolder: true
 };
 
 // UI localization strings fallback
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (accountToggle) accountToggle.checked = localStorage.getItem('includeAccount') === 'true';
       if (promptNumberToggle) promptNumberToggle.checked = localStorage.getItem('includePromptNumber') !== 'false';
       if (notificationsToggle) notificationsToggle.checked = localStorage.getItem('enableNotifications') !== 'false';
-      const isPrompt = localStorage.getItem('obsidianPromptFolder') === 'true';
+      const isPrompt = localStorage.getItem('obsidianPromptFolder') !== 'false';
       if (obsidianPromptFolder) obsidianPromptFolder.checked = isPrompt;
       if (obsidianFolder) obsidianFolder.value = localStorage.getItem('obsidianFolder') || DEFAULT_SETTINGS.obsidianFolder;
       if (obsidianVault) obsidianVault.value = localStorage.getItem('obsidianVault') || DEFAULT_SETTINGS.obsidianVault;
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
       includeAccount: accountToggle ? accountToggle.checked : DEFAULT_SETTINGS.includeAccount,
       includePromptNumber: promptNumberToggle ? promptNumberToggle.checked : DEFAULT_SETTINGS.includePromptNumber,
       enableNotifications: notificationsToggle ? notificationsToggle.checked : DEFAULT_SETTINGS.enableNotifications,
-      obsidianPromptFolder: obsidianPromptFolder ? obsidianPromptFolder.checked : false,
+      obsidianPromptFolder: obsidianPromptFolder ? obsidianPromptFolder.checked : DEFAULT_SETTINGS.obsidianPromptFolder,
       obsidianFolder: obsidianFolder ? obsidianFolder.value.trim() || 'AI Studio' : 'AI Studio',
       obsidianVault: obsidianVault ? obsidianVault.value.trim() : ''
     };

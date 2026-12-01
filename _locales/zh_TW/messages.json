@@ -1,0 +1,254 @@
+{
+  "extensionName": {
+    "message": "Google AI Studio 對話目錄、Markdown 下載、Obsidian 匯出、提問回溯與回覆通知",
+    "description": "應用程式商店主標題（55/75 字元）。"
+  },
+  "extensionShortName": {
+    "message": "AI Studio+",
+    "description": "窄版介面短名稱（10/12 字元）。"
+  },
+  "extensionActionTitle": {
+    "message": "Google AI Studio 目錄與匯出",
+    "description": "瀏覽器工具列圖示提示文字（22 字元）。"
+  },
+  "extensionDescription": {
+    "message": "專為 Google AI Studio 打造的本機效率擴充功能：支援長對話側邊欄大綱與快速導覽、一鍵儲存並備份聊天紀錄為 Markdown 與 Obsidian（可選思考過程）、輸入框上下鍵重複使用歷史提示詞，以及背景分頁回覆完成時自動提醒。",
+    "description": "應用程式商店簡短說明（121/132 字元）。"
+  },
+  "tooltipDownloadMarkdown": {
+    "message": "將對話下載為 Markdown 格式 (.md)",
+    "description": "下載按鈕的提示文字。"
+  },
+  "tooltipCopyMarkdown": {
+    "message": "將對話下載為 Markdown 格式 (.md)",
+    "description": "下載按鈕的備用兜底提示文字（與下載功能一致）。"
+  },
+  "promptTitleDefault": {
+    "message": "未命名對話",
+    "description": "若對話尚未命名時使用的預設標題。"
+  },
+  "errorNoDataSource": {
+    "message": "無法取得對話資料來源！",
+    "description": "指令碼找不到對話資料時顯示的錯誤訊息。"
+  },
+  "successCopied": {
+    "message": "已成功複製對話！",
+    "description": "對話成功複製到剪貼簿後顯示的提示訊息。"
+  },
+  "tooltipCatalog": {
+    "message": "開啟或關閉對話目錄",
+    "description": "對話目錄切換按鈕的提示文字。"
+  },
+  "catalogHeader": {
+    "message": "對話目錄",
+    "description": "對話目錄面板的標題文字。"
+  },
+  "catalogEmptyState": {
+    "message": "尚無對話內容",
+    "description": "目錄為空或尚無使用者提問時顯示的訊息。"
+  },
+  "catalogEmptyTitle": {
+    "message": "尚無對話內容",
+    "description": "空狀態標題。"
+  },
+  "catalogEmptyDesc": {
+    "message": "送出訊息後，目錄將自動建立",
+    "description": "空狀態說明。"
+  },
+  "closeCatalogTitle": {
+    "message": "關閉目錄",
+    "description": "關閉目錄面板按鈕的提示文字。"
+  },
+  "imageLabel": {
+    "message": "圖片",
+    "description": "圖片附件類型標籤。"
+  },
+  "fileLabel": {
+    "message": "檔案",
+    "description": "檔案附件類型標籤。"
+  },
+  "tooltipScrollToBottom": {
+    "message": "捲動至底部",
+    "description": "捲動至底部按鈕的提示文字。"
+  },
+  "popupTitle": {
+    "message": "設定",
+    "description": "擴充功能彈出視窗的標題。"
+  },
+  "exportSectionTitle": {
+    "message": "匯出偏好設定",
+    "description": "彈出視窗中匯出偏好設定區塊的標題。"
+  },
+  "notificationSectionTitle": {
+    "message": "通知設定",
+    "description": "彈出視窗中通知設定區塊的標題。"
+  },
+  "settingIncludeThoughtsTitle": {
+    "message": "思考過程",
+    "description": "包含思考過程選項的標題。"
+  },
+  "settingIncludeThoughtsDesc": {
+    "message": "匯出模型的思考與推理過程",
+    "description": "包含思考過程選項的說明。"
+  },
+  "settingIncludeThoughts": {
+    "message": "匯出時包含模型思考過程",
+    "description": "彈出視窗中切換開關的標籤文字。"
+  },
+  "originalConversation": {
+    "message": "原始對話連結",
+    "description": "附加在匯出內容結尾的原始對話連結標籤。"
+  },
+  "accountInfo": {
+    "message": "帳戶",
+    "description": "匯出內容中帳戶資訊的標籤。"
+  },
+  "promptLabel": {
+    "message": "使用者提問",
+    "description": "匯出內容中引用完整提問的標籤。"
+  },
+  "settingIncludeLinkTitle": {
+    "message": "對話連結",
+    "description": "包含對話連結選項的標題。"
+  },
+  "settingIncludeLinkDesc": {
+    "message": "匯出時附上原始對話連結",
+    "description": "包含對話連結選項的說明。"
+  },
+  "settingIncludeLink": {
+    "message": "匯出時包含原始對話連結",
+    "description": "彈出視窗中切換開關的標籤文字。"
+  },
+  "settingIncludeAccountTitle": {
+    "message": "帳戶電子郵件",
+    "description": "包含帳戶電子郵件選項的標題。"
+  },
+  "settingIncludeAccountDesc": {
+    "message": "匯出時附上目前的帳戶電子郵件",
+    "description": "包含帳戶電子郵件選項的說明。"
+  },
+  "settingIncludeAccount": {
+    "message": "匯出時包含目前帳戶電子郵件",
+    "description": "彈出視窗中切換開關的標籤文字。"
+  },
+  "settingIncludePromptNumberTitle": {
+    "message": "提問序號",
+    "description": "包含提問序號選項的標題。"
+  },
+  "settingIncludePromptNumberDesc": {
+    "message": "在提問標題前加上序號（如 ## 1.）",
+    "description": "包含提問序號選項的說明。"
+  },
+  "settingIncludePromptNumber": {
+    "message": "匯出時在提問標題前加上序號",
+    "description": "彈出視窗中切換開關的標籤文字。"
+  },
+  "settingEnableNotificationsTitle": {
+    "message": "背景回覆通知",
+    "description": "背景回覆通知選項的標題。"
+  },
+  "settingEnableNotificationsDesc": {
+    "message": "回覆完成時發送通知（僅於背景分頁觸發）",
+    "description": "背景回覆通知選項的說明。"
+  },
+  "settingEnableNotifications": {
+    "message": "回覆完成時發送背景通知（僅於背景分頁觸發）",
+    "description": "彈出視窗中切換開關的標籤文字。"
+  },
+  "autoSaveText": {
+    "message": "變更已自動儲存",
+    "description": "彈出視窗底部顯示自動儲存的狀態文字。"
+  },
+  "savedFeedback": {
+    "message": "設定已儲存",
+    "description": "儲存設定時的回饋文字。"
+  },
+  "notificationTitle": {
+    "message": "回覆已完成",
+    "description": "系統通知的標題。"
+  },
+  "notificationMessage": {
+    "message": "Google AI Studio 已完成回覆。",
+    "description": "系統通知的內文。"
+  },
+  "thoughtProcess": {
+    "message": "思考過程",
+    "description": "匯出內容中思考過程區塊的標籤。"
+  },
+  "untitledPrompt": {
+    "message": "未命名提問",
+    "description": "無文字且無附件時的預設提問標題。"
+  },
+  "tooltipObsidian": {
+    "message": "一鍵匯出至 Obsidian",
+    "description": "匯出至 Obsidian 按鈕的提示文字。"
+  },
+  "obsidianSectionTitle": {
+    "message": "Obsidian 設定",
+    "description": "彈出視窗中 Obsidian 設定區塊的標題。"
+  },
+  "obsidianPromptFolderTitle": {
+    "message": "匯出前詢問目標資料夾",
+    "description": "是否每次匯出前詢問目標資料夾的選項標題。"
+  },
+  "obsidianPromptFolderDesc": {
+    "message": "每次匯出時跳出視窗選擇目標資料夾",
+    "description": "是否每次匯出前詢問目標資料夾的選項說明。"
+  },
+  "obsidianFolderTitle": {
+    "message": "預設目標資料夾",
+    "description": "預設目標資料夾選項標題。"
+  },
+  "obsidianFolderDesc": {
+    "message": "關閉上方開關時直接匯出至此資料夾",
+    "description": "預設目標資料夾選項說明。"
+  },
+  "obsidianVaultTitle": {
+    "message": "保管庫（Vault）名稱",
+    "description": "Obsidian 保管庫名稱選項標題（採用 Obsidian 繁中官方譯名）。"
+  },
+  "obsidianVaultDesc": {
+    "message": "留空時將直接建立於目前開啟的保管庫",
+    "description": "Obsidian 保管庫名稱選項說明。"
+  },
+  "obsidianModalTitle": {
+    "message": "匯出至 Obsidian",
+    "description": "確認匯出彈出視窗的標題。"
+  },
+  "obsidianModalFolderLabel": {
+    "message": "目標資料夾",
+    "description": "視窗中目標資料夾輸入框標籤。"
+  },
+  "obsidianModalFolderPlaceholder": {
+    "message": "例如：AI Studio 或 Work/AI",
+    "description": "視窗中目標資料夾輸入框提示文字。"
+  },
+  "obsidianModalTitleLabel": {
+    "message": "筆記標題",
+    "description": "視窗中筆記標題輸入框標籤。"
+  },
+  "obsidianModalRecentLabel": {
+    "message": "最近使用的資料夾：",
+    "description": "視窗中最近使用資料夾歷史標籤前綴。"
+  },
+  "obsidianModalSetDefault": {
+    "message": "設為預設資料夾且不再詢問",
+    "description": "視窗中記住預設資料夾的核取方塊文字。"
+  },
+  "obsidianLoading": {
+    "message": "正在匯出至 Obsidian...",
+    "description": "匯出至 Obsidian 進行中的狀態文字。"
+  },
+  "obsidianSuccess": {
+    "message": "已匯出至 Obsidian！",
+    "description": "成功匯出至 Obsidian 後的狀態文字。"
+  },
+  "cancelBtn": {
+    "message": "取消",
+    "description": "取消按鈕文字。"
+  },
+  "confirmExportBtn": {
+    "message": "確認匯出",
+    "description": "確認匯出按鈕文字。"
+  }
+}

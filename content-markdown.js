@@ -218,11 +218,21 @@
   }
 
   /**
+   * Return the localized placeholder text for an empty model turn.
+   */
+  function getEmptyResponseText(isChinese) {
+    if (!isChinese) return '*(No response)*';
+    const Utils = global.__AIStudioEnhancer__.Utils;
+    const localeKey = Utils && typeof Utils.getLocaleVariant === 'function' ? Utils.getLocaleVariant() : 'zh';
+    return localeKey === 'zh_TW' ? '*(無回覆內容)*' : '*(无回答内容)*';
+  }
+
+  /**
    * Format model response, preserving thinking process if enabled, and demoting headings to H3+.
    */
   function formatModelTurn(round, includeThoughts, isChinese) {
     if (!round.modelTurns || round.modelTurns.length === 0) {
-      return isChinese ? '*(无回答内容)*' : '*(No response)*';
+      return getEmptyResponseText(isChinese);
     }
 
     const parts = [];
@@ -270,7 +280,7 @@
       if (content) {
         parts.push(demoteAIHeadings(content));
       } else {
-        parts.push(isChinese ? '*(无回答内容)*' : '*(No response)*');
+        parts.push(getEmptyResponseText(isChinese));
       }
     }
 
