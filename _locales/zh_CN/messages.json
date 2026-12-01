@@ -12,8 +12,8 @@
     "description": "浏览器工具栏图标悬停提示（22 字符）。"
   },
   "extensionDescription": {
-    "message": "专为 Google AI Studio 打造的本地效率插件：支持长对话侧边栏大纲与快速跳转、一键保存并备份聊天记录为 Markdown 与 Obsidian（可选思考过程）、输入框上下键复用历史提示词，以及切后台生成完成自动通知。",
-    "description": "应用商店简短描述（115/132 字符）。"
+    "message": "增强 Google AI Studio 使用体验：提供长对话侧边栏大纲与快速跳转，支持一键保存并备份聊天记录为 Markdown 与 Obsidian（可选包含思考过程）、输入框上下键复用历史提示词，并在后台生成完成时自动通知。",
+    "description": "应用商店简短描述（114/132 字符）。"
   },
   "tooltipDownloadMarkdown": {
     "message": "下载对话为 Markdown 格式 (.md)",
