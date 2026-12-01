@@ -84,7 +84,7 @@
     "description": "弹窗中通知设置区域的标题。"
   },
   "settingIncludeThoughtsTitle": {
-    "message": "包含思考过程",
+    "message": "思考过程",
     "description": "包含思考过程选项的标题。"
   },
   "settingIncludeThoughtsDesc": {
@@ -108,7 +108,7 @@
     "description": "导出的 Markdown 中引用完整提问的标签。"
   },
   "settingIncludeLinkTitle": {
-    "message": "包含对话链接",
+    "message": "对话链接",
     "description": "包含对话链接选项的标题。"
   },
   "settingIncludeLinkDesc": {
@@ -120,7 +120,7 @@
     "description": "弹窗中切换开关的标签文本。"
   },
   "settingIncludeAccountTitle": {
-    "message": "包含账号邮箱",
+    "message": "账号邮箱",
     "description": "包含账号邮箱选项的标题。"
   },
   "settingIncludeAccountDesc": {
@@ -132,7 +132,7 @@
     "description": "弹窗中切换开关的标签文本。"
   },
   "settingIncludePromptNumberTitle": {
-    "message": "包含提问序号",
+    "message": "提问序号",
     "description": "包含提问序号选项的标题。"
   },
   "settingIncludePromptNumberDesc": {
