@@ -224,6 +224,7 @@
     const Utils = global.__AIStudioEnhancer__.Utils;
     const localeKey = Utils && typeof Utils.getLocaleVariant === 'function' ? Utils.getLocaleVariant() : 'en';
     if (localeKey === 'ja') return '*(応答なし)*';
+    if (localeKey === 'ko') return '*(응답 없음)*';
     if (!isChinese) return '*(No response)*';
     return localeKey === 'zh_TW' ? '*(無回覆內容)*' : '*(无回答内容)*';
   }

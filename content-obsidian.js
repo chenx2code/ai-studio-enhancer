@@ -51,6 +51,20 @@
       confirmExportBtn: 'エクスポート',
       closeTitle: '閉じる'
     },
+    ko: {
+      obsidianIdle: 'Obsidian으로 내보내기',
+      obsidianLoading: 'Obsidian으로 내보내는 중...',
+      obsidianSuccess: 'Obsidian으로 내보냈습니다',
+      obsidianModalTitle: 'Obsidian으로 내보내기',
+      obsidianModalFolderLabel: '저장 폴더',
+      obsidianModalFolderPlaceholder: '예: AI Studio 또는 Work/AI',
+      obsidianModalTitleLabel: '노트 제목',
+      obsidianModalRecentLabel: '최근 폴더:',
+      obsidianModalSetDefault: '기본 폴더로 설정하고 다시 묻지 않기',
+      cancelBtn: '취소',
+      confirmExportBtn: '내보내기',
+      closeTitle: '닫기'
+    },
     en: {
       obsidianIdle: 'Export conversation to Obsidian',
       obsidianLoading: 'Exporting to Obsidian...',
