@@ -37,6 +37,20 @@
       confirmExportBtn: '確認匯出',
       closeTitle: '關閉'
     },
+    ja: {
+      obsidianIdle: 'Obsidian にエクスポート',
+      obsidianLoading: 'Obsidian にエクスポート中…',
+      obsidianSuccess: 'Obsidian にエクスポートしました',
+      obsidianModalTitle: 'Obsidian にエクスポート',
+      obsidianModalFolderLabel: '保存先フォルダ',
+      obsidianModalFolderPlaceholder: '例：AI Studio または Work/AI',
+      obsidianModalTitleLabel: 'ノートタイトル',
+      obsidianModalRecentLabel: '最近使ったフォルダ：',
+      obsidianModalSetDefault: 'デフォルトフォルダに設定して次回から確認しない',
+      cancelBtn: 'キャンセル',
+      confirmExportBtn: 'エクスポート',
+      closeTitle: '閉じる'
+    },
     en: {
       obsidianIdle: 'Export conversation to Obsidian',
       obsidianLoading: 'Exporting to Obsidian...',

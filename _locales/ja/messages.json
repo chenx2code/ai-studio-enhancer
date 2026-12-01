@@ -1,0 +1,254 @@
+{
+  "extensionName": {
+    "message": "Google AI Studio 目次・Markdown ダウンロード・Obsidian エクスポート・プロンプト履歴・完了通知",
+    "description": "ストア用メインタイトル（64/75 文字）。"
+  },
+  "extensionShortName": {
+    "message": "AI Studio+",
+    "description": "狭い UI 領域用の短縮名（10/12 文字）。"
+  },
+  "extensionActionTitle": {
+    "message": "Google AI Studio 目次・エクスポート",
+    "description": "ブラウザツールバーのホバーツールチップ（26 文字）。"
+  },
+  "extensionDescription": {
+    "message": "Google AI Studio を快適にする拡張機能。サイドバーの会話アウトライン表示、チャットの Markdown・Obsidian へのワンクリック保存・書き出し（思考プロセス出力可）、上下キーでの履歴再利用、バックグラウンド時のデスクトップ通知に対応。",
+    "description": "ストア用短い説明（130/132 文字）。"
+  },
+  "tooltipDownloadMarkdown": {
+    "message": "会話を Markdown (.md) でダウンロード",
+    "description": "ダウンロードボタンのツールチップ。"
+  },
+  "tooltipCopyMarkdown": {
+    "message": "会話を Markdown (.md) でダウンロード",
+    "description": "ダウンロードボタンの予備ツールチップ（ダウンロード専用仕様に統一）。"
+  },
+  "promptTitleDefault": {
+    "message": "無題の会話",
+    "description": "タイトル未設定時のデフォルト会話タイトル。"
+  },
+  "errorNoDataSource": {
+    "message": "会話データを取得できませんでした",
+    "description": "会話データが見つからない場合のエラーメッセージ。"
+  },
+  "successCopied": {
+    "message": "会話をコピーしました",
+    "description": "クリップボードへのコピー完了メッセージ。"
+  },
+  "tooltipCatalog": {
+    "message": "会話の目次を表示 / 非表示",
+    "description": "目次パネル切り替えボタンのツールチップ。"
+  },
+  "catalogHeader": {
+    "message": "会話の目次",
+    "description": "目次パネルのヘッダータイトル。"
+  },
+  "catalogEmptyState": {
+    "message": "まだ会話がありません",
+    "description": "目次が空またはユーザープロンプトがない場合の表示。"
+  },
+  "catalogEmptyTitle": {
+    "message": "まだ会話がありません",
+    "description": "空状態のタイトル。"
+  },
+  "catalogEmptyDesc": {
+    "message": "プロンプトを送信すると自動的に表示されます",
+    "description": "空状態の説明文。"
+  },
+  "closeCatalogTitle": {
+    "message": "目次を閉じる",
+    "description": "目次パネルを閉じるボタンのツールチップ。"
+  },
+  "imageLabel": {
+    "message": "画像",
+    "description": "画像添付の種別ラベル。"
+  },
+  "fileLabel": {
+    "message": "ファイル",
+    "description": "ファイル添付の種別ラベル。"
+  },
+  "tooltipScrollToBottom": {
+    "message": "最下部へスクロール",
+    "description": "最下部スクロールボタンのツールチップ。"
+  },
+  "popupTitle": {
+    "message": "設定",
+    "description": "拡張機能ポップアップのタイトル。"
+  },
+  "exportSectionTitle": {
+    "message": "エクスポート設定",
+    "description": "ポップアップ内のエクスポート設定セクション見出し。"
+  },
+  "notificationSectionTitle": {
+    "message": "通知設定",
+    "description": "ポップアップ内の通知設定セクション見出し。"
+  },
+  "settingIncludeThoughtsTitle": {
+    "message": "思考プロセス",
+    "description": "思考プロセス設定のタイトル。"
+  },
+  "settingIncludeThoughtsDesc": {
+    "message": "モデルの思考・推論プロセスを出力",
+    "description": "思考プロセス設定の説明。"
+  },
+  "settingIncludeThoughts": {
+    "message": "出力にモデルの思考プロセスを含める",
+    "description": "ポップアップ内トグルスイッチのラベル。"
+  },
+  "originalConversation": {
+    "message": "元の会話リンク",
+    "description": "エクスポート末尾の元会話リンクラベル。"
+  },
+  "accountInfo": {
+    "message": "アカウント",
+    "description": "エクスポート内のアカウント情報ラベル。"
+  },
+  "promptLabel": {
+    "message": "ユーザープロンプト",
+    "description": "エクスポート内のユーザー質問引用ラベル。"
+  },
+  "settingIncludeLinkTitle": {
+    "message": "会話リンク",
+    "description": "会話リンク設定のタイトル。"
+  },
+  "settingIncludeLinkDesc": {
+    "message": "出力時に元の会話リンクを追加",
+    "description": "会話リンク設定の説明。"
+  },
+  "settingIncludeLink": {
+    "message": "元の会話リンクを含める",
+    "description": "会話リンクのトグルスイッチラベル。"
+  },
+  "settingIncludeAccountTitle": {
+    "message": "メールアドレス",
+    "description": "メールアドレス設定のタイトル。"
+  },
+  "settingIncludeAccountDesc": {
+    "message": "Google のメールアドレスを出力",
+    "description": "メールアドレス設定の説明。"
+  },
+  "settingIncludeAccount": {
+    "message": "アカウントのメールアドレスを含める",
+    "description": "メールアドレスのトグルスイッチラベル。"
+  },
+  "settingIncludePromptNumberTitle": {
+    "message": "プロンプト番号",
+    "description": "プロンプト番号設定のタイトル。"
+  },
+  "settingIncludePromptNumberDesc": {
+    "message": "見出しに連番（例：## 1.）を追加",
+    "description": "プロンプト番号設定の説明。"
+  },
+  "settingIncludePromptNumber": {
+    "message": "プロンプト見出しに連番を付ける",
+    "description": "連番設定のトグルスイッチラベル。"
+  },
+  "settingEnableNotificationsTitle": {
+    "message": "回答完了通知",
+    "description": "回答完了通知設定のタイトル。"
+  },
+  "settingEnableNotificationsDesc": {
+    "message": "バックグラウンド時のみ通知",
+    "description": "回答完了通知設定の説明。"
+  },
+  "settingEnableNotifications": {
+    "message": "バックグラウンドでの回答完了時に通知を表示",
+    "description": "通知設定のトグルスイッチラベル。"
+  },
+  "autoSaveText": {
+    "message": "変更は自動保存されます",
+    "description": "ポップアップ下部の自動保存ステータス表示。"
+  },
+  "savedFeedback": {
+    "message": "設定を保存しました",
+    "description": "設定保存時のフィードバック。"
+  },
+  "notificationTitle": {
+    "message": "回答完了",
+    "description": "システム通知のタイトル。"
+  },
+  "notificationMessage": {
+    "message": "Google AI Studio の回答が完了しました。",
+    "description": "システム通知の本文。"
+  },
+  "thoughtProcess": {
+    "message": "思考プロセス",
+    "description": "エクスポート内の思考プロセス見出し。"
+  },
+  "untitledPrompt": {
+    "message": "無題のプロンプト",
+    "description": "本文も添付ファイルもない場合のデフォルト見出し。"
+  },
+  "tooltipObsidian": {
+    "message": "Obsidian にエクスポート",
+    "description": "Obsidian エクスポートボタンのツールチップ。"
+  },
+  "obsidianSectionTitle": {
+    "message": "Obsidian 設定",
+    "description": "ポップアップ内の Obsidian 設定セクション見出し。"
+  },
+  "obsidianPromptFolderTitle": {
+    "message": "保存先フォルダを毎回確認",
+    "description": "エクスポート前に保存先フォルダを確認する設定のタイトル。"
+  },
+  "obsidianPromptFolderDesc": {
+    "message": "エクスポート時に保存先を選択",
+    "description": "エクスポート前に保存先フォルダを確認する設定の説明。"
+  },
+  "obsidianFolderTitle": {
+    "message": "デフォルト保存先フォルダ",
+    "description": "デフォルト保存先フォルダ設定のタイトル。"
+  },
+  "obsidianFolderDesc": {
+    "message": "上の設定がオフのときの保存先",
+    "description": "デフォルト保存先フォルダ設定の説明。"
+  },
+  "obsidianVaultTitle": {
+    "message": "保管庫（Vault）名",
+    "description": "Obsidian 保管庫名設定のタイトル（Obsidian 公式日本語訳に準拠）。"
+  },
+  "obsidianVaultDesc": {
+    "message": "空欄の場合は現在の保管庫に保存",
+    "description": "Obsidian 保管庫名設定の説明。"
+  },
+  "obsidianModalTitle": {
+    "message": "Obsidian にエクスポート",
+    "description": "Obsidian エクスポート確認ダイアログのタイトル。"
+  },
+  "obsidianModalFolderLabel": {
+    "message": "保存先フォルダ",
+    "description": "ダイアログ内の保存先フォルダ入力欄ラベル。"
+  },
+  "obsidianModalFolderPlaceholder": {
+    "message": "例：AI Studio または Work/AI",
+    "description": "ダイアログ内の保存先フォルダ入力欄プレースホルダー。"
+  },
+  "obsidianModalTitleLabel": {
+    "message": "ノートタイトル",
+    "description": "ダイアログ内のノートタイトル入力欄ラベル。"
+  },
+  "obsidianModalRecentLabel": {
+    "message": "最近使ったフォルダ：",
+    "description": "最近使用したフォルダ履歴チップのラベル。"
+  },
+  "obsidianModalSetDefault": {
+    "message": "デフォルトフォルダに設定して次回から確認しない",
+    "description": "デフォルトフォルダを記憶するチェックボックスのラベル。"
+  },
+  "obsidianLoading": {
+    "message": "Obsidian にエクスポート中…",
+    "description": "Obsidian へのエクスポート処理中テキスト。"
+  },
+  "obsidianSuccess": {
+    "message": "Obsidian にエクスポートしました",
+    "description": "Obsidian へのエクスポート完了テキスト。"
+  },
+  "cancelBtn": {
+    "message": "キャンセル",
+    "description": "キャンセルボタンのテキスト。"
+  },
+  "confirmExportBtn": {
+    "message": "エクスポート",
+    "description": "エクスポート確定ボタンのテキスト。"
+  }
+}

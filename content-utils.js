@@ -59,7 +59,7 @@
   }
 
   /**
-   * Detect the active browser/page locale variant ('zh_TW', 'zh', or 'en') for i18n fallbacks.
+   * Detect the active browser/page locale variant ('zh_TW', 'zh', 'ja', or 'en') for i18n fallbacks.
    */
   function getLocaleVariant() {
     const candidates = [];
@@ -85,6 +85,9 @@
           return 'zh_TW';
         }
         return 'zh';
+      }
+      if (lang.startsWith('ja')) {
+        return 'ja';
       }
       return 'en';
     }
@@ -225,7 +228,7 @@
     try {
       const candidates = Array.from(
         document.querySelectorAll(
-          'button[aria-label*="@"], a[aria-label*="@"], [data-identifier*="@"], [data-email*="@"], [aria-label*="Google 账号"], [aria-label*="Google 帳戶"], [aria-label*="Google Account"]'
+          'button[aria-label*="@"], a[aria-label*="@"], [data-identifier*="@"], [data-email*="@"], [aria-label*="Google 账号"], [aria-label*="Google 帳戶"], [aria-label*="Google アカウント"], [aria-label*="Google Account"]'
         )
       );
 

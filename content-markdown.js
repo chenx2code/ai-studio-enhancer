@@ -221,9 +221,10 @@
    * Return the localized placeholder text for an empty model turn.
    */
   function getEmptyResponseText(isChinese) {
-    if (!isChinese) return '*(No response)*';
     const Utils = global.__AIStudioEnhancer__.Utils;
-    const localeKey = Utils && typeof Utils.getLocaleVariant === 'function' ? Utils.getLocaleVariant() : 'zh';
+    const localeKey = Utils && typeof Utils.getLocaleVariant === 'function' ? Utils.getLocaleVariant() : 'en';
+    if (localeKey === 'ja') return '*(応答なし)*';
+    if (!isChinese) return '*(No response)*';
     return localeKey === 'zh_TW' ? '*(無回覆內容)*' : '*(无回答内容)*';
   }
 
