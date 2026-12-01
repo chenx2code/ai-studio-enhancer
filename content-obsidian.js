@@ -24,7 +24,7 @@
       closeTitle: '关闭'
     },
     zh_TW: {
-      obsidianIdle: '一鍵匯出至 Obsidian',
+      obsidianIdle: '匯出至 Obsidian',
       obsidianLoading: '正在匯出至 Obsidian...',
       obsidianSuccess: '已匯出至 Obsidian！',
       obsidianModalTitle: '匯出至 Obsidian',
