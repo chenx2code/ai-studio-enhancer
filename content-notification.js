@@ -24,11 +24,17 @@
   function initObserver() {
     chrome.storage.local.get(['enableNotifications'], (result) => {
       enableNotifications = result.enableNotifications !== false;
+      if (!enableNotifications) {
+        isGenerating = false;
+      }
     });
 
     chrome.storage.onChanged.addListener((changes, namespace) => {
       if (namespace === 'local' && changes.enableNotifications) {
-        enableNotifications = changes.enableNotifications.newValue;
+        enableNotifications = changes.enableNotifications.newValue !== false;
+        if (!enableNotifications) {
+          isGenerating = false;
+        }
       }
     });
 
@@ -42,14 +48,22 @@
   }
 
   function checkGenerationState() {
-    if (!enableNotifications) return;
+    if (!enableNotifications) {
+      isGenerating = false;
+      return;
+    }
 
     const buttons = document.querySelectorAll('button.ms-button-primary');
     let stopBtn = null;
     for (let i = 0; i < buttons.length; i++) {
       const btn = buttons[i];
-      if (btn.textContent.includes('Stop') && 
-         (btn.querySelector('.spin') || btn.textContent.includes('progress_activity'))) {
+      const isSpinning = Boolean(
+        btn.classList?.contains?.('spin') ||
+        btn.querySelector('.spin') ||
+        (btn.textContent && btn.textContent.includes('progress_activity')) ||
+        btn.querySelector('mat-progress-spinner')
+      );
+      if (isSpinning) {
         stopBtn = btn;
         break;
       }

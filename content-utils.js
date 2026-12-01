@@ -58,6 +58,45 @@
     return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
   }
 
+  /**
+   * Detect the active browser/page locale variant ('zh_TW', 'zh', 'ja', 'ko', or 'en') for i18n fallbacks.
+   */
+  function getLocaleVariant() {
+    const candidates = [];
+    try {
+      if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getUILanguage === 'function') {
+        candidates.push(chrome.i18n.getUILanguage());
+      }
+      if (typeof navigator !== 'undefined' && navigator.language) {
+        candidates.push(navigator.language);
+      }
+      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
+        candidates.push(document.documentElement.lang);
+      }
+    } catch (e) {
+      // Ignore locale detection errors
+    }
+
+    for (const raw of candidates) {
+      if (typeof raw !== 'string' || !raw.trim()) continue;
+      const lang = raw.trim().toLowerCase();
+      if (lang.startsWith('zh')) {
+        if (lang.includes('tw') || lang.includes('hk') || lang.includes('mo') || lang.includes('hant')) {
+          return 'zh_TW';
+        }
+        return 'zh';
+      }
+      if (lang.startsWith('ja')) {
+        return 'ja';
+      }
+      if (lang.startsWith('ko')) {
+        return 'ko';
+      }
+      return 'en';
+    }
+    return 'en';
+  }
+
   let currentTooltip = null;
 
   function showTooltip(targetElement, text) {
@@ -192,7 +231,7 @@
     try {
       const candidates = Array.from(
         document.querySelectorAll(
-          'button[aria-label*="@"], a[aria-label*="@"], [data-identifier*="@"], [data-email*="@"], [aria-label*="Google 账号"], [aria-label*="Google Account"]'
+          'button[aria-label*="@"], a[aria-label*="@"], [data-identifier*="@"], [data-email*="@"], [aria-label*="Google 账号"], [aria-label*="Google 帳戶"], [aria-label*="Google アカウント"], [aria-label*="Google 계정"], [aria-label*="Google Account"]'
         )
       );
 
@@ -221,6 +260,7 @@
     SELECTORS,
     CONSTANTS,
     truncateText,
+    getLocaleVariant,
     showTooltip,
     hideTooltip,
     createToolbarButton,

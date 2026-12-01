@@ -1,0 +1,254 @@
+{
+  "extensionName": {
+    "message": "Google AI Studio 대화 목차, Markdown 다운로드, Obsidian 내보내기, 프롬프트 기록, 응답 완료 알림",
+    "description": "스토어 메인 제목(71/75자)."
+  },
+  "extensionShortName": {
+    "message": "AI Studio+",
+    "description": "좁은 UI 공간용 짧은 이름(10/12자)."
+  },
+  "extensionActionTitle": {
+    "message": "Google AI Studio 목차 및 내보내기",
+    "description": "브라우저 툴바 아이콘 호버 툴팁(26자)."
+  },
+  "extensionDescription": {
+    "message": "Google AI Studio 사용성을 높이는 확장 프로그램입니다. 사이드바 아웃라인 탐색, 채팅을 마크다운·옵시디언으로 원클릭 저장·백업(사고 과정 포함 가능), 방향키로 이전 프롬프트 재사용, 백그라운드 데스크톱 알림을 지원합니다.",
+    "description": "스토어 짧은 설명(131/132자)."
+  },
+  "tooltipDownloadMarkdown": {
+    "message": "대화를 Markdown(.md)으로 다운로드",
+    "description": "다운로드 버튼 툴팁."
+  },
+  "tooltipCopyMarkdown": {
+    "message": "대화를 Markdown(.md)으로 다운로드",
+    "description": "다운로드 버튼 예비 툴팁(다운로드 전용 사양에 맞춰 통일)."
+  },
+  "promptTitleDefault": {
+    "message": "제목 없는 대화",
+    "description": "대화 제목이 없을 때 사용하는 기본 제목."
+  },
+  "errorNoDataSource": {
+    "message": "대화 데이터를 가져오지 못했습니다",
+    "description": "스크립트가 대화 데이터를 찾지 못할 때 표시되는 오류 메시지."
+  },
+  "successCopied": {
+    "message": "대화를 복사했습니다",
+    "description": "클립보드 복사 완료 시 표시되는 메시지."
+  },
+  "tooltipCatalog": {
+    "message": "대화 목차 열기/닫기",
+    "description": "목차 패널 토글 버튼 툴팁."
+  },
+  "catalogHeader": {
+    "message": "대화 목차",
+    "description": "목차 패널 헤더 제목."
+  },
+  "catalogEmptyState": {
+    "message": "아직 대화가 없습니다",
+    "description": "목차가 비어 있거나 사용자 프롬프트가 없을 때 표시되는 문구."
+  },
+  "catalogEmptyTitle": {
+    "message": "아직 대화가 없습니다",
+    "description": "빈 상태 제목."
+  },
+  "catalogEmptyDesc": {
+    "message": "프롬프트를 전송하면 자동으로 표시됩니다",
+    "description": "빈 상태 설명."
+  },
+  "closeCatalogTitle": {
+    "message": "목차 닫기",
+    "description": "목차 패널 닫기 버튼 툴팁."
+  },
+  "imageLabel": {
+    "message": "이미지",
+    "description": "이미지 첨부 유형 레이블."
+  },
+  "fileLabel": {
+    "message": "파일",
+    "description": "파일 첨부 유형 레이블."
+  },
+  "tooltipScrollToBottom": {
+    "message": "맨 아래로 스크롤",
+    "description": "맨 아래로 스크롤 버튼 툴팁."
+  },
+  "popupTitle": {
+    "message": "설정",
+    "description": "확장 프로그램 팝업 제목."
+  },
+  "exportSectionTitle": {
+    "message": "내보내기 설정",
+    "description": "팝업 내 내보내기 환경설정 섹션 제목."
+  },
+  "notificationSectionTitle": {
+    "message": "알림 설정",
+    "description": "팝업 내 알림 설정 섹션 제목."
+  },
+  "settingIncludeThoughtsTitle": {
+    "message": "사고 과정",
+    "description": "사고 과정 설정 제목."
+  },
+  "settingIncludeThoughtsDesc": {
+    "message": "모델의 사고·추론 과정 내보내기",
+    "description": "사고 과정 설정 설명."
+  },
+  "settingIncludeThoughts": {
+    "message": "내보낼 때 모델 사고 과정 포함",
+    "description": "팝업 내 토글 스위치 레이블."
+  },
+  "originalConversation": {
+    "message": "원본 대화 링크",
+    "description": "내보내기 하단에 추가되는 원본 대화 링크 레이블."
+  },
+  "accountInfo": {
+    "message": "계정",
+    "description": "내보내기 내 계정 정보 레이블."
+  },
+  "promptLabel": {
+    "message": "사용자 프롬프트",
+    "description": "내보내기 내 사용자 질문 인용 레이블."
+  },
+  "settingIncludeLinkTitle": {
+    "message": "대화 링크",
+    "description": "대화 링크 설정 제목."
+  },
+  "settingIncludeLinkDesc": {
+    "message": "내보낼 때 원본 대화 링크 추가",
+    "description": "대화 링크 설정 설명."
+  },
+  "settingIncludeLink": {
+    "message": "원본 대화 링크 포함",
+    "description": "원본 대화 링크 토글 스위치 레이블."
+  },
+  "settingIncludeAccountTitle": {
+    "message": "계정 이메일",
+    "description": "계정 이메일 설정 제목."
+  },
+  "settingIncludeAccountDesc": {
+    "message": "내보낼 때 Google 이메일 추가",
+    "description": "계정 이메일 설정 설명."
+  },
+  "settingIncludeAccount": {
+    "message": "계정 이메일 포함",
+    "description": "계정 이메일 토글 스위치 레이블."
+  },
+  "settingIncludePromptNumberTitle": {
+    "message": "프롬프트 번호",
+    "description": "프롬프트 번호 설정 제목."
+  },
+  "settingIncludePromptNumberDesc": {
+    "message": "각 제목 앞에 순번(예: ## 1.) 추가",
+    "description": "프롬프트 번호 설정 설명."
+  },
+  "settingIncludePromptNumber": {
+    "message": "프롬프트 제목에 순번 포함",
+    "description": "프롬프트 번호 토글 스위치 레이블."
+  },
+  "settingEnableNotificationsTitle": {
+    "message": "데스크톱 알림",
+    "description": "데스크톱 알림 설정 제목."
+  },
+  "settingEnableNotificationsDesc": {
+    "message": "백그라운드에서 응답 완료 시 알림",
+    "description": "데스크톱 알림 설정 설명."
+  },
+  "settingEnableNotifications": {
+    "message": "백그라운드에서 응답 완료 시 알림 표시",
+    "description": "데스크톱 알림 토글 스위치 레이블."
+  },
+  "autoSaveText": {
+    "message": "변경 사항이 자동으로 저장됩니다",
+    "description": "팝업 하단 자동 저장 안내 문구."
+  },
+  "savedFeedback": {
+    "message": "설정이 저장되었습니다",
+    "description": "설정 저장 완료 피드백 문구."
+  },
+  "notificationTitle": {
+    "message": "응답 완료",
+    "description": "시스템 알림 제목."
+  },
+  "notificationMessage": {
+    "message": "Google AI Studio 응답이 완료되었습니다.",
+    "description": "시스템 알림 본문."
+  },
+  "thoughtProcess": {
+    "message": "사고 과정",
+    "description": "내보내기 내 사고 과정 섹션 레이블."
+  },
+  "untitledPrompt": {
+    "message": "제목 없는 프롬프트",
+    "description": "텍스트와 첨부 파일이 모두 없을 때의 기본 프롬프트 제목."
+  },
+  "tooltipObsidian": {
+    "message": "Obsidian으로 내보내기",
+    "description": "Obsidian 내보내기 버튼 툴팁."
+  },
+  "obsidianSectionTitle": {
+    "message": "Obsidian 설정",
+    "description": "팝업 내 Obsidian 설정 섹션 제목."
+  },
+  "obsidianPromptFolderTitle": {
+    "message": "내보내기 전 저장 폴더 묻기",
+    "description": "내보내기 전 저장 폴더 확인 설정 제목."
+  },
+  "obsidianPromptFolderDesc": {
+    "message": "내보낼 때마다 폴더 선택 창 표시",
+    "description": "내보내기 전 저장 폴더 확인 설정 설명."
+  },
+  "obsidianFolderTitle": {
+    "message": "기본 저장 폴더",
+    "description": "기본 Obsidian 저장 폴더 설정 제목."
+  },
+  "obsidianFolderDesc": {
+    "message": "위 설정을 끄면 바로 저장할 폴더",
+    "description": "기본 Obsidian 저장 폴더 설정 설명."
+  },
+  "obsidianVaultTitle": {
+    "message": "보관함(Vault) 이름",
+    "description": "Obsidian 보관함 이름 설정 제목(Obsidian 공식 한국어 용어 준수)."
+  },
+  "obsidianVaultDesc": {
+    "message": "비워 두면 열려 있는 보관함에 저장",
+    "description": "Obsidian 보관함 이름 설정 설명."
+  },
+  "obsidianModalTitle": {
+    "message": "Obsidian으로 내보내기",
+    "description": "Obsidian 내보내기 확인 모달 제목."
+  },
+  "obsidianModalFolderLabel": {
+    "message": "저장 폴더",
+    "description": "모달 내 저장 폴더 입력란 레이블."
+  },
+  "obsidianModalFolderPlaceholder": {
+    "message": "예: AI Studio 또는 Work/AI",
+    "description": "모달 내 저장 폴더 입력란 플레이스홀더."
+  },
+  "obsidianModalTitleLabel": {
+    "message": "노트 제목",
+    "description": "모달 내 노트 제목 입력란 레이블."
+  },
+  "obsidianModalRecentLabel": {
+    "message": "최근 폴더:",
+    "description": "최근 사용 폴더 기록 칩 레이블."
+  },
+  "obsidianModalSetDefault": {
+    "message": "기본 폴더로 설정하고 다시 묻지 않기",
+    "description": "기본 폴더 기억 체크박스 레이블."
+  },
+  "obsidianLoading": {
+    "message": "Obsidian으로 내보내는 중...",
+    "description": "Obsidian 내보내기 진행 중 상태 문구."
+  },
+  "obsidianSuccess": {
+    "message": "Obsidian으로 내보냈습니다",
+    "description": "Obsidian 내보내기 완료 상태 문구."
+  },
+  "cancelBtn": {
+    "message": "취소",
+    "description": "취소 버튼 텍스트."
+  },
+  "confirmExportBtn": {
+    "message": "내보내기",
+    "description": "내보내기 확인 버튼 텍스트."
+  }
+}

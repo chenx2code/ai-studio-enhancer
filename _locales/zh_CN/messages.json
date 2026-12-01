@@ -1,11 +1,19 @@
 {
   "extensionName": {
-    "message": "AI Studio Enhancer",
-    "description": "插件的名称。"
+    "message": "Google AI Studio 对话目录、Markdown 下载、Obsidian 导出、提问回溯与回复提醒",
+    "description": "应用商店主标题（55/75 字符）。"
+  },
+  "extensionShortName": {
+    "message": "AI Studio+",
+    "description": "窄空间短名称（10/12 字符）。"
+  },
+  "extensionActionTitle": {
+    "message": "Google AI Studio 目录与导出",
+    "description": "浏览器工具栏图标悬停提示（22 字符）。"
   },
   "extensionDescription": {
-    "message": "提升 Google AI Studio 效率：Markdown 导出与 Obsidian 一键同步、侧边栏对话目录、终端式提问历史回溯及后台桌面通知。",
-    "description": "插件的描述。"
+    "message": "增强 Google AI Studio 使用体验：提供长对话侧边栏大纲与快速跳转，支持一键保存并备份聊天记录为 Markdown 与 Obsidian（可选包含思考过程）、输入框上下键复用历史提示词，并在后台生成完成时自动通知。",
+    "description": "应用商店简短描述（114/132 字符）。"
   },
   "tooltipDownloadMarkdown": {
     "message": "下载对话为 Markdown 格式 (.md)",
@@ -76,7 +84,7 @@
     "description": "弹窗中通知设置区域的标题。"
   },
   "settingIncludeThoughtsTitle": {
-    "message": "包含思考过程",
+    "message": "思考过程",
     "description": "包含思考过程选项的标题。"
   },
   "settingIncludeThoughtsDesc": {
@@ -100,7 +108,7 @@
     "description": "导出的 Markdown 中引用完整提问的标签。"
   },
   "settingIncludeLinkTitle": {
-    "message": "包含对话链接",
+    "message": "对话链接",
     "description": "包含对话链接选项的标题。"
   },
   "settingIncludeLinkDesc": {
@@ -112,7 +120,7 @@
     "description": "弹窗中切换开关的标签文本。"
   },
   "settingIncludeAccountTitle": {
-    "message": "包含账号邮箱",
+    "message": "账号邮箱",
     "description": "包含账号邮箱选项的标题。"
   },
   "settingIncludeAccountDesc": {
@@ -124,7 +132,7 @@
     "description": "弹窗中切换开关的标签文本。"
   },
   "settingIncludePromptNumberTitle": {
-    "message": "包含提问序号",
+    "message": "提问序号",
     "description": "包含提问序号选项的标题。"
   },
   "settingIncludePromptNumberDesc": {
@@ -136,15 +144,15 @@
     "description": "弹窗中切换开关的标签文本。"
   },
   "settingEnableNotificationsTitle": {
-    "message": "桌面通知",
-    "description": "桌面通知选项的标题。"
+    "message": "后台回复提醒",
+    "description": "后台回复提醒选项的标题。"
   },
   "settingEnableNotificationsDesc": {
     "message": "生成完毕时发送通知（仅后台标签触发）",
-    "description": "桌面通知选项的描述。"
+    "description": "后台回复提醒选项的描述。"
   },
   "settingEnableNotifications": {
-    "message": "生成完毕时发送桌面通知（仅在页面处于后台时触发）",
+    "message": "生成完毕时发送后台回复提醒（仅在页面处于后台时触发）",
     "description": "弹窗中切换开关的标签文本。"
   },
   "autoSaveText": {
@@ -157,11 +165,11 @@
   },
   "notificationTitle": {
     "message": "生成完成",
-    "description": "桌面通知的标题。"
+    "description": "后台回复提醒的标题。"
   },
   "notificationMessage": {
     "message": "Google AI Studio 已经完成回复生成。",
-    "description": "桌面通知的正文内容。"
+    "description": "后台回复提醒的正文内容。"
   },
   "thoughtProcess": {
     "message": "思考过程",

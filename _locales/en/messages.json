@@ -1,11 +1,19 @@
 {
   "extensionName": {
-    "message": "AI Studio Enhancer",
-    "description": "The name of the extension."
+    "message": "Chat Outline for Google AI Studio: Markdown/Obsidian Export & Notifications",
+    "description": "Store ASO title (75/75 chars)."
+  },
+  "extensionShortName": {
+    "message": "AI Studio+",
+    "description": "Short name for narrow UI spaces (10/12 chars)."
+  },
+  "extensionActionTitle": {
+    "message": "Outline & Export for Google AI Studio",
+    "description": "Hover tooltip on the browser toolbar icon."
   },
   "extensionDescription": {
-    "message": "Boost Google AI Studio with one-click Obsidian & Markdown export, chat outline, prompt history, and desktop notifications.",
-    "description": "The description of the extension."
+    "message": "Boost Google AI Studio with sidebar TOC navigation, 1-click save to Markdown & Obsidian, prompt history, and desktop notifications.",
+    "description": "Store short description (131/132 chars)."
   },
   "tooltipDownloadMarkdown": {
     "message": "Download conversation as Markdown (.md)",
@@ -76,7 +84,7 @@
     "description": "Section header for notifications in popup."
   },
   "settingIncludeThoughtsTitle": {
-    "message": "Include thinking process",
+    "message": "Thinking process",
     "description": "Title for include thoughts setting."
   },
   "settingIncludeThoughtsDesc": {
@@ -100,7 +108,7 @@
     "description": "Label for the quoted user prompt in the exported markdown."
   },
   "settingIncludeLinkTitle": {
-    "message": "Include conversation link",
+    "message": "Conversation link",
     "description": "Title for include link setting."
   },
   "settingIncludeLinkDesc": {
@@ -112,7 +120,7 @@
     "description": "Label for the toggle switch to include original link."
   },
   "settingIncludeAccountTitle": {
-    "message": "Include account email",
+    "message": "Account email",
     "description": "Title for include account setting."
   },
   "settingIncludeAccountDesc": {
@@ -124,7 +132,7 @@
     "description": "Label for the toggle switch to include account email."
   },
   "settingIncludePromptNumberTitle": {
-    "message": "Include prompt numbers",
+    "message": "Prompt numbers",
     "description": "Title for include prompt numbers setting."
   },
   "settingIncludePromptNumberDesc": {

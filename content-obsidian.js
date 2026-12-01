@@ -23,6 +23,48 @@
       confirmExportBtn: '确认导出',
       closeTitle: '关闭'
     },
+    zh_TW: {
+      obsidianIdle: '匯出至 Obsidian',
+      obsidianLoading: '正在匯出至 Obsidian...',
+      obsidianSuccess: '已匯出至 Obsidian！',
+      obsidianModalTitle: '匯出至 Obsidian',
+      obsidianModalFolderLabel: '目標資料夾',
+      obsidianModalFolderPlaceholder: '例如：AI Studio 或 Work/AI',
+      obsidianModalTitleLabel: '筆記標題',
+      obsidianModalRecentLabel: '最近使用的資料夾：',
+      obsidianModalSetDefault: '設為預設資料夾且不再詢問',
+      cancelBtn: '取消',
+      confirmExportBtn: '確認匯出',
+      closeTitle: '關閉'
+    },
+    ja: {
+      obsidianIdle: 'Obsidian にエクスポート',
+      obsidianLoading: 'Obsidian にエクスポート中…',
+      obsidianSuccess: 'Obsidian にエクスポートしました',
+      obsidianModalTitle: 'Obsidian にエクスポート',
+      obsidianModalFolderLabel: '保存先フォルダ',
+      obsidianModalFolderPlaceholder: '例：AI Studio または Work/AI',
+      obsidianModalTitleLabel: 'ノートタイトル',
+      obsidianModalRecentLabel: '最近使ったフォルダ：',
+      obsidianModalSetDefault: 'デフォルトフォルダに設定して次回から確認しない',
+      cancelBtn: 'キャンセル',
+      confirmExportBtn: 'エクスポート',
+      closeTitle: '閉じる'
+    },
+    ko: {
+      obsidianIdle: 'Obsidian으로 내보내기',
+      obsidianLoading: 'Obsidian으로 내보내는 중...',
+      obsidianSuccess: 'Obsidian으로 내보냈습니다',
+      obsidianModalTitle: 'Obsidian으로 내보내기',
+      obsidianModalFolderLabel: '저장 폴더',
+      obsidianModalFolderPlaceholder: '예: AI Studio 또는 Work/AI',
+      obsidianModalTitleLabel: '노트 제목',
+      obsidianModalRecentLabel: '최근 폴더:',
+      obsidianModalSetDefault: '기본 폴더로 설정하고 다시 묻지 않기',
+      cancelBtn: '취소',
+      confirmExportBtn: '내보내기',
+      closeTitle: '닫기'
+    },
     en: {
       obsidianIdle: 'Export conversation to Obsidian',
       obsidianLoading: 'Exporting to Obsidian...',
@@ -47,28 +89,43 @@
     obsidianFolder: 'AI Studio',
     obsidianVault: '',
     obsidianSilent: true,
-    obsidianPromptFolder: false,
+    obsidianPromptFolder: true,
     obsidianFolderHistory: ['AI Studio']
   };
 
   let isExporting = false;
 
-  // Retrieve current active localization strings
-  function getStrings() {
-    let isChinese = false;
+  // Read a localized string from chrome.i18n first, falling back to the provided value
+  function getLocaleMsg(key, fallback) {
     try {
-      if (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) {
-        isChinese = document.documentElement.lang.toLowerCase().startsWith('zh');
-      } else if (typeof navigator !== 'undefined' && navigator.language) {
-        isChinese = navigator.language.toLowerCase().startsWith('zh');
-      }
-      if (!isChinese && typeof chrome !== 'undefined' && chrome.runtime?.id && chrome.i18n?.getUILanguage) {
-        isChinese = chrome.i18n.getUILanguage().toLowerCase().startsWith('zh');
+      if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
+        const msg = chrome.i18n.getMessage(key);
+        if (msg) return msg;
       }
     } catch (e) {
-      isChinese = (typeof navigator !== 'undefined' && navigator.language && navigator.language.toLowerCase().startsWith('zh')) || false;
+      // Ignore chrome.i18n lookup errors and use fallback
     }
-    return isChinese ? I18N_STRINGS.zh : I18N_STRINGS.en;
+    return fallback;
+  }
+
+  // Retrieve current active localization strings (preferring chrome.i18n.getMessage)
+  function getStrings() {
+    const localeKey = Utils && typeof Utils.getLocaleVariant === 'function' ? Utils.getLocaleVariant() : 'en';
+    const fallback = I18N_STRINGS[localeKey] || I18N_STRINGS.en;
+    return {
+      obsidianIdle: getLocaleMsg('tooltipObsidian', fallback.obsidianIdle),
+      obsidianLoading: getLocaleMsg('obsidianLoading', fallback.obsidianLoading),
+      obsidianSuccess: getLocaleMsg('obsidianSuccess', fallback.obsidianSuccess),
+      obsidianModalTitle: getLocaleMsg('obsidianModalTitle', fallback.obsidianModalTitle),
+      obsidianModalFolderLabel: getLocaleMsg('obsidianModalFolderLabel', fallback.obsidianModalFolderLabel),
+      obsidianModalFolderPlaceholder: getLocaleMsg('obsidianModalFolderPlaceholder', fallback.obsidianModalFolderPlaceholder),
+      obsidianModalTitleLabel: getLocaleMsg('obsidianModalTitleLabel', fallback.obsidianModalTitleLabel),
+      obsidianModalRecentLabel: getLocaleMsg('obsidianModalRecentLabel', fallback.obsidianModalRecentLabel),
+      obsidianModalSetDefault: getLocaleMsg('obsidianModalSetDefault', fallback.obsidianModalSetDefault),
+      cancelBtn: getLocaleMsg('cancelBtn', fallback.cancelBtn),
+      confirmExportBtn: getLocaleMsg('confirmExportBtn', fallback.confirmExportBtn),
+      closeTitle: fallback.closeTitle
+    };
   }
 
   // Get official Obsidian gemstone logo SVG markup

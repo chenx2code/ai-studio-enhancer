@@ -9,23 +9,23 @@ const DEFAULT_SETTINGS = {
   enableNotifications: true,
   obsidianFolder: 'AI Studio',
   obsidianVault: '',
-  obsidianPromptFolder: false
+  obsidianPromptFolder: true
 };
 
 // UI localization strings fallback
 const I18N_STRINGS = {
   zh: {
     exportSectionTitle: '导出偏好',
-    thoughtsTitle: '包含思考过程',
+    thoughtsTitle: '思考过程',
     thoughtsDesc: '导出模型的思考链与推理过程',
-    linkTitle: '包含对话链接',
+    linkTitle: '对话链接',
     linkDesc: '导出 Markdown 时附带原始对话链接',
-    accountTitle: '包含账号邮箱',
+    accountTitle: '账号邮箱',
     accountDesc: '导出 Markdown 时附带当前账号信息',
-    promptNumberTitle: '包含提问序号',
+    promptNumberTitle: '提问序号',
     promptNumberDesc: '在导出的每个提问标题前添加轮次序号（如：## 1.）',
     notificationSectionTitle: '通知提醒',
-    notificationsTitle: '桌面通知',
+    notificationsTitle: '后台回复提醒',
     notificationsDesc: '生成完毕时发送通知（仅后台标签触发）',
     obsidianSectionTitle: 'Obsidian 设置',
     obsidianPromptFolderTitle: '导出前询问目标文件夹',
@@ -39,13 +39,13 @@ const I18N_STRINGS = {
   },
   en: {
     exportSectionTitle: 'Export Preferences',
-    thoughtsTitle: 'Include thinking process',
+    thoughtsTitle: 'Thinking process',
     thoughtsDesc: 'Export model reasoning and thoughts',
-    linkTitle: 'Include conversation link',
+    linkTitle: 'Conversation link',
     linkDesc: 'Add original chat link to Markdown export',
-    accountTitle: 'Include account email',
+    accountTitle: 'Account email',
     accountDesc: 'Add Google account email to Markdown header',
-    promptNumberTitle: 'Include prompt numbers',
+    promptNumberTitle: 'Prompt numbers',
     promptNumberDesc: 'Add sequence numbers (e.g. ## 1.) to prompt headings',
     notificationSectionTitle: 'Notifications',
     notificationsTitle: 'Desktop notifications',
@@ -211,7 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (accountToggle) accountToggle.checked = localStorage.getItem('includeAccount') === 'true';
       if (promptNumberToggle) promptNumberToggle.checked = localStorage.getItem('includePromptNumber') !== 'false';
       if (notificationsToggle) notificationsToggle.checked = localStorage.getItem('enableNotifications') !== 'false';
-      const isPrompt = localStorage.getItem('obsidianPromptFolder') === 'true';
+      const isPrompt = localStorage.getItem('obsidianPromptFolder') !== 'false';
       if (obsidianPromptFolder) obsidianPromptFolder.checked = isPrompt;
       if (obsidianFolder) obsidianFolder.value = localStorage.getItem('obsidianFolder') || DEFAULT_SETTINGS.obsidianFolder;
       if (obsidianVault) obsidianVault.value = localStorage.getItem('obsidianVault') || DEFAULT_SETTINGS.obsidianVault;
@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
       includeAccount: accountToggle ? accountToggle.checked : DEFAULT_SETTINGS.includeAccount,
       includePromptNumber: promptNumberToggle ? promptNumberToggle.checked : DEFAULT_SETTINGS.includePromptNumber,
       enableNotifications: notificationsToggle ? notificationsToggle.checked : DEFAULT_SETTINGS.enableNotifications,
-      obsidianPromptFolder: obsidianPromptFolder ? obsidianPromptFolder.checked : false,
+      obsidianPromptFolder: obsidianPromptFolder ? obsidianPromptFolder.checked : DEFAULT_SETTINGS.obsidianPromptFolder,
       obsidianFolder: obsidianFolder ? obsidianFolder.value.trim() || 'AI Studio' : 'AI Studio',
       obsidianVault: obsidianVault ? obsidianVault.value.trim() : ''
     };
