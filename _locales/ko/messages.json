@@ -163,6 +163,10 @@
     "message": "설정이 저장되었습니다",
     "description": "설정 저장 완료 피드백 문구."
   },
+  "repoLinkTitle": {
+    "message": "GitHub — 오픈소스 저장소 보기",
+    "description": "GitHub 저장소 링크의 툴팁 및 접근성 레이블."
+  },
   "notificationTitle": {
     "message": "응답 완료",
     "description": "시스템 알림 제목."

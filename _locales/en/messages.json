@@ -163,6 +163,10 @@
     "message": "Settings saved",
     "description": "Feedback message when settings are saved."
   },
+  "repoLinkTitle": {
+    "message": "GitHub — View open-source repository",
+    "description": "Tooltip and accessible label for the GitHub repository link."
+  },
   "notificationTitle": {
     "message": "Generation Complete",
     "description": "Title of the desktop notification."

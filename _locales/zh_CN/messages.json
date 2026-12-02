@@ -163,6 +163,10 @@
     "message": "设置已保存",
     "description": "保存设置时的反馈文本。"
   },
+  "repoLinkTitle": {
+    "message": "GitHub — 查看开源项目仓库",
+    "description": "GitHub 仓库链接提示文本。"
+  },
   "notificationTitle": {
     "message": "生成完成",
     "description": "后台回复提醒的标题。"
