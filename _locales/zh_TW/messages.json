@@ -163,6 +163,10 @@
     "message": "設定已儲存",
     "description": "儲存設定時的回饋文字。"
   },
+  "repoLinkTitle": {
+    "message": "GitHub — 檢視開源專案儲存庫",
+    "description": "GitHub 儲存庫連結的工具提示與無障礙標籤。"
+  },
   "notificationTitle": {
     "message": "回覆已完成",
     "description": "系統通知的標題。"

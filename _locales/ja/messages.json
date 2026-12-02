@@ -163,6 +163,10 @@
     "message": "設定を保存しました",
     "description": "設定保存時のフィードバック。"
   },
+  "repoLinkTitle": {
+    "message": "GitHub — オープンソースリポジトリを表示",
+    "description": "GitHub リポジトリリンクのツールチップおよびアクセシビリティラベル。"
+  },
   "notificationTitle": {
     "message": "回答完了",
     "description": "システム通知のタイトル。"

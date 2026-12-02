@@ -35,7 +35,8 @@ const I18N_STRINGS = {
     obsidianVaultTitle: 'Vault 仓库名称',
     obsidianVaultDesc: '留空则在当前活动的 Vault 中创建',
     autoSaveText: '更改已自动保存',
-    savedFeedback: '设置已保存'
+    savedFeedback: '设置已保存',
+    repoLinkTitle: 'GitHub — 查看开源项目仓库'
   },
   en: {
     exportSectionTitle: 'Export Preferences',
@@ -58,7 +59,8 @@ const I18N_STRINGS = {
     obsidianVaultTitle: 'Vault name',
     obsidianVaultDesc: 'Leave blank for active vault',
     autoSaveText: 'Changes saved automatically',
-    savedFeedback: 'Settings saved'
+    savedFeedback: 'Settings saved',
+    repoLinkTitle: 'GitHub — View open-source repository'
   }
 };
 
@@ -96,6 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const notificationsDesc = document.getElementById('notificationsDesc');
   const statusIndicator = document.getElementById('statusIndicator');
   const statusText = document.getElementById('statusText');
+  const repoLink = document.getElementById('repoLink');
 
   // Detect language and apply localization
   let isChinese = false;
@@ -146,6 +149,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const autoSaveMsg = getMsg('autoSaveText', strings.autoSaveText);
   const savedFeedbackMsg = getMsg('savedFeedback', strings.savedFeedback);
   if (statusText) statusText.textContent = autoSaveMsg;
+  if (repoLink) {
+    const repoLinkTitle = getMsg('repoLinkTitle', strings.repoLinkTitle);
+    repoLink.title = repoLinkTitle;
+    repoLink.setAttribute('aria-label', repoLinkTitle);
+  }
 
   const updateFolderRowDisabledState = (isPromptChecked) => {
     if (obsidianFolderRow && obsidianFolder) {
@@ -159,16 +167,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Retrieve version dynamically from extension manifest
-  if (versionChip) {
-    try {
-      const manifest = typeof chrome !== 'undefined' && chrome.runtime?.getManifest ? chrome.runtime.getManifest() : null;
-      if (manifest && manifest.version) {
-        versionChip.textContent = `v${manifest.version}`;
-      }
-    } catch (e) {
-      // Keep default version from HTML
+  // Retrieve version and homepage URL dynamically from extension manifest
+  try {
+    const manifest = typeof chrome !== 'undefined' && chrome.runtime?.getManifest ? chrome.runtime.getManifest() : null;
+    if (versionChip && manifest && manifest.version) {
+      versionChip.textContent = `v${manifest.version}`;
     }
+    if (repoLink && manifest && typeof manifest.homepage_url === 'string' && /^https?:\/\//i.test(manifest.homepage_url)) {
+      repoLink.href = manifest.homepage_url;
+    }
+  } catch (e) {
+    // Keep default values from HTML
   }
 
   // Load preferences from chrome.storage.local
