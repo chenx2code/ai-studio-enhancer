@@ -6,7 +6,7 @@
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://badgen.net/edge-addons/v/nckipahndddlakbhjiapfhkpmcaehfep?icon=https%3A%2F%2Fapi.iconify.design%2Fbi%2Fbrowser-edge.svg%3Fcolor%3Dwhite" alt="Microsoft Edge Add-ons Version" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_Policy-Read-lightgrey.svg" alt="Privacy Policy" /></a>
   </p>
 </div>
@@ -161,4 +161,6 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
 
 ## 라이선스
 
-이 프로젝트는 [MIT 라이선스](LICENSE)를 따릅니다.
+이 프로젝트의 소스 코드는 [GNU General Public License v3.0 (GPL-3.0)](LICENSE) 라이선스를 따릅니다.
+
+**브랜드 및 시각 자산 예외 조항:** **AI Studio Enhancer** 이름, 로고 및 `icons/` 디렉터리의 모든 디자인 자산에 대한 **모든 권리는 저작권자에게 유보(All Rights Reserved)**되며 GPL-3.0 적용 대상에서 제외됩니다(자세한 내용은 [`icons/LICENSE`](icons/LICENSE) 참조). 사전 서면 허가 없이 공개 포크(Fork), 파생 프로젝트 또는 스토어 등록에 사용할 수 없으며, 파생 버전을 배포할 때는 반드시 자체 브랜드 이름과 아이콘으로 교체해야 합니다.

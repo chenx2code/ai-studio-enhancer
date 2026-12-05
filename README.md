@@ -6,7 +6,7 @@
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://badgen.net/edge-addons/v/nckipahndddlakbhjiapfhkpmcaehfep?icon=https%3A%2F%2Fapi.iconify.design%2Fbi%2Fbrowser-edge.svg%3Fcolor%3Dwhite" alt="Microsoft Edge Add-ons Version" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_Policy-Read-lightgrey.svg" alt="Privacy Policy" /></a>
   </p>
 </div>
@@ -162,4 +162,6 @@ Contributions, bug reports, and feature requests are welcome! Feel free to open 
 
 ## License
 
-This project is licensed under the terms of the [MIT License](LICENSE).
+The source code of this project is licensed under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
+
+**Brand & Visual Assets Exception:** The **AI Studio Enhancer** name, logo, and all design assets under `icons/` are **All Rights Reserved** (see [`icons/LICENSE`](icons/LICENSE)). They may not be used in publicly distributed forks, derivative projects, or store listings without prior permission; please replace them with your own branding when distributing derivative works.
