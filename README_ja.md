@@ -6,7 +6,7 @@
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://badgen.net/edge-addons/v/nckipahndddlakbhjiapfhkpmcaehfep?icon=https%3A%2F%2Fapi.iconify.design%2Fbi%2Fbrowser-edge.svg%3Fcolor%3Dwhite" alt="Microsoft Edge Add-ons Version" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_Policy-Read-lightgrey.svg" alt="Privacy Policy" /></a>
   </p>
 </div>
@@ -161,4 +161,6 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
 
 ## ライセンス
 
-本プロジェクトは [MIT ライセンス](LICENSE) の下で公開されています。
+本プロジェクトのソースコードは [GNU General Public License v3.0 (GPL-3.0)](LICENSE) の下で公開されています。
+
+**ブランドおよびビジュアルアセットの例外規定：** **AI Studio Enhancer** の名称、ロゴ、および `icons/` ディレクトリ内のすべてのデザインアセットは **All Rights Reserved（著作権留保）** とし、GPL-3.0 の対象外です（詳細は [`icons/LICENSE`](icons/LICENSE) をご覧ください）。事前の書面による許可なく、公開フォーク、派生プロジェクト、または拡張機能ストアへの公開に使用することはできません。派生物を配布する場合は、ご自身のブランド名とアイコンに差し替えてください。

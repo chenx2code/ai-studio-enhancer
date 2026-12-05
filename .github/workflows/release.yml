@@ -59,6 +59,7 @@ jobs:
                     run: |
                           mkdir -p dist
                           zip -r dist/ai-studio-enhancer-v${{ env.VERSION }}.zip \
+                            LICENSE \
                             _locales \
                             icons \
                             background.js \

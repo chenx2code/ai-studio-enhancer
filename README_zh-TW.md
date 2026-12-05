@@ -6,7 +6,7 @@
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://badgen.net/edge-addons/v/nckipahndddlakbhjiapfhkpmcaehfep?icon=https%3A%2F%2Fapi.iconify.design%2Fbi%2Fbrowser-edge.svg%3Fcolor%3Dwhite" alt="Microsoft Edge Add-ons Version" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy_Policy-Read-lightgrey.svg" alt="Privacy Policy" /></a>
   </p>
 </div>
@@ -161,4 +161,6 @@ https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
 
 ## 授權條款
 
-本專案採用 [MIT 授權條款](LICENSE) 釋出。
+本專案的原始碼依據 [GNU General Public License v3.0 (GPL-3.0)](LICENSE) 授權條款釋出。
+
+**品牌與視覺資產保留權利聲明：** **AI Studio Enhancer** 品牌名稱、Logo 以及 `icons/` 目錄下的所有圖示與設計資產**保留所有權利（All Rights Reserved）**，不包含在 GPL-3.0 授權範圍內（詳見 [`icons/LICENSE`](icons/LICENSE)）。未經事先書面許可，不得在公開發布的分支（Fork）、衍生作品或應用程式商店上架專案中使用；若依據 GPL-3.0 散布修改版或衍生版本，請替換為您自己的名稱與圖示。
