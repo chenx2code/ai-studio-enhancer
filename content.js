@@ -171,21 +171,39 @@
 
       // --- Inject Catalog Button ---
       if (!document.getElementById(Utils.SELECTORS.id.catalogButton)) {
-        const catalogButton = Utils.createToolbarButton(
-          Utils.SELECTORS.id.catalogButton, 
-          'list', 
-          chrome.i18n.getMessage('tooltipCatalog'), 
-          () => { /* Handled by delegation */ }, 
-          'icon-primary'
-        );
+        const runSettingsButton = toolbarRight.querySelector(Utils.SELECTORS.query.runSettingsButton);
         const moreButton = toolbarRight.querySelector(Utils.SELECTORS.query.moreActionsButton);
-        if (moreButton) {
+        const overflowWrapper =
+          Utils.closestWithinBoundary(moreButton, '.overflow-menu-wrapper', toolbarRight) ||
+          toolbarRight.querySelector('.overflow-menu-wrapper');
+
+        if (runSettingsButton || overflowWrapper || moreButton) {
+          const catalogLabel = chrome.i18n.getMessage('tooltipCatalog') || 'Toggle conversation outline';
+          const catalogIconSvg = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <circle cx="4.5" cy="6" r="1.3"/>
+            <rect x="8.5" y="5.1" width="12.5" height="1.8"/>
+            <circle cx="4.5" cy="12" r="1.3"/>
+            <rect x="8.5" y="11.1" width="12.5" height="1.8"/>
+            <circle cx="4.5" cy="18" r="1.3"/>
+            <rect x="8.5" y="17.1" width="12.5" height="1.8"/>
+          </svg>`;
+          const catalogButton = Utils.createToolbarButton(
+            Utils.SELECTORS.id.catalogButton,
+            'list',
+            catalogLabel,
+            () => { /* Handled by delegation */ },
+            'icon-primary',
+            catalogIconSvg
+          );
+          catalogButton.setAttribute('aria-label', catalogLabel);
+
+          if (runSettingsButton) {
+            runSettingsButton.before(catalogButton);
+          } else if (overflowWrapper) {
+            overflowWrapper.after(catalogButton);
+          } else if (moreButton) {
             moreButton.after(catalogButton);
-        } else {
-            const runSettingsButton = toolbarRight.querySelector(Utils.SELECTORS.query.runSettingsButton);
-            if (runSettingsButton) {
-                runSettingsButton.parentElement.insertBefore(catalogButton, runSettingsButton);
-            }
+          }
         }
       }
 
