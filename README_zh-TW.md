@@ -31,12 +31,12 @@ https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 * **一鍵捲動至底部：** 向上查閱早期對話時，右下角會自動顯示「捲動至底部」浮動按鈕，按一下即可立刻回到最新一則回覆。
 * **鍵盤無障礙導覽：** 支援使用 `Tab` 鍵在目錄項目間切換，按 `Enter` 或空白鍵即可快速前往目標對話。
 
-<details>
-<summary>查看詳細操作示範</summary>
-
-https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
-
-</details>
+> <details>
+> <summary><b>查看完整操作示範</b> &nbsp;<code>0:25</code> &nbsp;·&nbsp; 點擊展開影片</summary>
+>
+> https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
+>
+> </details>
 
 ---
 
@@ -53,12 +53,12 @@ https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
   * **帳戶電子郵件**（目前的 Google 帳戶電子郵件）
 * **精簡的附件與圖片排版：** 同一則提問中包含多張圖片或檔案附件時，會自動歸類整理，讓匯出文件保持清爽易讀。
 
-<details>
-<summary>查看詳細操作示範</summary>
-
-https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
-
-</details>
+> <details>
+> <summary><b>查看完整操作示範</b> &nbsp;<code>0:17</code> &nbsp;·&nbsp; 點擊展開影片</summary>
+>
+> https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
+>
+> </details>
 
 ---
 
@@ -72,12 +72,12 @@ https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
 * **預設資料夾與免詢問匯出：** 於匯出視窗或設定中勾選「設為預設資料夾且不再詢問」，往後點選工具列圖示即可直接完成匯出。
 * **指定保管庫（Vault）：** 可於設定中指定目標保管庫名稱；保留空白時建立於目前開啟的保管庫。
 
-<details>
-<summary>查看詳細操作示範</summary>
-
-https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
-
-</details>
+> <details>
+> <summary><b>查看完整操作示範</b> &nbsp;<code>0:22</code> &nbsp;·&nbsp; 點擊展開影片</summary>
+>
+> https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
+>
+> </details>
 
 ---
 
@@ -109,12 +109,12 @@ https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
 * **通知設定：** 隨時開啟或關閉背景回覆通知。
 * **Obsidian 設定：** 切換是否在匯出前詢問目標資料夾、設定預設目標資料夾與保管庫（Vault）名稱。
 
-<details>
-<summary>查看詳細操作示範</summary>
-
-https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
-
-</details>
+> <details>
+> <summary><b>查看完整操作示範</b> &nbsp;<code>0:11</code> &nbsp;·&nbsp; 點擊展開影片</summary>
+>
+> https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
+>
+> </details>
 
 ---
 
