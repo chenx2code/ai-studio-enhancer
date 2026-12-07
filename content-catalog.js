@@ -16,6 +16,105 @@
   let nativePanelObserver = null;
   let currentlyObservedNativePanel = null;
 
+  const NARROW_VIEWPORT_QUERY = '(max-width: 839px), (max-height: 500px) and (pointer: coarse)';
+  const DRAWER_SCRIM_ID = 'catalog-drawer-scrim';
+
+  function isNarrowViewport() {
+    return typeof window.matchMedia === 'function' && window.matchMedia(NARROW_VIEWPORT_QUERY).matches;
+  }
+
+  function closeIfNarrow() {
+    if (isNarrowViewport()) {
+      toggleCatalog(false);
+    }
+  }
+
+  function ensureDrawerScrim() {
+    let scrim = document.getElementById(DRAWER_SCRIM_ID);
+    if (!scrim && document.body) {
+      scrim = document.createElement('div');
+      scrim.id = DRAWER_SCRIM_ID;
+      scrim.setAttribute('aria-hidden', 'true');
+      scrim.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleCatalog(false);
+      });
+      document.body.appendChild(scrim);
+    }
+    return scrim;
+  }
+
+  function syncDrawerScrim(visible) {
+    const scrim = visible ? ensureDrawerScrim() : document.getElementById(DRAWER_SCRIM_ID);
+    if (scrim) {
+      scrim.classList.toggle('scrim-visible', Boolean(visible));
+    }
+  }
+
+  function cleanupDrawerScrim() {
+    const scrim = document.getElementById(DRAWER_SCRIM_ID);
+    if (scrim) {
+      scrim.remove();
+    }
+  }
+
+  /**
+   * Keep #catalog-side-panel in the same root stacking context (document.body)
+   * on narrow viewports, and inside ms-chunk-editor for co-planar desktop layout.
+   */
+  function syncPanelMount(panelOverride, chunkEditorOverride, options) {
+    const panel = panelOverride || document.getElementById(Utils.SELECTORS.id.catalogPanel);
+    if (!panel) return;
+
+    const narrow = isNarrowViewport();
+    const targetParent = narrow
+      ? document.body
+      : (chunkEditorOverride || document.querySelector(Utils.SELECTORS.query.chunkEditor));
+
+    if (!targetParent) return;
+
+    if (panel.parentElement === targetParent) return;
+
+    const manageTransition = !options || options.manageTransition !== false;
+    const scrollWrapper = panel.querySelector('.' + Utils.SELECTORS.class.nativeSettingsWrapper);
+    const savedScrollTop = scrollWrapper ? scrollWrapper.scrollTop : 0;
+
+    if (manageTransition) {
+      panel.classList.add('no-transition');
+    }
+
+    if (narrow) {
+      const scrim = ensureDrawerScrim();
+      if (scrim && scrim.parentElement === document.body) {
+        scrim.after(panel);
+      } else {
+        document.body.appendChild(panel);
+      }
+    } else {
+      targetParent.appendChild(panel);
+    }
+
+    if (scrollWrapper) {
+      scrollWrapper.scrollTop = savedScrollTop;
+    }
+
+    if (manageTransition) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          panel.classList.remove('no-transition');
+        });
+      });
+    }
+  }
+
+  /**
+   * Initial mount helper placing a newly created catalog panel into the active viewport container.
+   */
+  function mountCatalogPanel(panel, chunkEditor) {
+    syncPanelMount(panel, chunkEditor, { manageTransition: false });
+  }
+
   const attachmentCache = new Map();
 
   // Get SVG markup for a given attachment category
@@ -1069,16 +1168,40 @@
   }
 
   function setupWindowListeners() {
-    let isWindowResizing = false;
-    let windowResizeTimer = null;
+    if (typeof window.matchMedia === 'function') {
+      const mql = window.matchMedia(NARROW_VIEWPORT_QUERY);
+      let breakpointTimer = null;
 
-    // Listen to actual window resizes to set a flag
-    window.addEventListener('resize', () => {
-      isWindowResizing = true;
-      clearTimeout(windowResizeTimer);
-      windowResizeTimer = setTimeout(() => {
-        isWindowResizing = false;
-      }, 500); // Wait 500ms after resize ends
+      const handleBreakpointChange = () => {
+        const panel = document.getElementById(Utils.SELECTORS.id.catalogPanel);
+        const scrim = document.getElementById(DRAWER_SCRIM_ID);
+        if (panel) panel.classList.add('no-transition');
+        if (scrim) scrim.classList.add('no-transition');
+
+        syncPanelMount(panel, null, { manageTransition: false });
+
+        clearTimeout(breakpointTimer);
+        breakpointTimer = setTimeout(() => {
+          const currentPanel = document.getElementById(Utils.SELECTORS.id.catalogPanel);
+          const currentScrim = document.getElementById(DRAWER_SCRIM_ID);
+          if (currentPanel) currentPanel.classList.remove('no-transition');
+          if (currentScrim) currentScrim.classList.remove('no-transition');
+        }, 150);
+      };
+
+      if (typeof mql.addEventListener === 'function') {
+        mql.addEventListener('change', handleBreakpointChange);
+      } else if (typeof mql.addListener === 'function') {
+        mql.addListener(handleBreakpointChange);
+      }
+    }
+
+    // Support Escape key dismissal in narrow/modal drawer mode (yield to higher-priority modals)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && catalogVisible && isNarrowViewport()) {
+        if (document.querySelector('.enhancer-modal-overlay')) return;
+        toggleCatalog(false);
+      }
     });
   }
 
@@ -1100,11 +1223,14 @@
           // Only trigger anti-overlap if expanding
           if (currentWidth > previousWidth && currentWidth > 0 && catalogVisible) {
             const catalogPanel = document.getElementById(Utils.SELECTORS.id.catalogPanel);
+            const scrim = document.getElementById(DRAWER_SCRIM_ID);
             if (catalogPanel) {
               catalogPanel.style.setProperty('transition', 'none', 'important');
+              if (scrim) scrim.style.setProperty('transition', 'none', 'important');
               toggleCatalog(false);
               setTimeout(() => {
                 catalogPanel.style.removeProperty('transition');
+                if (scrim) scrim.style.removeProperty('transition');
               }, 50);
             }
           }
@@ -1122,6 +1248,13 @@
   }
 
   function createCatalogPanel() {
+    catalogVisible = false;
+    syncDrawerScrim(false);
+    const catalogButton = document.getElementById(Utils.SELECTORS.id.catalogButton);
+    if (catalogButton) {
+      catalogButton.classList.remove(Utils.SELECTORS.classExt.buttonHidden);
+    }
+
     const panel = document.createElement('ms-right-side-panel');
     panel.id = Utils.SELECTORS.id.catalogPanel;
 
@@ -1234,6 +1367,9 @@
     listItem.appendChild(content);
 
     listItem.addEventListener('click', function () {
+      if (isNarrowViewport()) {
+        toggleCatalog(false);
+      }
       Navigator.navigateToPrompt(catalogItem);
     });
 
@@ -1296,21 +1432,40 @@
   function toggleCatalog(forceShow) {
     const catalogPanel = document.getElementById(Utils.SELECTORS.id.catalogPanel);
     const catalogButton = document.getElementById(Utils.SELECTORS.id.catalogButton);
-    if (!catalogPanel || !catalogButton) return;
+    if (!catalogPanel || !catalogButton) {
+      if (forceShow === false) {
+        syncDrawerScrim(false);
+        if (catalogButton) {
+          catalogButton.classList.remove(Utils.SELECTORS.classExt.buttonHidden);
+        }
+        catalogVisible = false;
+      }
+      return;
+    }
 
     const isVisible = catalogPanel.classList.contains(Utils.SELECTORS.classExt.panelVisible);
     const shouldShow = forceShow !== undefined ? forceShow : !isVisible;
 
-    if (shouldShow === isVisible) return;
+    if (shouldShow === isVisible) {
+      if (!shouldShow) {
+        syncDrawerScrim(false);
+        catalogButton.classList.remove(Utils.SELECTORS.classExt.buttonHidden);
+      }
+      return;
+    }
 
     if (shouldShow) {
+      syncPanelMount(catalogPanel);
       Navigator.setupScrollSpy();
       enrichCatalogAttachmentNames();
       renderPromptList();
+    } else if (document.activeElement && catalogPanel.contains(document.activeElement) && typeof document.activeElement.blur === 'function') {
+      document.activeElement.blur();
     }
 
     catalogPanel.classList.toggle(Utils.SELECTORS.classExt.panelVisible, shouldShow);
     catalogButton.classList.toggle(Utils.SELECTORS.classExt.buttonHidden, shouldShow);
+    syncDrawerScrim(shouldShow);
     catalogVisible = shouldShow;
   }
 
@@ -1328,6 +1483,10 @@
     checkAndObserveNativePanel,
     createCatalogPanel,
     toggleCatalog,
+    closeIfNarrow,
+    mountCatalogPanel,
+    syncPanelMount,
+    cleanupDrawerScrim,
     scrollToBottom: Navigator.scrollToBottom,
     getChatMainContainer: Navigator.getChatMainContainer,
     getChatScrollContainer: Navigator.getChatScrollContainer,

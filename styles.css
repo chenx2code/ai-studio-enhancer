@@ -29,6 +29,8 @@
   --catalog-btn-hover-color: #0b57d0;
   --catalog-scrollbar-thumb: #dadce0;
   --catalog-scrollbar-hover: #bdc1c6;
+  --catalog-drawer-shadow: -6px 0 24px rgba(0, 0, 0, 0.22);
+  --catalog-drawer-scrim: rgba(0, 0, 0, 0.32);
 
   /* Category Colors */
   --catalog-icon-image-bg: #f3e8fd;
@@ -78,6 +80,8 @@
     --catalog-btn-hover-color: #a8c7fa;
     --catalog-scrollbar-thumb: #444746;
     --catalog-scrollbar-hover: #5f6368;
+    --catalog-drawer-shadow: -6px 0 28px rgba(0, 0, 0, 0.48);
+    --catalog-drawer-scrim: rgba(0, 0, 0, 0.5);
 
     --catalog-icon-image-bg: rgba(218, 185, 255, 0.15);
     --catalog-icon-image-color: #d8b4fe;
@@ -130,6 +134,8 @@ body[data-theme="dark"],
   --catalog-btn-hover-color: #a8c7fa;
   --catalog-scrollbar-thumb: #444746;
   --catalog-scrollbar-hover: #5f6368;
+  --catalog-drawer-shadow: -6px 0 28px rgba(0, 0, 0, 0.48);
+  --catalog-drawer-scrim: rgba(0, 0, 0, 0.5);
 
   --catalog-icon-image-bg: rgba(218, 185, 255, 0.15);
   --catalog-icon-image-color: #d8b4fe;
@@ -218,6 +224,99 @@ body[data-theme="dark"],
 
 #catalog-side-panel.no-transition {
   transition: none !important;
+}
+
+/* Desktop default: keep modal drawer scrim completely hidden */
+#catalog-drawer-scrim {
+  display: none;
+}
+
+/* Mobile / narrow viewport (M3 Compact & Medium < 840px, plus landscape touch phones):
+ * switch to modal side sheet overlay mounted on document.body so main chat never reflows */
+@media (max-width: 839px), (max-height: 500px) and (pointer: coarse) {
+  #catalog-drawer-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background-color: var(--catalog-drawer-scrim);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    touch-action: none;
+    overscroll-behavior: contain;
+    transition: opacity 220ms cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0s linear 220ms;
+  }
+
+  #catalog-drawer-scrim.scrim-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 220ms cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0s linear 0s;
+  }
+
+  #catalog-drawer-scrim.no-transition {
+    transition: none !important;
+  }
+
+  #catalog-side-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    width: min(300px, 85vw);
+    max-width: min(300px, 85vw);
+    z-index: 10000;
+    border-radius: 0;
+    transform: translateX(100%);
+    visibility: hidden;
+    pointer-events: none;
+    overscroll-behavior: contain;
+    box-shadow: var(--catalog-drawer-shadow);
+    transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0s linear 240ms;
+  }
+
+  #catalog-side-panel.panel-visible {
+    width: min(300px, 85vw);
+    max-width: min(300px, 85vw);
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition: transform 240ms cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 0s linear 0s;
+  }
+
+  #catalog-side-panel .content-container {
+    width: 100%;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  #catalog-side-panel .catalog-header,
+  #catalog-side-panel .header {
+    touch-action: none;
+    padding-right: calc(14px + env(safe-area-inset-right, 0px));
+  }
+
+  #catalog-side-panel .settings-items-wrapper {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #catalog-list-container {
+    padding-right: calc(6px + env(safe-area-inset-right, 0px));
+  }
+
+  .catalog-close-btn {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 /* Header */
