@@ -111,11 +111,13 @@
         scrollBtnResizeObserver = null;
         currentlyObservedContainer = null;
       }
+      Catalog.toggleCatalog(false);
       document.getElementById(Utils.SELECTORS.id.exportButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.obsidianButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.catalogButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.scrollToBottomButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.catalogPanel)?.remove();
+      Catalog.cleanupDrawerScrim?.();
       return;
     }
 
@@ -128,11 +130,13 @@
         scrollBtnResizeObserver = null;
         currentlyObservedContainer = null;
       }
+      Catalog.toggleCatalog(false);
       document.getElementById(Utils.SELECTORS.id.exportButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.obsidianButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.catalogButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.scrollToBottomButton)?.remove();
       document.getElementById(Utils.SELECTORS.id.catalogPanel)?.remove();
+      Catalog.cleanupDrawerScrim?.();
       return;
     }
 
@@ -218,12 +222,15 @@
       }
 
       // --- Inject Catalog Panel ---
-      if (!document.getElementById(Utils.SELECTORS.id.catalogPanel)) {
-        const chunkEditor = document.querySelector(Utils.SELECTORS.query.chunkEditor);
+      const chunkEditor = document.querySelector(Utils.SELECTORS.query.chunkEditor);
+      const existingPanel = document.getElementById(Utils.SELECTORS.id.catalogPanel);
+      if (!existingPanel) {
         if (chunkEditor) {
           const panel = Catalog.createCatalogPanel();
-          chunkEditor.appendChild(panel);
+          Catalog.mountCatalogPanel(panel, chunkEditor);
         }
+      } else if (chunkEditor) {
+        Catalog.syncPanelMount?.(existingPanel, chunkEditor);
       }
 
       // --- Inject Floating Scroll Button ---
@@ -384,6 +391,7 @@
       const currentUrl = window.location.href;
       if (currentUrl !== lastUrl) {
         lastUrl = currentUrl;
+        Catalog.closeIfNarrow?.();
         Catalog.clearAttachmentCache?.();
         State.setCatalogData([]);
         checkAndInjectButton();
