@@ -471,6 +471,27 @@ body[data-theme="dark"],
   outline-offset: 1px;
 }
 
+/* Match native .runsettings-toggle-button appearance (light & dark themes) */
+button[ms-button]#catalog-toggle-btn.ms-button-primary {
+  background-color: light-dark(transparent, var(--color-v3-button-container, transparent));
+  border-color: light-dark(transparent, var(--color-v3-outline, transparent));
+  box-shadow: none;
+}
+
+button[ms-button]#catalog-toggle-btn.ms-button-primary:not([aria-disabled="true"]):is(:hover, :focus-visible) {
+  background-color: light-dark(
+    var(--color-v3-hover, rgba(0, 0, 0, 0.06)),
+    var(--color-v3-button-container-high, rgba(255, 255, 255, 0.12))
+  );
+}
+
+#catalog-toggle-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+}
+
 /* Scroll area and custom scrollbar */
 #catalog-side-panel .settings-items-wrapper {
   flex: 1;
