@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/chenx2code/ai-studio-enhancer/master/icons/icon128.png" width="100" alt="AI Studio Enhancer Logo" />
   <h1>AI Studio Enhancer</h1>
-  <p><b>Google AI Studio 对话目录、Markdown 下载与 Obsidian 导出</b></p>
+  <p><b>Google AI Studio 对话目录、Markdown 下载、Obsidian 导出与后台回复提醒</b></p>
   <p><a href="README.md">English</a> · 简体中文 · <a href="README_zh-TW.md">繁體中文</a> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
@@ -14,6 +14,8 @@
 ---
 
 AI Studio Enhancer 是一款专为 Google AI Studio 设计的浏览器扩展（支持 Google Chrome 与 Microsoft Edge），提供长对话侧边栏目录导航、结构化 Markdown 下载、Obsidian 一键同步、终端式提问回溯以及后台回复提醒等功能，显著提升对话管理、内容沉淀与日常交互体验。
+
+https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
 ---
 
@@ -29,7 +31,12 @@ AI Studio Enhancer 是一款专为 Google AI Studio 设计的浏览器扩展（�
 * **一键返回底部：** 向上翻阅历史内容时，右下角自动浮现“跳转到底部”按钮，单次点击立刻回到最新生成的回答处。
 * **键盘无障碍导航：** 支持 Tab 键在目录项间切换，按 Enter 或空格键快速跳转。
 
+<details>
+<summary>查看详细操作演示</summary>
+
 https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
+
+</details>
 
 ---
 
@@ -46,7 +53,12 @@ https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
   * 当前 Google 账号邮箱
 * **紧凑附件与多图排版：** 对话中包含的多张图片或文件附件按轮次紧凑归类排版，清晰美观。
 
+<details>
+<summary>查看详细操作演示</summary>
+
 https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
+
+</details>
 
 ---
 
@@ -60,7 +72,12 @@ https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
 * **默认路径与静默导出：** 支持在弹窗或设置中勾选“设为默认文件夹且不再提醒”，后续点击工具栏图标即可静默完成同步。
 * **指定 Vault 仓库：** 支持在设置中指定目标 Vault 仓库名称，留空则默认写入当前活动的 Vault。
 
+<details>
+<summary>查看详细操作演示</summary>
+
 https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
+
+</details>
 
 ---
 
@@ -92,7 +109,12 @@ https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
 * **后台回复提醒开关：** 随时开启或关闭生成完成后的后台回复提醒。
 * **Obsidian 行为配置：** 切换是否在导出前询问目标文件夹、设定默认目标路径及 Obsidian Vault 仓库名称。
 
+<details>
+<summary>查看详细操作演示</summary>
+
 https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
+
+</details>
 
 ---
 

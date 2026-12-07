@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/chenx2code/ai-studio-enhancer/master/icons/icon128.png" width="100" alt="AI Studio Enhancer Logo" />
   <h1>AI Studio Enhancer</h1>
-  <p><b>Google AI Studio の会話目次・Markdown ダウンロード・Obsidian エクスポート</b></p>
+  <p><b>Google AI Studio の会話目次・Markdown ダウンロード・Obsidian エクスポート・完了通知</b></p>
   <p><a href="README.md">English</a> · <a href="README_zh-CN.md">简体中文</a> · <a href="README_zh-TW.md">繁體中文</a> · 日本語 · <a href="README_ko.md">한국어</a></p>
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
@@ -14,6 +14,8 @@
 ---
 
 **AI Studio Enhancer** は、Google AI Studio の使い勝手を高めるブラウザ拡張機能（Google Chrome / Microsoft Edge 対応）です。長い会話を見渡せるサイドバー目次（アウトライン）、構造化された Markdown ダウンロード、Obsidian 保管庫へのワンクリックエクスポート、ターミナル風のプロンプト履歴呼び出し、バックグラウンドでの回答完了通知を備え、会話の整理・ナレッジ管理・日々のワークフローを快適にします。
+
+https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
 ---
 
@@ -29,7 +31,12 @@
 * **「最下部へスクロール」フローティングボタン：** 過去の会話を読み返している際、右下にフローティングボタンが自動表示されます。ワンクリックで最新の回答へ戻れます。
 * **キーボード操作に対応：** `Tab` キーで目次項目を移動し、`Enter` または `Space` キーで該当の会話へ素早くジャンプできます。
 
+<details>
+<summary>詳細な操作デモを見る</summary>
+
 https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
+
+</details>
 
 ---
 
@@ -46,7 +53,12 @@ https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
   * **メールアドレス**（現在の Google アカウントのメールアドレス）
 * **見やすい添付ファイル整理：** 複数の画像やファイルが添付されたプロンプトも、やり取りごとにコンパクトに整理して出力します。
 
+<details>
+<summary>詳細な操作デモを見る</summary>
+
 https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
+
+</details>
 
 ---
 
@@ -60,7 +72,12 @@ https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
 * **デフォルト設定と確認なしエクスポート：** ダイアログまたは設定画面で「デフォルトフォルダに設定して次回から確認しない」を有効にすると、以降はツールバーのアイコンをクリックするだけで直接エクスポートできます。
 * **保管庫（Vault）の指定：** 設定画面で特定の保管庫名を指定できます。空欄の場合は現在開いている保管庫に保存されます。
 
+<details>
+<summary>詳細な操作デモを見る</summary>
+
 https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
+
+</details>
 
 ---
 
@@ -92,7 +109,12 @@ https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
 * **通知設定：** バックグラウンド時の「回答完了通知」のオン／オフを切り替えられます。
 * **Obsidian 設定：** 「保存先フォルダを毎回確認」の切り替え、「デフォルト保存先フォルダ」と「保管庫（Vault）名」の設定が行えます。
 
+<details>
+<summary>詳細な操作デモを見る</summary>
+
 https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
+
+</details>
 
 ---
 
