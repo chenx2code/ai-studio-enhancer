@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/chenx2code/ai-studio-enhancer/master/icons/icon128.png" width="100" alt="AI Studio Enhancer Logo" />
   <h1>AI Studio Enhancer</h1>
-  <p><b>Google AI Studio 대화 목차, Markdown 다운로드, Obsidian 내보내기</b></p>
+  <p><b>Google AI Studio 대화 목차, Markdown 다운로드, Obsidian 내보내기 및 알림</b></p>
   <p><a href="README.md">English</a> · <a href="README_zh-CN.md">简体中文</a> · <a href="README_zh-TW.md">繁體中文</a> · <a href="README_ja.md">日本語</a> · 한국어</p>
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
@@ -14,6 +14,8 @@
 ---
 
 **AI Studio Enhancer**는 Google AI Studio(구글 AI 스튜디오)의 사용성을 높여 주는 브라우저 확장 프로그램입니다. Google Chrome과 Microsoft Edge를 공식 지원하며, 긴 대화를 한눈에 탐색할 수 있는 플로팅 사이드바 목차, 구조화된 Markdown 다운로드, 원클릭 Obsidian 내보내기, 터미널 스타일의 프롬프트 기록 재사용, 백그라운드 응답 완료 알림 기능을 제공해 대화 정리와 지식 관리, 일상 워크플로를 한층 쾌적하게 만들어 줍니다.
+
+https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
 ---
 
@@ -29,7 +31,12 @@
 * **'맨 아래로 스크롤' 플로팅 버튼:** 이전 대화를 살펴보기 위해 위로 스크롤하면 오른쪽 하단에 플로팅 버튼이 자동으로 나타납니다. 클릭 한 번으로 최신 응답 위치로 즉시 돌아올 수 있습니다.
 * **키보드 접근성 지원:** `Tab` 키로 목차 항목을 탐색하고, `Enter` 또는 `Space` 키를 눌러 원하는 대화로 빠르게 이동할 수 있습니다.
 
-https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
+> <details>
+> <summary><b>전체 데모 영상 보기</b> &nbsp;<code>0:25</code> &nbsp;·&nbsp; 클릭하여 펼치기</summary>
+>
+> https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
+>
+> </details>
 
 ---
 
@@ -46,7 +53,12 @@ https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
   * '계정 이메일'(현재 Google 계정 이메일)
 * **깔끔한 첨부 파일 정리:** 여러 장의 이미지나 파일이 함께 첨부된 프롬프트도 질문별로 보기 좋게 묶어 정리합니다.
 
-https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
+> <details>
+> <summary><b>전체 데모 영상 보기</b> &nbsp;<code>0:17</code> &nbsp;·&nbsp; 클릭하여 펼치기</summary>
+>
+> https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
+>
+> </details>
 
 ---
 
@@ -60,7 +72,12 @@ https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
 * **기본 폴더 설정 및 바로 내보내기:** 내보내기 창에서 '기본 폴더로 설정하고 다시 묻지 않기'를 선택하거나 팝업 설정에서 '내보내기 전 저장 폴더 묻기'를 끄면, 이후 툴바 아이콘을 클릭할 때 확인 창 없이 즉시 내보낼 수 있습니다.
 * **보관함(Vault) 지정:** 설정에서 특정 보관함 이름을 지정할 수 있으며, 비워 두면 현재 열려 있는 Obsidian 보관함에 바로 저장됩니다.
 
-https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
+> <details>
+> <summary><b>전체 데모 영상 보기</b> &nbsp;<code>0:22</code> &nbsp;·&nbsp; 클릭하여 펼치기</summary>
+>
+> https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
+>
+> </details>
 
 ---
 
@@ -92,7 +109,12 @@ https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
 * **알림 설정:** 백그라운드 응답 완료 시 '데스크톱 알림' 사용 여부를 켜고 끕니다.
 * **Obsidian 설정:** '내보내기 전 저장 폴더 묻기' 전환, '기본 저장 폴더' 및 '보관함(Vault) 이름'을 지정합니다.
 
-https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
+> <details>
+> <summary><b>전체 데모 영상 보기</b> &nbsp;<code>0:11</code> &nbsp;·&nbsp; 클릭하여 펼치기</summary>
+>
+> https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
+>
+> </details>
 
 ---
 

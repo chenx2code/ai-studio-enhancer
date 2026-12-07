@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/chenx2code/ai-studio-enhancer/master/icons/icon128.png" width="100" alt="AI Studio Enhancer Logo" />
   <h1>AI Studio Enhancer</h1>
-  <p><b>Chat outline, Markdown, and Obsidian export for Google AI Studio</b></p>
+  <p><b>Chat outline, Markdown, Obsidian export & notifications for Google AI Studio</b></p>
   <p>English · <a href="README_zh-CN.md">简体中文</a> · <a href="README_zh-TW.md">繁體中文</a> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
@@ -14,6 +14,8 @@
 ---
 
 **AI Studio Enhancer** is a browser extension built for Google AI Studio (available for Google Chrome and Microsoft Edge). It delivers a floating sidebar outline for long conversation navigation, structured Markdown export, seamless 1-click Obsidian sync, terminal-like prompt history recall, and background completion alerts—elevating your conversation archiving, knowledge management, and daily workflows.
+
+https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
 ---
 
@@ -29,7 +31,12 @@ A collapsable sidebar outline to eliminate endless scrolling through multi-turn 
 * **Scroll-to-Bottom Floating Button:** When reviewing past turns, a floating button appears automatically in the lower right. Click it to return immediately to the latest response.
 * **Keyboard Accessibility:** Use the Tab key to cycle through outline items, and press Enter or Space to jump.
 
-https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
+> <details>
+> <summary><b>Watch Full Demo</b> &nbsp;<code>0:25</code> &nbsp;·&nbsp; Click to expand</summary>
+>
+> https://github.com/user-attachments/assets/ea16fde3-ffd6-4485-937b-f260c0f063e9
+>
+> </details>
 
 ---
 
@@ -46,7 +53,12 @@ Export full conversations into well-structured, standardized `.md` files with su
   * Active Google account email
 * **Compact Attachment Grouping:** Prompts containing multiple images or file attachments are grouped and formatted cleanly per round.
 
-https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
+> <details>
+> <summary><b>Watch Full Demo</b> &nbsp;<code>0:17</code> &nbsp;·&nbsp; Click to expand</summary>
+>
+> https://github.com/user-attachments/assets/5f37b679-7d8b-43fd-a595-6e12fdd25da4
+>
+> </details>
 
 ---
 
@@ -60,7 +72,12 @@ Directly transfer conversations into your local Obsidian vault via the official 
 * **Default Folder and Silent Export:** Check "Set as default folder and do not ask again" in the modal or popup settings to export directly on subsequent clicks.
 * **Target Vault Selection:** Configure a specific Vault name in settings, or leave blank to write into your currently active Obsidian vault.
 
-https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
+> <details>
+> <summary><b>Watch Full Demo</b> &nbsp;<code>0:22</code> &nbsp;·&nbsp; Click to expand</summary>
+>
+> https://github.com/user-attachments/assets/c9f30f30-e1d1-4c28-a439-1bb026cef5a0
+>
+> </details>
 
 ---
 
@@ -92,7 +109,12 @@ Click the extension icon in your browser toolbar to open the configuration popup
 * **Notification Control:** Toggle background generation completion alerts.
 * **Obsidian Preferences:** Toggle folder prompt before export, configure default destination folder, and specify target Vault name.
 
-https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
+> <details>
+> <summary><b>Watch Full Demo</b> &nbsp;<code>0:11</code> &nbsp;·&nbsp; Click to expand</summary>
+>
+> https://github.com/user-attachments/assets/89bf6814-e9eb-4359-b51a-203464d3181c
+>
+> </details>
 
 ---
 
