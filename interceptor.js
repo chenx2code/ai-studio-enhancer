@@ -774,6 +774,13 @@
                   aiseCollectDriveIdsFromSlot(turn[1], nextAllowedDriveIds);
                 }
               }
+              // turn[2] is Drive video content on user turns (strictly array-only to avoid model reply strings)
+              if (Array.isArray(turn[2])) {
+                turn[2] = turn[2].map(sanitizeImageSlot);
+                if (nextAllowedDriveIds) {
+                  aiseCollectDriveIdsFromSlot(turn[2], nextAllowedDriveIds);
+                }
+              }
               // turn[3] is cloudFileContent (preserve shallow metadata/MIME/filename/Drive ID strings while stripping heavy payloads)
               if (turn[3] && Array.isArray(turn[3])) {
                 const safeStrings = extractShallowSafeStrings(turn[3]);

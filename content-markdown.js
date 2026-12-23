@@ -486,8 +486,9 @@
 
     if (onStatus) onStatus('initializingDriveSession');
 
-    // Prefer an image Drive task because mounting turn[1] reliably triggers a Drive media request
-    const targetTask = driveTasks.find((t) => t.kind === 'image') || driveTasks[0];
+    // Prefer image or video Drive tasks because mounting ms-image-chunk / ms-video-chunk reliably triggers alt=media
+    const targetTask =
+      driveTasks.find((t) => t.kind === 'image' || t.kind === 'video') || driveTasks[0];
     const prevScrollTop = scroller.scrollTop;
     const prevScrollBehavior = scroller.style.scrollBehavior;
     const wasNearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
@@ -1009,15 +1010,23 @@
             formattedAttachments.push(totalImages > 1 ? `[Image ${imageCounter}]` : '[Image]');
           }
         } else if (att.type === 'video') {
-          const ytUrls = youTubeUrlsByTurn.get(att.turnIndex) || [];
-          const labels = ytUrls.length > 0
-            ? ytUrls.map((url) => `[YouTube Video](${url})`)
-            : ['[YouTube Video]'];
-          for (let k = 0; k < labels.length; k++) {
-            if (!seenYouTubeLabels.has(labels[k])) {
-              seenYouTubeLabels.add(labels[k]);
-              formattedAttachments.push(labels[k]);
+          const isYouTube = Boolean(att.isYouTube) || (!att.driveFileId && youTubeUrlsByTurn.has(att.turnIndex));
+          if (isYouTube) {
+            const ytUrls = youTubeUrlsByTurn.get(att.turnIndex) || [];
+            const labels = ytUrls.length > 0
+              ? ytUrls.map((url) => `[YouTube Video](${url})`)
+              : ['[YouTube Video]'];
+            for (let k = 0; k < labels.length; k++) {
+              if (!seenYouTubeLabels.has(labels[k])) {
+                seenYouTubeLabels.add(labels[k]);
+                formattedAttachments.push(labels[k]);
+              }
             }
+          } else if (att.isDefaultName || !att.fileName) {
+            formattedAttachments.push('[Video]');
+          } else {
+            const tag = String(att.fileType || 'VIDEO').toUpperCase();
+            formattedAttachments.push(`[${tag}] ${att.fileName}`);
           }
         } else {
           if (att.isDefaultName) {

@@ -524,6 +524,18 @@
           const layoutVideos = allVideoEls.filter(isElementVisibleInLayout);
           const videoEls = layoutVideos.length > 0 ? layoutVideos : allVideoEls;
           if (videoEls.length > 0) {
+            if (item.fileName && !item.isDefaultName && videoEls.length > 1) {
+              const targetLower = item.fileName.trim().toLowerCase();
+              const matchedVideo = videoEls.find((el) => {
+                const text = (el.textContent || '').trim().toLowerCase();
+                const aria = (el.getAttribute && el.getAttribute('aria-label') || '').trim().toLowerCase();
+                const title = (el.title || '').trim().toLowerCase();
+                return (text && text.includes(targetLower)) ||
+                  (aria && aria.includes(targetLower)) ||
+                  (title && title.includes(targetLower));
+              });
+              if (matchedVideo) return matchedVideo;
+            }
             const idx = resolveLocalChunkOrRoundIndex(videoEls, item, cardEl);
             return videoEls[idx] || videoEls[videoEls.length - 1] || cardEl;
           }

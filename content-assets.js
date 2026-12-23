@@ -35,6 +35,8 @@
     'video/mp4': '.mp4',
     'video/webm': '.webm',
     'video/quicktime': '.mov',
+    'video/x-matroska': '.mkv',
+    'video/x-msvideo': '.avi',
     'application/pdf': '.pdf',
     'text/plain': '.txt',
     'text/markdown': '.md',

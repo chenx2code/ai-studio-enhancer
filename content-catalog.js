@@ -194,6 +194,7 @@
         }
         const hasApiAtt =
           (Array.isArray(turn[1]) && turn[1].length > 0) ||
+          (Array.isArray(turn[2]) && turn[2].length > 0) ||
           (Array.isArray(turn[3]) && turn[3].length > 0) ||
           (Array.isArray(turn[12]) && turn[12].length > 0) ||
           (Array.isArray(turn[13]) && turn[13].length > 0) ||
@@ -304,12 +305,15 @@
       // Synchronize with attachmentCache: restore known real names or save newly resolved ones
       let imageIdxInRound = 0;
       let fileIdxInRound = 0;
+      let videoIdxInRound = 0;
       attachments.forEach((att, attIdx) => {
         if (att.subIndex === undefined) {
           if (att.type === 'image') {
             att.subIndex = imageIdxInRound++;
           } else if (att.type === 'file') {
             att.subIndex = fileIdxInRound++;
+          } else if (att.type === 'video') {
+            att.subIndex = videoIdxInRound++;
           } else {
             att.subIndex = attIdx;
           }
@@ -392,10 +396,11 @@
         // Each attachment is indented directly below the prompt text (isTurnRoot: false)
         let imgCounter = 0;
         let fileCounter = 0;
+        let videoCounter = 0;
         attachments.forEach((att, attIdx) => {
           const subIndex = att.subIndex !== undefined
             ? att.subIndex
-            : (att.type === 'image' ? imgCounter++ : (att.type === 'file' ? fileCounter++ : attIdx));
+            : (att.type === 'image' ? imgCounter++ : (att.type === 'file' ? fileCounter++ : (att.type === 'video' ? videoCounter++ : attIdx)));
           const attChunk = round.chunks.find(c => c.index === att.turnIndex);
           const chunkAttDomIndex = attChunk
             ? attChunk.domIndex
@@ -439,11 +444,12 @@
         // B. Round has NO text, only attachments: first attachment is turn root
         let imgCounter = 0;
         let fileCounter = 0;
+        let videoCounter = 0;
         attachments.forEach((att, attIdx) => {
           const isRoot = attIdx === 0;
           const subIndex = att.subIndex !== undefined
             ? att.subIndex
-            : (att.type === 'image' ? imgCounter++ : (att.type === 'file' ? fileCounter++ : attIdx));
+            : (att.type === 'image' ? imgCounter++ : (att.type === 'file' ? fileCounter++ : (att.type === 'video' ? videoCounter++ : attIdx)));
           const attChunk = round.chunks.find(c => c.index === att.turnIndex);
           const chunkAttDomIndex = attChunk
             ? attChunk.domIndex
@@ -530,12 +536,22 @@
       return false;
     }
     const isImage = item.type === 'image';
-    const resolved = Attachments.resolveAttachmentFromDriveMetadata(driveRec, isImage ? 'image' : 'file');
+    const isVideo = item.type === 'video';
+    const resolved = Attachments.resolveAttachmentFromDriveMetadata(
+      driveRec,
+      isImage ? 'image' : (isVideo ? 'video' : 'file'),
+      isVideo ? 'Video' : undefined
+    );
     if (!resolved) return false;
 
     const driveRank = typeof driveRec.s === 'number' ? driveRec.s : 1;
     const hasResolvedName = Boolean(resolved.fileName && !resolved.isDefaultName);
-    const hasExplicitMimeType = Boolean(!isImage && resolved.hasExplicitType && resolved.fileType !== 'FILE');
+    const hasExplicitMimeType = Boolean(
+      !isImage &&
+      resolved.hasExplicitType &&
+      resolved.fileType !== 'FILE' &&
+      (!isVideo || resolved.fileType !== 'VIDEO')
+    );
 
     if (!hasResolvedName && !hasExplicitMimeType) {
       return false;
@@ -551,14 +567,16 @@
         driveRank >= 3 &&
         !resolved.isTruncatedName &&
         (resolved.fileName !== item.fileName ||
-          (resolved.fileType !== 'FILE' && resolved.fileType !== item.fileType) ||
+          (resolved.fileType !== 'FILE' && (!isVideo || resolved.fileType !== 'VIDEO') && resolved.fileType !== item.fileType) ||
           (resolved.fileCategory !== 'file' && resolved.fileCategory !== item.fileCategory))
       ) {
         shouldApply = true;
       } else if (!resolved.isTruncatedName && !isImage && item.fileType === 'FILE' && resolved.fileType !== 'FILE') {
         shouldApply = true;
+      } else if (!resolved.isTruncatedName && isVideo && item.fileType === 'VIDEO' && resolved.fileType !== 'VIDEO') {
+        shouldApply = true;
       }
-    } else if (hasExplicitMimeType && item.isDefaultName && item.fileType === 'FILE') {
+    } else if (hasExplicitMimeType && item.isDefaultName && (item.fileType === 'FILE' || (isVideo && item.fileType === 'VIDEO'))) {
       shouldApply = true;
     }
 
@@ -575,6 +593,10 @@
       if (isImage) {
         nextFileType = resolved.fileType || 'IMG';
         nextCategory = 'image';
+      } else if (isVideo) {
+        const keepVideoType = resolved.fileType === 'VIDEO' && item.fileType && item.fileType !== 'VIDEO';
+        nextFileType = keepVideoType ? item.fileType : (resolved.fileType || 'VIDEO');
+        nextCategory = 'video';
       } else {
         const keepItemType = resolved.fileType === 'FILE' && item.fileType && item.fileType !== 'FILE' && resolved.fileName === item.fileName;
         nextFileType = keepItemType ? item.fileType : (resolved.fileType || 'FILE');
@@ -584,8 +606,8 @@
       nextIsTruncated = Boolean(resolved.isTruncatedName);
     } else if (hasExplicitMimeType) {
       nextFileType = resolved.fileType;
-      nextCategory = resolved.fileCategory;
-      if (resolved.friendlyType && resolved.friendlyType !== 'File') {
+      nextCategory = isVideo ? 'video' : resolved.fileCategory;
+      if (!isVideo && resolved.friendlyType && resolved.friendlyType !== 'File') {
         nextFileName = `${resolved.friendlyType} ${defaultFileWord}`;
       }
       nextIsDefault = true;
@@ -629,7 +651,7 @@
     let updated = false;
 
     catalogData.forEach((item) => {
-      if (item.type !== 'image' && item.type !== 'file') return;
+      if (item.type !== 'image' && item.type !== 'file' && item.type !== 'video') return;
       if (!item.driveFileId) return;
       if (targetDriveId && item.driveFileId !== targetDriveId) return;
 
@@ -694,9 +716,12 @@
     );
 
     catalogData.forEach(item => {
-      if (item.type !== 'image' && item.type !== 'file') return;
+      if (item.type !== 'image' && item.type !== 'file' && item.type !== 'video') return;
 
       const isImage = item.type === 'image';
+      const isVideo = item.type === 'video';
+      if (isVideo && !item.driveFileId) return;
+
       const roundIdx = item.roundIndex;
       const subIdx = item.subIndex !== undefined ? item.subIndex : 0;
       const cacheKey = getAttachmentCacheKey(roundIdx, item);
@@ -721,14 +746,18 @@
           const cacheIsBetter =
             item.isDefaultName ||
             (!cached.isTruncatedName && item.isTruncatedName) ||
-            (cached.fileType !== 'FILE' && item.fileType === 'FILE');
+            (cached.fileType !== 'FILE' && item.fileType === 'FILE') ||
+            (isVideo && cached.fileType !== 'VIDEO' && item.fileType === 'VIDEO');
           if (cacheIsBetter && cached.fileName) {
-            const preservedType = (!cached.fileType || cached.fileType === 'FILE') && item.fileType && item.fileType !== 'FILE'
+            const preservedType = (!cached.fileType || cached.fileType === 'FILE' || (isVideo && cached.fileType === 'VIDEO')) &&
+              item.fileType && item.fileType !== 'FILE' && (!isVideo || item.fileType !== 'VIDEO')
               ? item.fileType
               : cached.fileType;
-            const preservedCat = (!cached.fileType || cached.fileType === 'FILE') && item.fileType && item.fileType !== 'FILE'
-              ? item.fileCategory
-              : (cached.fileCategory || item.fileCategory);
+            const preservedCat = isVideo
+              ? 'video'
+              : ((!cached.fileType || cached.fileType === 'FILE') && item.fileType && item.fileType !== 'FILE'
+                ? item.fileCategory
+                : (cached.fileCategory || item.fileCategory));
             item.fileName = cached.fileName;
             item.fileType = preservedType;
             if (preservedCat) item.fileCategory = preservedCat;
@@ -740,6 +769,9 @@
             if (!needsAttachmentEnrichment(item)) return;
           }
         }
+
+        // Drive video enrichment uses 1A/1B caches only (skip image/file DOM scanning)
+        if (isVideo) return;
 
         // 2. Scan live DOM
         let targetEl = null;
@@ -1084,6 +1116,7 @@
                 if (
                   tag === 'img' ||
                   tag === 'ms-image-chunk' ||
+                  tag === 'ms-video-chunk' ||
                   tag === 'ms-file-chunk' ||
                   tag === 'ms-media-chunk' ||
                   tag === 'ms-drive-file' ||
@@ -1092,7 +1125,7 @@
                 ) {
                   shouldEnrich = true;
                   break;
-                } else if (node.querySelector && node.querySelector('img, ms-image-chunk, ms-file-chunk, ms-media-chunk, ms-drive-file, .file-chunk-container, span.name')) {
+                } else if (node.querySelector && node.querySelector('img, ms-image-chunk, ms-video-chunk, ms-file-chunk, ms-media-chunk, ms-drive-file, .file-chunk-container, span.name')) {
                   shouldEnrich = true;
                   break;
                 }
@@ -1102,7 +1135,7 @@
                   parent &&
                   parent.closest &&
                   parent.closest('.chat-turn-container.user') &&
-                  parent.closest('ms-file-chunk, ms-media-chunk, ms-drive-file, .file-chunk-container, span.name')
+                  parent.closest('ms-video-chunk, ms-file-chunk, ms-media-chunk, ms-drive-file, .file-chunk-container, span.name')
                 ) {
                   shouldEnrich = true;
                   break;
