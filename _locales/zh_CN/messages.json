@@ -274,5 +274,17 @@
   "exportAllSkipped": {
     "message": "已仅保存 Markdown，{skipped} 个附件未能下载。",
     "description": "全部附件下载失败并降级为单文件时的提示。"
+  },
+  "initializingDriveSession": {
+    "message": "正在初始化云端会话...",
+    "description": "预热 Drive 会话令牌时的按钮提示。"
+  },
+  "exportNoDriveToken": {
+    "message": "云端会话尚未就绪，请滚动到附件或刷新页面后重试。",
+    "description": "无法获取 Drive 会话令牌时的提示。"
+  },
+  "exportDriveAuthExpired": {
+    "message": "云端会话已过期，请刷新页面后重试。",
+    "description": "Drive 会话令牌返回 401 时的提示。"
   }
 }

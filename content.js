@@ -36,15 +36,8 @@
   }
 
   /**
-   * PART 1: Inject Interceptor Script
-   */
-  const s = document.createElement('script');
-  s.src = chrome.runtime.getURL('interceptor.js');
-  s.onload = function () { this.remove(); };
-  (document.head || document.documentElement).appendChild(s);
-
-  /**
-   * PART 2: Message Listener from Interceptor
+   * PART 1: Message Listener from MAIN-world Interceptor
+   * (interceptor.js is injected synchronously via manifest world: "MAIN")
    */
   window.addEventListener('message', function (event) {
     if (event.source === window && event.data && event.data.type === 'FROM_INTERCEPTOR') {

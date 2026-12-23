@@ -274,5 +274,17 @@
   "exportAllSkipped": {
     "message": "Markdown만 저장했습니다(첨부 파일 {skipped}개를 다운로드하지 못함).",
     "description": "모든 첨부 파일이 실패해 단일 .md로 대체되었을 때 표시되는 알림."
+  },
+  "initializingDriveSession": {
+    "message": "Drive 세션을 초기화하는 중...",
+    "description": "Drive 세션 토큰 준비 중 표시되는 버튼 툴팁."
+  },
+  "exportNoDriveToken": {
+    "message": "Drive 세션이 준비되지 않았습니다. 첨부 파일로 스크롤하거나 페이지를 새로 고친 뒤 다시 시도해 주세요.",
+    "description": "Drive 세션 토큰을 가져오지 못했을 때 표시되는 알림."
+  },
+  "exportDriveAuthExpired": {
+    "message": "Drive 세션이 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
+    "description": "Drive 세션 토큰이 HTTP 401을 반환했을 때 표시되는 알림."
   }
 }

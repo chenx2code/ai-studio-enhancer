@@ -274,5 +274,17 @@
   "exportAllSkipped": {
     "message": "Markdown のみ保存しました（{skipped} 件の添付ファイルを取得できませんでした）。",
     "description": "すべての添付ファイルが失敗し単一 .md にフォールバックした場合の通知。"
+  },
+  "initializingDriveSession": {
+    "message": "Drive セッションを初期化中...",
+    "description": "Drive セッショントークンのウォームアップ中に表示するツールチップ。"
+  },
+  "exportNoDriveToken": {
+    "message": "Drive セッションが未準備です。添付ファイルまでスクロールするか再読み込みして再試行してください。",
+    "description": "Drive セッショントークンを取得できない場合の通知。"
+  },
+  "exportDriveAuthExpired": {
+    "message": "Drive セッションの有効期限が切れました。ページを再読み込みして再試行してください。",
+    "description": "Drive セッショントークンが HTTP 401 を返した場合の通知。"
   }
 }

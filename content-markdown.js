@@ -128,8 +128,29 @@
     }, 4500);
   }
 
-  function notifySkipped(successCount, skippedTotal) {
+  function notifySkipped(successCount, skippedTotal, reasonCounts) {
     if (skippedTotal <= 0) return;
+    const counts = reasonCounts || {};
+    if (counts.AUTH_EXPIRED > 0) {
+      showExportToast(
+        getLocaleMessage(
+          'exportDriveAuthExpired',
+          'Drive session expired; please refresh the page and retry.'
+        ),
+        true
+      );
+      return;
+    }
+    if (successCount === 0 && counts.NO_AUTH_TOKEN > 0) {
+      showExportToast(
+        getLocaleMessage(
+          'exportNoDriveToken',
+          'Drive session not ready; please scroll to an attachment or refresh and retry.'
+        ),
+        true
+      );
+      return;
+    }
     if (successCount === 0) {
       const template = getLocaleMessage(
         'exportAllSkipped',
@@ -145,6 +166,74 @@
         template.replace('{ok}', String(successCount)).replace('{skipped}', String(skippedTotal)),
         true
       );
+    }
+  }
+
+  /**
+   * Silently warm up a Drive session token by scrolling directly to a single Drive turn
+   * when both passive capture and window.gapi yielded no token. Restores scroll immediately.
+   */
+  async function warmupDriveSessionIfNeeded(collector, totalTurns, signal, onStatus) {
+    const Assets = global.__AIStudioEnhancer__.Assets;
+    if (!Assets || typeof Assets.checkDriveTokenReady !== 'function') return;
+
+    const driveTasks = collector.tasks.filter((t) => t.sourceType === 'drive');
+    if (driveTasks.length === 0) return;
+
+    if (await Assets.checkDriveTokenReady(1500, signal)) return;
+    if (signal && signal.aborted) return;
+
+    const scroller = global.__AIStudioEnhancer__.CatalogNavigator
+      && typeof global.__AIStudioEnhancer__.CatalogNavigator.getChatScrollContainer === 'function'
+      ? global.__AIStudioEnhancer__.CatalogNavigator.getChatScrollContainer()
+      : null;
+    if (!scroller) return;
+
+    const maxScrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    // Skip warmup scrolling when the container cannot scroll
+    if (maxScrollTop <= 1) return;
+
+    if (onStatus) onStatus('initializingDriveSession');
+
+    // Prefer an image Drive task because mounting turn[1] reliably triggers a Drive media request
+    const targetTask = driveTasks.find((t) => t.kind === 'image') || driveTasks[0];
+    const prevScrollTop = scroller.scrollTop;
+    const prevScrollBehavior = scroller.style.scrollBehavior;
+    const wasNearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+
+    try {
+      scroller.style.scrollBehavior = 'auto';
+
+      const turnNodes = document.querySelectorAll('ms-chat-turn');
+      const targetNode =
+        Number.isInteger(targetTask.rawTurnIndex) && targetTask.rawTurnIndex >= 0
+          ? turnNodes[targetTask.rawTurnIndex]
+          : null;
+
+      let targetScrollTop = 0;
+      if (targetNode) {
+        const scrollerRect = scroller.getBoundingClientRect();
+        const nodeRect = targetNode.getBoundingClientRect();
+        targetScrollTop = Math.max(0, scroller.scrollTop + (nodeRect.top - scrollerRect.top));
+      } else if (totalTurns > 1 && Number.isInteger(targetTask.rawTurnIndex)) {
+        const ratio = Math.min(1, Math.max(0, targetTask.rawTurnIndex / (totalTurns - 1)));
+        targetScrollTop = Math.floor(maxScrollTop * ratio);
+      }
+
+      // Register waiter BEFORE mutating scrollTop to prevent missed-wakeup races
+      const readyPromise = Assets.waitForDriveBearerReady(1500, signal);
+      scroller.scrollTop = targetScrollTop;
+      const ready = await readyPromise;
+
+      // Retry at the very top only when not already there and not aborted
+      if (!ready && (!signal || !signal.aborted) && scroller.scrollTop > 0) {
+        const topReadyPromise = Assets.waitForDriveBearerReady(1500, signal);
+        scroller.scrollTop = 0;
+        await topReadyPromise;
+      }
+    } finally {
+      scroller.scrollTop = wasNearBottom ? scroller.scrollHeight : prevScrollTop;
+      scroller.style.scrollBehavior = prevScrollBehavior;
     }
   }
 
@@ -249,8 +338,29 @@
         return;
       }
 
-      // 2. Download all collected assets concurrently with live button progress
+      // 2. Warm up Drive session if needed (gapi / silent single-turn scroll) before downloading
       const totalTasks = collector.tasks.length;
+      const hasDriveTasks = collector.tasks.some((t) => t.sourceType === 'drive');
+      if (hasDriveTasks) {
+        setExportButtonState(
+          'loading',
+          getLocaleMessage('initializingDriveSession', 'Initializing Drive session...')
+        );
+        await warmupDriveSessionIfNeeded(
+          collector,
+          conversationHistory.length,
+          abortController.signal,
+          (statusKey) => {
+            setExportButtonState(
+              'loading',
+              getLocaleMessage(statusKey, 'Initializing Drive session...')
+            );
+          }
+        );
+        if (abortController.signal.aborted) return;
+      }
+
+      // 3. Download all collected assets concurrently with live button progress
       setExportButtonState('loading', formatProgressTooltip(0, totalTasks));
       await collector.downloadAll({
         exportId,
@@ -263,17 +373,17 @@
 
       if (abortController.signal.aborted) return;
 
-      // 3. Resolve placeholders safely and decide between ZIP and single .md
-      const { markdown, files, successCount, skippedCount, failedCount } = collector.finalizeMarkdown(rawMarkdown);
+      // 4. Resolve placeholders safely and decide between ZIP and single .md
+      const { markdown, files, successCount, skippedCount, failedCount, reasonCounts } = collector.finalizeMarkdown(rawMarkdown);
       const skippedTotal = skippedCount + failedCount;
 
       if (successCount === 0) {
         downloadMarkdownFile(markdown, `${safeTitle}.md`);
-        notifySkipped(successCount, skippedTotal);
+        notifySkipped(successCount, skippedTotal, reasonCounts);
         return;
       }
 
-      // 4. Build zero-dependency Store-only ZIP archive and release intermediate buffers
+      // 5. Build zero-dependency Store-only ZIP archive and release intermediate buffers
       const builder = Zip.createZipBuilder();
       builder.addFile(`${safeTitle}/${safeTitle}.md`, markdown);
       for (const [filename, bytes] of files.entries()) {
@@ -285,7 +395,7 @@
       triggerBlobDownload(zipBlob, `${safeTitle}.zip`);
 
       if (skippedTotal > 0) {
-        notifySkipped(successCount, skippedTotal);
+        notifySkipped(successCount, skippedTotal, reasonCounts);
       }
     } catch (err) {
       console.error('AI Studio Enhancer: Failed to export conversation:', err);
@@ -495,8 +605,11 @@
           }
         }
         const atts = Attachments.extractTurnAttachments(turn);
+        const rawTurnIndex = typeof round.userChunks[i].index === 'number' ? round.userChunks[i].index : undefined;
         for (let j = 0; j < atts.length; j++) {
-          collectedPlaceholders.push(assetCollector.register(turnIndex, 'user', atts[j]));
+          collectedPlaceholders.push(
+            assetCollector.register(turnIndex, 'user', Object.assign({}, atts[j], { rawTurnIndex }))
+          );
         }
       }
 
@@ -666,9 +779,12 @@
     const collectModelTurnAssets = (turnEntry) => {
       if (!assetCollector || !Attachments || typeof Attachments.extractTurnAttachments !== 'function') return;
       const rawTurn = turnEntry && turnEntry.turn ? turnEntry.turn : turnEntry;
+      const rawTurnIndex = turnEntry && typeof turnEntry.index === 'number' ? turnEntry.index : undefined;
       const atts = Attachments.extractTurnAttachments(rawTurn);
       for (let i = 0; i < atts.length; i++) {
-        parts.push(assetCollector.register(turnIndex, 'model', atts[i]));
+        parts.push(
+          assetCollector.register(turnIndex, 'model', Object.assign({}, atts[i], { rawTurnIndex }))
+        );
         hasModelAssets = true;
       }
     };

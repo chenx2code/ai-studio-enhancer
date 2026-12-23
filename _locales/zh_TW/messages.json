@@ -274,5 +274,17 @@
   "exportAllSkipped": {
     "message": "已僅儲存 Markdown，{skipped} 個附件無法下載。",
     "description": "全部附件下載失敗並降級為單檔時的提示。"
+  },
+  "initializingDriveSession": {
+    "message": "正在初始化雲端工作階段...",
+    "description": "預熱 Drive 工作階段權杖時的按鈕提示。"
+  },
+  "exportNoDriveToken": {
+    "message": "雲端工作階段尚未就緒，請捲動到附件或重新整理頁面後重試。",
+    "description": "無法取得 Drive 工作階段權杖時的提示。"
+  },
+  "exportDriveAuthExpired": {
+    "message": "雲端工作階段已過期，請重新整理頁面後重試。",
+    "description": "Drive 工作階段權杖回傳 401 時的提示。"
   }
 }

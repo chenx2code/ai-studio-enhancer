@@ -1,6 +1,10 @@
 (function () {
   'use strict';
 
+  // Guard against double installation when injected via manifest world: "MAIN"
+  if (window.__AISE_INTERCEPTOR_INSTALLED__) return;
+  window.__AISE_INTERCEPTOR_INSTALLED__ = true;
+
   // Define core keywords for target APIs
   const TARGET_KEYWORDS = [
     'CreatePrompt',
@@ -51,11 +55,21 @@
     return '*';
   }
 
-  function aiseCaptureDriveBearer(url, headers) {
-    if (!url || !/googleapis\.com\/drive\/v3\//i.test(String(url))) return;
-    if (!headers) return;
+  // Match Google Drive v2/v3 endpoints (including batch) for Bearer capture
+  const DRIVE_BEARER_URL_REGEX = /googleapis\.com\/(?:batch\/)?drive\/v[23]\//i;
+  const BEARER_HEADER_REGEX = /^Bearer\s+(\S+)$/i;
+
+  function aiseNotifyBearerReady() {
+    window.postMessage(
+      { source: 'AISE_INTERCEPTOR', type: 'AISE_DRIVE_BEARER_READY' },
+      aiseGetTargetOrigin()
+    );
+  }
+
+  function aiseExtractBearerFromHeaders(headers) {
+    if (!headers) return '';
     let auth = '';
-    if (headers instanceof Headers) {
+    if (typeof Headers !== 'undefined' && headers instanceof Headers) {
       auth = headers.get('authorization') || headers.get('Authorization') || '';
     } else if (Array.isArray(headers)) {
       const found = headers.find((pair) => Array.isArray(pair) && String(pair[0]).toLowerCase() === 'authorization');
@@ -69,9 +83,59 @@
         }
       }
     }
-    if (typeof auth === 'string' && auth.startsWith('Bearer ')) {
-      aiseDriveBearer = auth;
+    if (typeof auth !== 'string') return '';
+    const match = auth.trim().match(BEARER_HEADER_REGEX);
+    return match ? `Bearer ${match[1]}` : '';
+  }
+
+  function aiseCaptureDriveBearer(url, primaryHeaders, secondaryHeaders) {
+    if (!url || !DRIVE_BEARER_URL_REGEX.test(String(url))) return;
+    const nextBearer =
+      aiseExtractBearerFromHeaders(primaryHeaders) ||
+      aiseExtractBearerFromHeaders(secondaryHeaders);
+    if (!nextBearer) return;
+    const changed = nextBearer !== aiseDriveBearer;
+    aiseDriveBearer = nextBearer;
+    if (changed) {
+      // Broadcast readiness without exposing the token value to the content script
+      aiseNotifyBearerReady();
     }
+  }
+
+  function aiseReadGapiBearer() {
+    try {
+      const tokenObj =
+        (window.gapi && window.gapi.client && typeof window.gapi.client.getToken === 'function'
+          ? window.gapi.client.getToken()
+          : null) ||
+        (window.gapi && window.gapi.auth && typeof window.gapi.auth.getToken === 'function'
+          ? window.gapi.auth.getToken()
+          : null);
+      const accessToken =
+        tokenObj && typeof tokenObj.access_token === 'string'
+          ? tokenObj.access_token.trim()
+          : '';
+      if (accessToken.length > 20) {
+        return `Bearer ${accessToken}`;
+      }
+    } catch (e) {
+      // Ignore errors when gapi is unavailable or restricted
+    }
+    return '';
+  }
+
+  function aiseResolveDriveBearer(options = {}) {
+    const forceRefresh = Boolean(options.forceRefresh);
+    const expiredBearer = options.expiredBearer || '';
+    if (!forceRefresh && aiseDriveBearer) {
+      return aiseDriveBearer;
+    }
+    const liveBearer = aiseReadGapiBearer();
+    if (liveBearer && liveBearer !== expiredBearer) {
+      aiseDriveBearer = liveBearer;
+      return liveBearer;
+    }
+    return '';
   }
 
   function aiseIsLikelyBase64(str) {
@@ -198,7 +262,7 @@
           url = req.url;
         }
         if (url) {
-          aiseCaptureDriveBearer(url, init.headers || (req && req.headers));
+          aiseCaptureDriveBearer(url, init && init.headers, req && req.headers);
         }
       } catch (e) {
         // Ignore fetch hook inspection errors
@@ -207,34 +271,15 @@
     };
   }
 
-  async function aiseFetchDriveBytes(driveFileId, mimeType, maxBytes, signal) {
-    if (!aiseDriveBearer) {
-      return { ok: false, reason: 'NO_AUTH_TOKEN' };
-    }
-
-    let url;
-    let resolvedMime = mimeType || 'application/octet-stream';
-    let exportedExt = '';
-
-    if (mimeType && mimeType.startsWith('application/vnd.google-apps.')) {
-      const exportSpec = GOOGLE_APPS_EXPORT_MAP[mimeType];
-      if (!exportSpec) {
-        return { ok: false, reason: 'UNSUPPORTED_GOOGLE_APP' };
-      }
-      url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}/export?mimeType=${encodeURIComponent(exportSpec.mimeType)}&supportsAllDrives=true`;
-      resolvedMime = exportSpec.mimeType;
-      exportedExt = exportSpec.ext;
-    } else {
-      url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&supportsAllDrives=true`;
-    }
-
-    // Use native fetch reference to bypass our own fetch hook
-    const resp = await aiseOrigFetch(url, {
+  async function aiseFetchDriveMetadata(driveFileId, bearer, signal) {
+    const metaUrl =
+      `https://content.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}` +
+      `?supportsAllDrives=true&fields=${encodeURIComponent('id,mimeType,name,fileExtension')}`;
+    const resp = await aiseOrigFetch(metaUrl, {
       method: 'GET',
-      headers: { Authorization: aiseDriveBearer },
+      headers: { Authorization: bearer },
       signal
     });
-
     if (resp.status === 401) {
       return { ok: false, reason: 'AUTH_EXPIRED' };
     }
@@ -242,48 +287,168 @@
       return { ok: false, reason: `HTTP_${resp.status}` };
     }
 
-    const contentLength = Number(resp.headers.get('content-length') || 0);
-    if (contentLength > 0 && contentLength > maxBytes) {
-      return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
+    let data = null;
+    try {
+      data = await resp.json();
+    } catch (e) {
+      return { ok: false, reason: 'INVALID_METADATA_JSON' };
     }
 
-    const headerMime = resp.headers.get('content-type');
-    if (headerMime && !headerMime.includes('octet-stream')) {
-      resolvedMime = headerMime.split(';')[0].trim();
+    if (!data || typeof data !== 'object' || Array.isArray(data) || data.error) {
+      return { ok: false, reason: 'INVALID_METADATA_RESPONSE' };
     }
 
-    if (!resp.body || typeof resp.body.getReader !== 'function') {
-      const fallbackBuf = await resp.arrayBuffer();
-      if (fallbackBuf.byteLength > maxBytes) {
+    const resolvedId = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : driveFileId;
+    const name = typeof data.name === 'string' ? data.name.trim() : '';
+    const mimeType = typeof data.mimeType === 'string' ? data.mimeType.trim() : '';
+    const fileExtension = typeof data.fileExtension === 'string' ? data.fileExtension.trim() : '';
+
+    // Broadcast raw Drive metadata using the existing FROM_INTERCEPTOR contract
+    // so State caches the original MIME (not exported .docx/.xlsx/.pptx MIME)
+    if (name || mimeType) {
+      window.postMessage(
+        {
+          type: 'FROM_INTERCEPTOR',
+          apiKeyword: 'DRIVE_FILE_METADATA',
+          payload: { id: resolvedId, name, mimeType, fileExtension }
+        },
+        aiseGetTargetOrigin()
+      );
+    }
+
+    return { ok: true, name, mimeType, fileExtension };
+  }
+
+  async function aiseFetchDriveBytes(driveFileId, mimeType, needsMetadata, maxBytes, signal) {
+    const bearer = aiseResolveDriveBearer();
+    if (!bearer) {
+      return { ok: false, reason: 'NO_AUTH_TOKEN' };
+    }
+
+    let cachedMeta = null;
+
+    const executeAttempt = async (activeBearer) => {
+      let resolvedName = '';
+      let resolvedMime = mimeType || 'application/octet-stream';
+      let resolvedExt = '';
+      let exportedExt = '';
+
+      if (needsMetadata) {
+        if (!cachedMeta) {
+          const metaRes = await aiseFetchDriveMetadata(driveFileId, activeBearer, signal);
+          if (!metaRes.ok && metaRes.reason === 'AUTH_EXPIRED') {
+            return metaRes;
+          }
+          if (metaRes.ok) {
+            cachedMeta = metaRes;
+          }
+        }
+        if (cachedMeta) {
+          resolvedName = cachedMeta.name || '';
+          resolvedExt = cachedMeta.fileExtension || '';
+          if (cachedMeta.mimeType) {
+            resolvedMime = cachedMeta.mimeType;
+          }
+        }
+      }
+
+      let url;
+      if (resolvedMime && resolvedMime.startsWith('application/vnd.google-apps.')) {
+        const exportSpec = GOOGLE_APPS_EXPORT_MAP[resolvedMime];
+        if (!exportSpec) {
+          return { ok: false, reason: 'UNSUPPORTED_GOOGLE_APP' };
+        }
+        url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}/export?mimeType=${encodeURIComponent(exportSpec.mimeType)}&supportsAllDrives=true`;
+        resolvedMime = exportSpec.mimeType;
+        exportedExt = exportSpec.ext;
+      } else {
+        url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&supportsAllDrives=true`;
+      }
+
+      // Use native fetch reference to bypass our own fetch hook
+      const resp = await aiseOrigFetch(url, {
+        method: 'GET',
+        headers: { Authorization: activeBearer },
+        signal
+      });
+
+      if (resp.status === 401) {
+        return { ok: false, reason: 'AUTH_EXPIRED' };
+      }
+      if (!resp.ok) {
+        return { ok: false, reason: `HTTP_${resp.status}` };
+      }
+
+      const contentLength = Number(resp.headers.get('content-length') || 0);
+      if (contentLength > 0 && contentLength > maxBytes) {
         return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
       }
-      return { ok: true, bytes: new Uint8Array(fallbackBuf), mimeType: resolvedMime, exportedExt };
-    }
 
-    const reader = resp.body.getReader();
-    const chunks = [];
-    let total = 0;
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value) continue;
-      total += value.byteLength;
-      if (total > maxBytes) {
-        reader.cancel().catch(() => {});
-        return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
+      const headerMime = resp.headers.get('content-type');
+      if (headerMime && !headerMime.includes('octet-stream')) {
+        resolvedMime = headerMime.split(';')[0].trim();
       }
-      chunks.push(value);
-    }
 
-    const merged = new Uint8Array(total);
-    let pos = 0;
-    for (let i = 0; i < chunks.length; i++) {
-      merged.set(chunks[i], pos);
-      pos += chunks[i].byteLength;
-    }
+      if (!resp.body || typeof resp.body.getReader !== 'function') {
+        const fallbackBuf = await resp.arrayBuffer();
+        if (fallbackBuf.byteLength > maxBytes) {
+          return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
+        }
+        return {
+          ok: true,
+          bytes: new Uint8Array(fallbackBuf),
+          mimeType: resolvedMime,
+          resolvedName,
+          resolvedExt,
+          exportedExt
+        };
+      }
 
-    return { ok: true, bytes: merged, mimeType: resolvedMime, exportedExt };
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let total = 0;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        total += value.byteLength;
+        if (total > maxBytes) {
+          reader.cancel().catch(() => {});
+          return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
+        }
+        chunks.push(value);
+      }
+
+      const merged = new Uint8Array(total);
+      let pos = 0;
+      for (let i = 0; i < chunks.length; i++) {
+        merged.set(chunks[i], pos);
+        pos += chunks[i].byteLength;
+      }
+
+      return {
+        ok: true,
+        bytes: merged,
+        mimeType: resolvedMime,
+        resolvedName,
+        resolvedExt,
+        exportedExt
+      };
+    };
+
+    let result = await executeAttempt(bearer);
+    if (!result.ok && result.reason === 'AUTH_EXPIRED') {
+      const expiredBearer = bearer;
+      if (aiseDriveBearer === expiredBearer) {
+        aiseDriveBearer = '';
+      }
+      const refreshed = aiseResolveDriveBearer({ forceRefresh: true, expiredBearer });
+      if (refreshed) {
+        result = await executeAttempt(refreshed);
+      }
+    }
+    return result;
   }
 
   function aisePostAssetResult(payload, transfer) {
@@ -328,6 +493,15 @@
       if (typeof exportId === 'string' && exportId) {
         aiseReleasePinnedExport(exportId);
       }
+      return;
+    }
+
+    if (type === 'AISE_CHECK_DRIVE_TOKEN') {
+      const hasToken = Boolean(aiseResolveDriveBearer());
+      window.postMessage(
+        { source: 'AISE_INTERCEPTOR', type: 'AISE_DRIVE_TOKEN_STATUS', requestId, hasToken },
+        aiseGetTargetOrigin()
+      );
       return;
     }
 
@@ -380,7 +554,13 @@
           aisePostAssetResult({ requestId, ok: false, reason: 'DRIVE_ID_NOT_ALLOWED' });
           return;
         }
-        const res = await aiseFetchDriveBytes(driveFileId, mimeType, maxBytes, ctrl.signal);
+        const res = await aiseFetchDriveBytes(
+          driveFileId,
+          mimeType,
+          Boolean(event.data.needsMetadata),
+          maxBytes,
+          ctrl.signal
+        );
         if (!res.ok) {
           aisePostAssetResult({ requestId, ok: false, reason: res.reason });
           return;
@@ -390,6 +570,8 @@
             requestId,
             ok: true,
             mimeType: res.mimeType,
+            resolvedName: res.resolvedName || '',
+            resolvedExt: res.resolvedExt || '',
             exportedExt: res.exportedExt || '',
             buffer: res.bytes.buffer
           },

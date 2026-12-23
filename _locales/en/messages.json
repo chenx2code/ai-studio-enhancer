@@ -274,5 +274,17 @@
   "exportAllSkipped": {
     "message": "Saved Markdown only; {skipped} attachment(s) could not be downloaded.",
     "description": "Toast shown when all attachments failed and export fell back to Markdown."
+  },
+  "initializingDriveSession": {
+    "message": "Initializing Drive session...",
+    "description": "Tooltip shown while warming up the Drive session token."
+  },
+  "exportNoDriveToken": {
+    "message": "Drive session not ready; please scroll to an attachment or refresh and retry.",
+    "description": "Toast shown when no Drive session token is available for export."
+  },
+  "exportDriveAuthExpired": {
+    "message": "Drive session expired; please refresh the page and retry.",
+    "description": "Toast shown when the Drive session token returns HTTP 401."
   }
 }

@@ -52,6 +52,8 @@
 
   let reqSeq = 0;
   const pendingRequests = new Map();
+  const pendingTokenChecks = new Map();
+  const bearerReadyWaiters = new Set();
 
   function getTargetOrigin() {
     try {
@@ -64,12 +66,31 @@
     return '*';
   }
 
-  // Listen for asset fetch responses from interceptor.js (MAIN World)
+  // Listen for asset fetch responses and Drive token events from interceptor.js (MAIN World)
   global.addEventListener('message', (event) => {
     if (event.source !== global) return;
     const expectedOrigin = getTargetOrigin();
     if (expectedOrigin !== '*' && event.origin !== expectedOrigin) return;
     if (!event.data || event.data.source !== 'AISE_INTERCEPTOR') return;
+
+    if (event.data.type === 'AISE_DRIVE_TOKEN_STATUS') {
+      const pendingToken = pendingTokenChecks.get(event.data.requestId);
+      if (pendingToken) {
+        pendingTokenChecks.delete(event.data.requestId);
+        pendingToken.resolve(Boolean(event.data.hasToken));
+      }
+      return;
+    }
+
+    if (event.data.type === 'AISE_DRIVE_BEARER_READY') {
+      const waiters = Array.from(bearerReadyWaiters);
+      bearerReadyWaiters.clear();
+      for (let i = 0; i < waiters.length; i++) {
+        waiters[i]();
+      }
+      return;
+    }
+
     if (event.data.type !== 'AISE_ASSET_RESULT') return;
 
     const pending = pendingRequests.get(event.data.requestId);
@@ -77,6 +98,76 @@
     pendingRequests.delete(event.data.requestId);
     pending.resolve(event.data);
   });
+
+  function checkDriveTokenReady(timeoutMs = 1500, signal = null) {
+    return new Promise((resolve) => {
+      if (signal && signal.aborted) {
+        resolve(false);
+        return;
+      }
+
+      const requestId = `aise_tok_${Date.now()}_${++reqSeq}`;
+      let settled = false;
+      let timer = null;
+
+      const finish = (hasToken) => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        pendingTokenChecks.delete(requestId);
+        if (signal) signal.removeEventListener('abort', onAbort);
+        resolve(Boolean(hasToken));
+      };
+
+      const onAbort = () => finish(false);
+
+      timer = setTimeout(() => finish(false), timeoutMs);
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+
+      pendingTokenChecks.set(requestId, {
+        resolve: (hasToken) => finish(hasToken)
+      });
+
+      global.postMessage(
+        { source: 'AISE_CONTENT', type: 'AISE_CHECK_DRIVE_TOKEN', requestId },
+        getTargetOrigin()
+      );
+    });
+  }
+
+  function waitForDriveBearerReady(timeoutMs = 3000, signal = null) {
+    return new Promise((resolve) => {
+      if (signal && signal.aborted) {
+        resolve(false);
+        return;
+      }
+
+      let settled = false;
+      let timer = null;
+
+      const finish = (ready) => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        bearerReadyWaiters.delete(onReady);
+        if (signal) signal.removeEventListener('abort', onAbort);
+        resolve(ready);
+      };
+
+      const onReady = () => finish(true);
+      const onAbort = () => finish(false);
+
+      timer = setTimeout(() => finish(false), timeoutMs);
+      bearerReadyWaiters.add(onReady);
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+    });
+  }
 
   function beginExportSession(exportId) {
     if (!exportId) return;
@@ -121,6 +212,11 @@
         }
       });
 
+      const needsMetadata = Boolean(
+        task.sourceType === 'drive' &&
+        (!task.originalName || !task.mimeType || task.mimeType === 'application/octet-stream')
+      );
+
       global.postMessage({
         source: 'AISE_CONTENT',
         type: 'AISE_FETCH_ASSET',
@@ -130,6 +226,7 @@
         assetKey: task.assetKey,
         driveFileId: task.driveFileId,
         mimeType: task.mimeType,
+        needsMetadata,
         maxBytes: MAX_SINGLE_ASSET_BYTES
       }, targetOrigin);
     });
@@ -193,6 +290,37 @@
     return task.driveFileId ? `drive:${task.driveFileId}` : `inline:${task.assetKey}`;
   }
 
+  function applyResolvedMetadataToTask(task, res) {
+    task.bytes = res.bytes;
+    task.mimeType = res.mimeType || task.mimeType;
+    task.exportedExt = res.exportedExt || '';
+    task.resolvedExt = res.resolvedExt || '';
+    if (!task.originalName && res.resolvedName) {
+      task.originalName = res.resolvedName;
+    }
+    if (task.kind === 'file' && task.mimeType) {
+      const lowerMime = task.mimeType.toLowerCase();
+      if (lowerMime.startsWith('image/')) {
+        task.kind = 'image';
+      } else if (lowerMime.startsWith('audio/')) {
+        task.kind = 'audio';
+      } else if (lowerMime.startsWith('video/')) {
+        task.kind = 'video';
+      }
+    }
+    task.status = 'done';
+  }
+
+  function hasFileExtension(name) {
+    return /\.[a-zA-Z0-9]*[a-zA-Z][a-zA-Z0-9]{0,9}$/.test(String(name || '').trim());
+  }
+
+  function normalizeExtension(ext) {
+    const cleaned = String(ext || '').trim().replace(/^\.+/, '');
+    if (!cleaned || !/^[a-zA-Z0-9]+$/.test(cleaned)) return '';
+    return `.${cleaned}`;
+  }
+
   class AssetCollector {
     constructor() {
       this.tasks = [];
@@ -206,6 +334,7 @@
         id,
         placeholder,
         turnIndex,
+        rawTurnIndex: Number.isInteger(descriptor.rawTurnIndex) ? descriptor.rawTurnIndex : null,
         role,
         sourceType: descriptor.sourceType,
         kind: descriptor.kind || 'file',
@@ -215,6 +344,7 @@
         originalName: descriptor.originalName || '',
         status: 'pending',
         bytes: null,
+        resolvedExt: '',
         exportedExt: '',
         skipReason: ''
       });
@@ -268,6 +398,8 @@
                 ok: true,
                 bytes: new Uint8Array(res.buffer),
                 mimeType: res.mimeType,
+                resolvedName: res.resolvedName || '',
+                resolvedExt: res.resolvedExt || '',
                 exportedExt: res.exportedExt || ''
               };
             }
@@ -288,10 +420,7 @@
           task.skipReason = res.reason;
         } else if (countedKeys.has(dedupeKey)) {
           // Reuse already-accounted bytes without adding to totalBytes again
-          task.bytes = res.bytes;
-          task.mimeType = res.mimeType || task.mimeType;
-          task.exportedExt = res.exportedExt || '';
-          task.status = 'done';
+          applyResolvedMetadataToTask(task, res);
         } else if (limitRejectedKeys.has(dedupeKey) || totalBytes + res.bytes.byteLength > MAX_TOTAL_ZIP_BYTES) {
           totalLimitReached = true;
           limitRejectedKeys.add(dedupeKey);
@@ -300,10 +429,7 @@
         } else {
           countedKeys.add(dedupeKey);
           totalBytes += res.bytes.byteLength;
-          task.bytes = res.bytes;
-          task.mimeType = res.mimeType || task.mimeType;
-          task.exportedExt = res.exportedExt || '';
-          task.status = 'done';
+          applyResolvedMetadataToTask(task, res);
         }
 
         completed++;
@@ -342,6 +468,7 @@
       let successCount = 0;
       let skippedCount = 0;
       let failedCount = 0;
+      const reasonCounts = {};
 
       for (let i = 0; i < this.tasks.length; i++) {
         const task = this.tasks[i];
@@ -353,8 +480,13 @@
 
           if (!filename) {
             let desiredName = task.originalName;
-            if (desiredName && task.exportedExt && !desiredName.toLowerCase().endsWith(task.exportedExt)) {
+            if (desiredName && task.exportedExt && !desiredName.toLowerCase().endsWith(task.exportedExt.toLowerCase())) {
               desiredName += task.exportedExt;
+            } else if (desiredName && !hasFileExtension(desiredName) && task.resolvedExt) {
+              const normExt = normalizeExtension(task.resolvedExt);
+              if (normExt && !desiredName.toLowerCase().endsWith(normExt.toLowerCase())) {
+                desiredName += normExt;
+              }
             }
             if (!desiredName) {
               const counterKey = `${task.turnIndex}_${task.kind}`;
@@ -385,8 +517,10 @@
           successCount++;
         } else {
           task.bytes = null;
+          const reasonKey = task.skipReason || 'FETCH_ERROR';
+          reasonCounts[reasonKey] = (reasonCounts[reasonKey] || 0) + 1;
           const displayName = task.originalName || `${task.kind} (Turn ${task.turnIndex})`;
-          replacement = `> [Attachment skipped: ${displayName} — ${formatSkipReason(task.skipReason)}]`;
+          replacement = `> [Attachment skipped: ${displayName} — ${formatSkipReason(reasonKey)}]`;
           if (task.status === 'skipped') skippedCount++;
           else failedCount++;
         }
@@ -395,7 +529,7 @@
         markdown = markdown.replace(task.placeholder, () => replacement);
       }
 
-      return { markdown, files, successCount, skippedCount, failedCount };
+      return { markdown, files, successCount, skippedCount, failedCount, reasonCounts };
     }
 
     release() {
@@ -411,6 +545,8 @@
     MAX_SINGLE_ASSET_BYTES,
     MAX_TOTAL_ZIP_BYTES,
     beginExportSession,
-    endExportSession
+    endExportSession,
+    checkDriveTokenReady,
+    waitForDriveBearerReady
   };
 })(window);
