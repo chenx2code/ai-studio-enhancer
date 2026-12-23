@@ -254,5 +254,25 @@
   "confirmExportBtn": {
     "message": "エクスポート",
     "description": "エクスポート確定ボタンのテキスト。"
+  },
+  "settingBundleAssetsTitle": {
+    "message": "添付ファイルを ZIP に同梱",
+    "description": "添付ファイル同梱設定のタイトル。"
+  },
+  "settingBundleAssetsDesc": {
+    "message": "画像とファイルを Markdown と一緒に ZIP で保存（添付なし時は .md）",
+    "description": "添付ファイル同梱設定の説明。"
+  },
+  "exportingAssetsStatus": {
+    "message": "添付ファイルをダウンロード中（{done}/{total}）… クリックでキャンセル",
+    "description": "添付ファイルダウンロード中のボタンツールチップ。"
+  },
+  "exportPartialSkipped": {
+    "message": "{ok} 件の添付ファイルを同梱しました（{skipped} 件はスキップまたは失敗）。",
+    "description": "一部の添付ファイルが同梱できなかった場合の通知。"
+  },
+  "exportAllSkipped": {
+    "message": "Markdown のみ保存しました（{skipped} 件の添付ファイルを取得できませんでした）。",
+    "description": "すべての添付ファイルが失敗し単一 .md にフォールバックした場合の通知。"
   }
 }

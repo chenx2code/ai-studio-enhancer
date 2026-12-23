@@ -1,0 +1,390 @@
+/**
+ * content-assets.js
+ * Asset collection, concurrent download scheduling, size guardrails, and safe Markdown placeholder resolution.
+ */
+(function (global) {
+  'use strict';
+
+  global.__AIStudioEnhancer__ = global.__AIStudioEnhancer__ || {};
+
+  const MAX_SINGLE_ASSET_BYTES = 80 * 1024 * 1024;  // 80 MB per file
+  const MAX_TOTAL_ZIP_BYTES = 400 * 1024 * 1024;    // 400 MB total archive
+  const CONCURRENCY_INLINE = 5;
+  const CONCURRENCY_DRIVE = 4;
+
+  const MIME_EXT_MAP = {
+    'image/png': '.png',
+    'image/jpeg': '.jpg',
+    'image/jpg': '.jpg',
+    'image/webp': '.webp',
+    'image/gif': '.gif',
+    'image/svg+xml': '.svg',
+    'image/bmp': '.bmp',
+    'image/heic': '.heic',
+    'image/heif': '.heif',
+    'audio/mpeg': '.mp3',
+    'audio/mp3': '.mp3',
+    'audio/wav': '.wav',
+    'audio/x-wav': '.wav',
+    'audio/ogg': '.ogg',
+    'audio/mp4': '.m4a',
+    'audio/aac': '.aac',
+    'audio/flac': '.flac',
+    'audio/l16': '.pcm',
+    'audio/pcm': '.pcm',
+    'video/mp4': '.mp4',
+    'video/webm': '.webm',
+    'video/quicktime': '.mov',
+    'application/pdf': '.pdf',
+    'text/plain': '.txt',
+    'text/markdown': '.md',
+    'text/csv': '.csv',
+    'text/x-python': '.py',
+    'text/javascript': '.js',
+    'application/javascript': '.js',
+    'application/json': '.json',
+    'application/x-yaml': '.yaml',
+    'application/zip': '.zip',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx'
+  };
+
+  let reqSeq = 0;
+  const pendingRequests = new Map();
+
+  function getTargetOrigin() {
+    try {
+      if (global.location && global.location.origin && global.location.origin !== 'null') {
+        return global.location.origin;
+      }
+    } catch (err) {
+      // Ignore origin read errors
+    }
+    return '*';
+  }
+
+  // Listen for asset fetch responses from interceptor.js (MAIN World)
+  global.addEventListener('message', (event) => {
+    if (event.source !== global) return;
+    const expectedOrigin = getTargetOrigin();
+    if (expectedOrigin !== '*' && event.origin !== expectedOrigin) return;
+    if (!event.data || event.data.source !== 'AISE_INTERCEPTOR') return;
+    if (event.data.type !== 'AISE_ASSET_RESULT') return;
+
+    const pending = pendingRequests.get(event.data.requestId);
+    if (!pending) return;
+    pendingRequests.delete(event.data.requestId);
+    pending.resolve(event.data);
+  });
+
+  function beginExportSession(exportId) {
+    if (!exportId) return;
+    global.postMessage(
+      { source: 'AISE_CONTENT', type: 'AISE_EXPORT_BEGIN', exportId },
+      getTargetOrigin()
+    );
+  }
+
+  function endExportSession(exportId) {
+    if (!exportId) return;
+    global.postMessage(
+      { source: 'AISE_CONTENT', type: 'AISE_EXPORT_END', exportId },
+      getTargetOrigin()
+    );
+  }
+
+  function fetchAssetFromMainWorld(task, exportId, signal) {
+    return new Promise((resolve) => {
+      if (signal && signal.aborted) {
+        resolve({ ok: false, reason: 'ABORTED' });
+        return;
+      }
+
+      const targetOrigin = getTargetOrigin();
+      const requestId = `aise_req_${Date.now()}_${++reqSeq}`;
+      const onAbort = () => {
+        pendingRequests.delete(requestId);
+        global.postMessage(
+          { source: 'AISE_CONTENT', type: 'AISE_ABORT_ASSET', requestId },
+          targetOrigin
+        );
+        resolve({ ok: false, reason: 'ABORTED' });
+      };
+
+      if (signal) signal.addEventListener('abort', onAbort, { once: true });
+
+      pendingRequests.set(requestId, {
+        resolve: (data) => {
+          if (signal) signal.removeEventListener('abort', onAbort);
+          resolve(data);
+        }
+      });
+
+      global.postMessage({
+        source: 'AISE_CONTENT',
+        type: 'AISE_FETCH_ASSET',
+        requestId,
+        exportId: exportId || '',
+        mode: task.sourceType,
+        assetKey: task.assetKey,
+        driveFileId: task.driveFileId,
+        mimeType: task.mimeType,
+        maxBytes: MAX_SINGLE_ASSET_BYTES
+      }, targetOrigin);
+    });
+  }
+
+  function encodeMarkdownPath(filename) {
+    return filename.replace(/[% ()\[\]#?]/g, (ch) => encodeURIComponent(ch));
+  }
+
+  function escapeMarkdownLinkLabel(label) {
+    return String(label || '').replace(/([[\]])/g, '\\$1');
+  }
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function getExtFromMime(mimeType) {
+    if (!mimeType) return '.bin';
+    const clean = mimeType.split(';')[0].trim().toLowerCase();
+    return MIME_EXT_MAP[clean] || '.bin';
+  }
+
+  function formatSkipReason(reason) {
+    switch (reason) {
+      case 'EXCEEDS_MAX_SIZE': return 'exceeds 80 MB limit';
+      case 'TOTAL_LIMIT_EXCEEDED': return 'exceeds 400 MB archive limit';
+      case 'AUTH_EXPIRED': return 'Drive session expired - refresh page and retry';
+      case 'NO_AUTH_TOKEN': return 'missing Drive session token - refresh page and retry';
+      case 'DRIVE_ID_NOT_ALLOWED': return 'Drive file is not part of this conversation';
+      case 'UNSUPPORTED_GOOGLE_APP': return 'Google Workspace file (open in Drive)';
+      case 'ABORTED': return 'cancelled';
+      default: return 'download failed';
+    }
+  }
+
+  function getDedupeKey(task) {
+    return task.driveFileId ? `drive:${task.driveFileId}` : `inline:${task.assetKey}`;
+  }
+
+  class AssetCollector {
+    constructor() {
+      this.tasks = [];
+      this.seq = 0;
+    }
+
+    register(turnIndex, role, descriptor) {
+      const id = `asset_${++this.seq}`;
+      const placeholder = `<!--AISE_ASSET_${this.seq}-->`;
+      this.tasks.push({
+        id,
+        placeholder,
+        turnIndex,
+        role,
+        sourceType: descriptor.sourceType,
+        kind: descriptor.kind || 'file',
+        assetKey: descriptor.assetKey || '',
+        driveFileId: descriptor.driveFileId || '',
+        mimeType: descriptor.mimeType || '',
+        originalName: descriptor.originalName || '',
+        status: 'pending',
+        bytes: null,
+        exportedExt: '',
+        skipReason: ''
+      });
+      return placeholder;
+    }
+
+    async downloadAll({ exportId, signal, onProgress } = {}) {
+      const total = this.tasks.length;
+      if (total === 0) return;
+
+      let completed = 0;
+      let totalBytes = 0;
+      let totalLimitReached = false;
+      let lastReportTime = 0;
+
+      // Coalesce identical assets and track counted keys so reused files are only billed once
+      const inflightMap = new Map();
+      const countedKeys = new Set();
+      const limitRejectedKeys = new Set();
+
+      const reportProgress = (force = false) => {
+        if (!onProgress) return;
+        const now = Date.now();
+        if (force || now - lastReportTime >= 250) {
+          lastReportTime = now;
+          onProgress({ completed, total, totalBytes });
+        }
+      };
+
+      const runTask = async (task) => {
+        if (signal && signal.aborted) {
+          task.status = 'skipped';
+          task.skipReason = 'ABORTED';
+          return;
+        }
+
+        const dedupeKey = getDedupeKey(task);
+        if (totalLimitReached && !countedKeys.has(dedupeKey)) {
+          task.status = 'skipped';
+          task.skipReason = 'TOTAL_LIMIT_EXCEEDED';
+          completed++;
+          reportProgress();
+          return;
+        }
+
+        let promise = inflightMap.get(dedupeKey);
+        if (!promise) {
+          promise = fetchAssetFromMainWorld(task, exportId, signal).then((res) => {
+            if (res && res.ok && res.buffer) {
+              return {
+                ok: true,
+                bytes: new Uint8Array(res.buffer),
+                mimeType: res.mimeType,
+                exportedExt: res.exportedExt || ''
+              };
+            }
+            return { ok: false, reason: (res && res.reason) || 'FETCH_ERROR' };
+          });
+          inflightMap.set(dedupeKey, promise);
+        }
+
+        const res = await promise;
+        if (signal && signal.aborted) {
+          task.status = 'skipped';
+          task.skipReason = 'ABORTED';
+          return;
+        }
+
+        if (!res.ok) {
+          task.status = res.reason === 'EXCEEDS_MAX_SIZE' ? 'skipped' : 'failed';
+          task.skipReason = res.reason;
+        } else if (countedKeys.has(dedupeKey)) {
+          // Reuse already-accounted bytes without adding to totalBytes again
+          task.bytes = res.bytes;
+          task.mimeType = res.mimeType || task.mimeType;
+          task.exportedExt = res.exportedExt || '';
+          task.status = 'done';
+        } else if (limitRejectedKeys.has(dedupeKey) || totalBytes + res.bytes.byteLength > MAX_TOTAL_ZIP_BYTES) {
+          totalLimitReached = true;
+          limitRejectedKeys.add(dedupeKey);
+          task.status = 'skipped';
+          task.skipReason = 'TOTAL_LIMIT_EXCEEDED';
+        } else {
+          countedKeys.add(dedupeKey);
+          totalBytes += res.bytes.byteLength;
+          task.bytes = res.bytes;
+          task.mimeType = res.mimeType || task.mimeType;
+          task.exportedExt = res.exportedExt || '';
+          task.status = 'done';
+        }
+
+        completed++;
+        reportProgress();
+      };
+
+      const runPool = async (list, limit) => {
+        let idx = 0;
+        const workers = Array.from({ length: Math.min(limit, list.length) }, async () => {
+          while (idx < list.length && !(signal && signal.aborted)) {
+            const current = list[idx++];
+            await runTask(current);
+          }
+        });
+        await Promise.all(workers);
+      };
+
+      const inlineTasks = this.tasks.filter((t) => t.sourceType === 'inline');
+      const driveTasks = this.tasks.filter((t) => t.sourceType === 'drive');
+
+      await Promise.all([
+        runPool(inlineTasks, CONCURRENCY_INLINE),
+        runPool(driveTasks, CONCURRENCY_DRIVE)
+      ]);
+      reportProgress(true);
+    }
+
+    finalizeMarkdown(rawMarkdown) {
+      const Zip = global.__AIStudioEnhancer__.Zip;
+      const allocateName = Zip.createUniqueNameAllocator();
+      const files = new Map();         // filename -> Uint8Array
+      const dedupeFileMap = new Map(); // dedupeKey -> filename
+      const perTurnKindCounter = new Map();
+
+      let markdown = rawMarkdown;
+      let successCount = 0;
+      let skippedCount = 0;
+      let failedCount = 0;
+
+      for (let i = 0; i < this.tasks.length; i++) {
+        const task = this.tasks[i];
+        let replacement = '';
+
+        if (task.status === 'done' && task.bytes) {
+          const dedupeKey = getDedupeKey(task);
+          let filename = dedupeFileMap.get(dedupeKey);
+
+          if (!filename) {
+            let desiredName = task.originalName;
+            if (desiredName && task.exportedExt && !desiredName.toLowerCase().endsWith(task.exportedExt)) {
+              desiredName += task.exportedExt;
+            }
+            if (!desiredName) {
+              const counterKey = `${task.turnIndex}_${task.kind}`;
+              const seq = (perTurnKindCounter.get(counterKey) || 0) + 1;
+              perTurnKindCounter.set(counterKey, seq);
+              const kindPrefix = task.kind === 'image' ? 'img' : task.kind;
+              desiredName = `turn${pad2(task.turnIndex)}_${kindPrefix}${pad2(seq)}${getExtFromMime(task.mimeType)}`;
+            }
+            filename = allocateName(desiredName);
+            dedupeFileMap.set(dedupeKey, filename);
+            files.set(filename, task.bytes);
+          }
+
+          // Drop task-level byte reference after moving into archive map
+          task.bytes = null;
+
+          const encoded = encodeMarkdownPath(filename);
+          const safeLabel = escapeMarkdownLinkLabel(filename);
+          if (task.kind === 'image') {
+            replacement = `![${safeLabel}](./assets/${encoded})`;
+          } else {
+            const tag = (task.mimeType.split('/')[1] || task.kind || 'FILE').toUpperCase().slice(0, 12);
+            replacement = `> [${tag}] [${safeLabel}](./assets/${encoded})`;
+          }
+          successCount++;
+        } else {
+          task.bytes = null;
+          const displayName = task.originalName || `${task.kind} (Turn ${task.turnIndex})`;
+          replacement = `> [Attachment skipped: ${displayName} — ${formatSkipReason(task.skipReason)}]`;
+          if (task.status === 'skipped') skippedCount++;
+          else failedCount++;
+        }
+
+        // Use replacer function so "$" characters in filenames are never interpreted as patterns
+        markdown = markdown.replace(task.placeholder, () => replacement);
+      }
+
+      return { markdown, files, successCount, skippedCount, failedCount };
+    }
+
+    release() {
+      for (let i = 0; i < this.tasks.length; i++) {
+        this.tasks[i].bytes = null;
+      }
+      this.tasks.length = 0;
+    }
+  }
+
+  global.__AIStudioEnhancer__.Assets = {
+    AssetCollector,
+    MAX_SINGLE_ASSET_BYTES,
+    MAX_TOTAL_ZIP_BYTES,
+    beginExportSession,
+    endExportSession
+  };
+})(window);

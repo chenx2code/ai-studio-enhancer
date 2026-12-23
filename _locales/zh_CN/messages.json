@@ -254,5 +254,25 @@
   "confirmExportBtn": {
     "message": "确认导出",
     "description": "确认导出按钮文本。"
+  },
+  "settingBundleAssetsTitle": {
+    "message": "打包附件（ZIP）",
+    "description": "打包附件开关标题。"
+  },
+  "settingBundleAssetsDesc": {
+    "message": "导出时将图片与文件一并打包为 ZIP（无附件时仍输出 .md）",
+    "description": "打包附件开关说明。"
+  },
+  "exportingAssetsStatus": {
+    "message": "正在下载附件（{done}/{total}）… 再次点击取消",
+    "description": "附件下载过程中的按钮提示。"
+  },
+  "exportPartialSkipped": {
+    "message": "已打包 {ok} 个附件，另有 {skipped} 个跳过或失败。",
+    "description": "部分附件无法打包时的提示。"
+  },
+  "exportAllSkipped": {
+    "message": "已仅保存 Markdown，{skipped} 个附件未能下载。",
+    "description": "全部附件下载失败并降级为单文件时的提示。"
   }
 }

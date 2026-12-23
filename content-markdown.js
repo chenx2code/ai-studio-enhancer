@@ -2,10 +2,206 @@
   'use strict';
   global.__AIStudioEnhancer__ = global.__AIStudioEnhancer__ || {};
 
+  let activeExport = null;
+  let exportSeq = 0;
+  let toastTimer = null;
+
+  function getLocaleMessage(key, fallback) {
+    try {
+      if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
+        const msg = chrome.i18n.getMessage(key);
+        if (msg) return msg;
+      }
+    } catch (err) {
+      // Ignore i18n lookup errors and use fallback
+    }
+    return fallback;
+  }
+
+  function loadMarkdownExportSettings() {
+    const defaults = {
+      includeThoughts: false,
+      includeLink: false,
+      includeAccount: false,
+      includePromptNumber: true,
+      bundleAssets: true
+    };
+    return new Promise((resolve) => {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        try {
+          chrome.storage.local.get(
+            ['includeThoughts', 'includeLink', 'includeAccount', 'includePromptNumber', 'bundleAssets'],
+            (result) => {
+              const safe = result || {};
+              resolve({
+                includeThoughts: Boolean(safe.includeThoughts),
+                includeLink: Boolean(safe.includeLink),
+                includeAccount: Boolean(safe.includeAccount),
+                includePromptNumber: safe.includePromptNumber !== undefined ? Boolean(safe.includePromptNumber) : true,
+                bundleAssets: safe.bundleAssets !== undefined ? Boolean(safe.bundleAssets) : true
+              });
+            }
+          );
+          return;
+        } catch (err) {
+          // Fall through to defaults
+        }
+      }
+      resolve(defaults);
+    });
+  }
+
+  // Update export button loading/idle state without innerHTML
+  function setExportButtonState(state, tooltip) {
+    const Utils = global.__AIStudioEnhancer__.Utils;
+    const btnId = (Utils && Utils.SELECTORS && Utils.SELECTORS.id && Utils.SELECTORS.id.exportButton) || 'export-markdown-btn';
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+
+    const idleTooltip = getLocaleMessage('tooltipDownloadMarkdown', getLocaleMessage('tooltipCopyMarkdown', 'Download conversation as Markdown (.md)'));
+    const nextTooltip = tooltip || idleTooltip;
+    btn.dataset.state = state;
+    btn.title = nextTooltip;
+    btn.setAttribute('aria-label', nextTooltip);
+    btn.setAttribute('aria-busy', state === 'loading' ? 'true' : 'false');
+
+    if (state === 'loading') {
+      if (!btn.classList.contains('is-loading')) {
+        btn.classList.add('is-loading');
+        while (btn.firstChild) btn.removeChild(btn.firstChild);
+
+        const spinnerWrap = document.createElement('span');
+        spinnerWrap.className = 'enhancer-spinner-composited';
+        const svgNS = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(svgNS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '16');
+        svg.setAttribute('height', '16');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.5');
+        svg.setAttribute('stroke-linecap', 'round');
+
+        const circle = document.createElementNS(svgNS, 'circle');
+        circle.setAttribute('cx', '12');
+        circle.setAttribute('cy', '12');
+        circle.setAttribute('r', '9.5');
+        circle.setAttribute('stroke-opacity', '0.25');
+
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M12 2.5 A 9.5 9.5 0 0 1 21.5 12');
+
+        svg.appendChild(circle);
+        svg.appendChild(path);
+        spinnerWrap.appendChild(svg);
+        btn.appendChild(spinnerWrap);
+      }
+    } else {
+      btn.classList.remove('is-loading');
+      while (btn.firstChild) btn.removeChild(btn.firstChild);
+      const icon = document.createElement('span');
+      icon.className = 'material-symbols-outlined notranslate ms-button-icon-symbol';
+      icon.textContent = 'download';
+      btn.appendChild(icon);
+    }
+  }
+
+  // Show a non-blocking toast notification using textContent only
+  function showExportToast(message, isWarning = false) {
+    if (!message || typeof document === 'undefined' || !document.body) return;
+    let toast = document.getElementById('aise-export-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'aise-export-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.toggle('is-warning', Boolean(isWarning));
+    toast.classList.add('is-visible');
+
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+      toastTimer = null;
+    }, 4500);
+  }
+
+  function notifySkipped(successCount, skippedTotal) {
+    if (skippedTotal <= 0) return;
+    if (successCount === 0) {
+      const template = getLocaleMessage(
+        'exportAllSkipped',
+        'Saved Markdown only; {skipped} attachment(s) could not be downloaded.'
+      );
+      showExportToast(template.replace('{skipped}', String(skippedTotal)), true);
+    } else {
+      const template = getLocaleMessage(
+        'exportPartialSkipped',
+        'Exported with {ok} attachment(s); {skipped} skipped or failed.'
+      );
+      showExportToast(
+        template.replace('{ok}', String(successCount)).replace('{skipped}', String(skippedTotal)),
+        true
+      );
+    }
+  }
+
+  function formatProgressTooltip(completed, total) {
+    const template = getLocaleMessage(
+      'exportingAssetsStatus',
+      'Downloading attachments ({done}/{total})… Click to cancel'
+    );
+    return template
+      .replace('{done}', String(completed))
+      .replace('{total}', String(total));
+  }
+
+  function abortActiveExport() {
+    if (!activeExport) return false;
+    activeExport.abortController.abort();
+    return true;
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    try {
+      const blobUrl = URL.createObjectURL(blob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = blobUrl;
+      downloadLink.download = filename;
+      downloadLink.style.display = 'none';
+
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+      }, 10000);
+    } catch (err) {
+      console.error('Failed to trigger download: ', err);
+    }
+  }
+
   /**
-   * Main entry point to export conversation history to a clean Markdown file.
+   * Main entry point to export conversation history as Markdown (.md) or Markdown + assets ZIP (.zip).
+   * Clicking again while an export is running cancels the active export.
    */
-  function exportToMarkdown() {
+  async function exportToMarkdown(options) {
+    // Handle direct click event listeners where the first argument is a MouseEvent/Event
+    const isEvent = options && (
+      (typeof Event !== 'undefined' && options instanceof Event) ||
+      typeof options.preventDefault === 'function'
+    );
+    const safeOptions = (options && typeof options === 'object' && !isEvent) ? options : {};
+    const onProgress = typeof safeOptions.onProgress === 'function' ? safeOptions.onProgress : null;
+
+    if (activeExport) {
+      abortActiveExport();
+      return;
+    }
+
     const conversationHistory = global.__AIStudioEnhancer__.State.getHistory();
     const promptTitle = global.__AIStudioEnhancer__.State.getTitle();
 
@@ -14,23 +210,97 @@
       return;
     }
 
-    // Read the settings from storage before exporting (preserving existing user preferences)
-    chrome.storage.local.get(['includeThoughts', 'includeLink', 'includeAccount', 'includePromptNumber'], (result) => {
-      const includeThoughts = result.includeThoughts || false;
-      const includeLink = result.includeLink || false;
-      const includeAccount = result.includeAccount || false;
-      const includePromptNumber = result.includePromptNumber !== undefined ? Boolean(result.includePromptNumber) : true;
+    const exportId = `aise_exp_${Date.now()}_${++exportSeq}`;
+    const abortController = new AbortController();
+    activeExport = { abortController, exportId };
 
-      const markdownOutput = assembleMarkdown(conversationHistory, promptTitle, {
-        includeThoughts,
-        includeLink,
-        includeAccount,
-        includePromptNumber
+    const Assets = global.__AIStudioEnhancer__.Assets;
+    const Zip = global.__AIStudioEnhancer__.Zip;
+    let collector = null;
+    let sessionStarted = false;
+
+    try {
+      const settings = await loadMarkdownExportSettings();
+      if (abortController.signal.aborted) return;
+
+      const safeTitle = Zip && typeof Zip.sanitizePathSegment === 'function'
+        ? Zip.sanitizePathSegment(promptTitle || 'AI_Studio_Conversation', 80, 'AI_Studio_Conversation')
+        : sanitizeFilename(promptTitle).replace(/\.md$/i, '');
+
+      const canBundle = Boolean(settings.bundleAssets && Assets && Zip && typeof Assets.AssetCollector === 'function');
+      collector = canBundle ? new Assets.AssetCollector() : null;
+
+      if (collector && typeof Assets.beginExportSession === 'function') {
+        Assets.beginExportSession(exportId);
+        sessionStarted = true;
+      }
+
+      const rawMarkdown = assembleMarkdown(conversationHistory, promptTitle, {
+        includeThoughts: settings.includeThoughts,
+        includeLink: settings.includeLink,
+        includeAccount: settings.includeAccount,
+        includePromptNumber: settings.includePromptNumber,
+        assetCollector: collector
       });
 
-      const filename = sanitizeFilename(promptTitle);
-      downloadMarkdownFile(markdownOutput, filename);
-    });
+      // 1. Smart fallback: download single .md when bundling is disabled or no attachments exist
+      if (!collector || collector.tasks.length === 0) {
+        downloadMarkdownFile(rawMarkdown, `${safeTitle}.md`);
+        return;
+      }
+
+      // 2. Download all collected assets concurrently with live button progress
+      const totalTasks = collector.tasks.length;
+      setExportButtonState('loading', formatProgressTooltip(0, totalTasks));
+      await collector.downloadAll({
+        exportId,
+        signal: abortController.signal,
+        onProgress: (info) => {
+          setExportButtonState('loading', formatProgressTooltip(info.completed, info.total));
+          if (onProgress) onProgress(info);
+        }
+      });
+
+      if (abortController.signal.aborted) return;
+
+      // 3. Resolve placeholders safely and decide between ZIP and single .md
+      const { markdown, files, successCount, skippedCount, failedCount } = collector.finalizeMarkdown(rawMarkdown);
+      const skippedTotal = skippedCount + failedCount;
+
+      if (successCount === 0) {
+        downloadMarkdownFile(markdown, `${safeTitle}.md`);
+        notifySkipped(successCount, skippedTotal);
+        return;
+      }
+
+      // 4. Build zero-dependency Store-only ZIP archive and release intermediate buffers
+      const builder = Zip.createZipBuilder();
+      builder.addFile(`${safeTitle}/${safeTitle}.md`, markdown);
+      for (const [filename, bytes] of files.entries()) {
+        builder.addFile(`${safeTitle}/assets/${filename}`, bytes);
+      }
+      files.clear();
+
+      const zipBlob = builder.buildBlob();
+      triggerBlobDownload(zipBlob, `${safeTitle}.zip`);
+
+      if (skippedTotal > 0) {
+        notifySkipped(successCount, skippedTotal);
+      }
+    } catch (err) {
+      console.error('AI Studio Enhancer: Failed to export conversation:', err);
+    } finally {
+      if (collector && typeof collector.release === 'function') {
+        collector.release();
+      }
+      if (sessionStarted && Assets && typeof Assets.endExportSession === 'function') {
+        Assets.endExportSession(exportId);
+      }
+      if (activeExport && activeExport.exportId === exportId) {
+        activeExport = null;
+        setExportButtonState('idle');
+      }
+    }
   }
 
   /**
@@ -114,6 +384,7 @@
    */
   function formatUserTurn(round, roundElements, isChinese, options = {}) {
     const Attachments = global.__AIStudioEnhancer__.Attachments;
+    const assetCollector = options.assetCollector || null;
 
     // 1. Combine all user text in this round
     const textParts = [];
@@ -123,35 +394,11 @@
     });
     const text = textParts.join('\n\n').trim();
 
-    // 2. Extract attachments for this round using Attachments module
-    const rawAttachments = Attachments && Attachments.extractRoundAttachments
-      ? Attachments.extractRoundAttachments(round.userChunks, roundElements, text)
-      : [];
-
-    const totalImages = rawAttachments.filter(a => a.type === 'image').length;
-    let imageCounter = 0;
-
-    const formattedAttachments = rawAttachments.map(att => {
-      if (att.type === 'image') {
-        imageCounter++;
-        if (!att.isDefaultName && att.fileName) {
-          return `[${att.fileType || 'Image'}] ${att.fileName}`;
-        }
-        return totalImages > 1 ? `[Image ${imageCounter}]` : '[Image]';
-      } else if (att.type === 'video') {
-        return '[YouTube Video]';
-      } else {
-        if (att.isDefaultName) {
-          return att.fileType && att.fileType !== 'FILE' ? `[${att.fileType} File]` : '[File]';
-        }
-        return att.fileName ? `[${att.fileType || 'File'}] ${att.fileName}` : `[${att.fileType || 'File'}]`;
-      }
-    });
-
     const shouldIncludeNumber = options.includePromptNumber !== undefined
       ? !!options.includePromptNumber
       : true;
     const turnNumber = options.turnNumber;
+    const turnIndex = turnNumber || (round.roundIndex + 1);
     const includeNumber = shouldIncludeNumber && !!turnNumber;
 
     const basePromptLabel = chrome.i18n.getMessage('promptLabel') || (isChinese ? '用户提问' : 'User Prompt');
@@ -159,55 +406,129 @@
     let heading = '';
     let quoteBlock = '';
     let attachmentBlock = '';
+    const collectedPlaceholders = [];
 
-    if (text) {
-      const isMultiline = text.includes('\n');
-      if (!isMultiline) {
-        if (text.length <= 200) {
-          heading = text;
+    if (assetCollector && Attachments && typeof Attachments.extractTurnAttachments === 'function') {
+      // Asset bundling mode: keep heading plain text and emit attachments as standalone paragraphs
+      let hasYouTube = false;
+      for (let i = 0; i < round.userChunks.length; i++) {
+        const turn = round.userChunks[i].turn;
+        if (!Array.isArray(turn)) continue;
+        if (Array.isArray(turn[13]) && turn[13].length > 0 && !hasYouTube) {
+          hasYouTube = true;
+          collectedPlaceholders.push('> [YouTube Video]');
+        }
+        const atts = Attachments.extractTurnAttachments(turn);
+        for (let j = 0; j < atts.length; j++) {
+          collectedPlaceholders.push(assetCollector.register(turnIndex, 'user', atts[j]));
+        }
+      }
+
+      if (text) {
+        const isMultiline = text.includes('\n');
+        if (!isMultiline) {
+          if (text.length <= 200) {
+            heading = text;
+          } else {
+            heading = text.substring(0, 200) + '...';
+            quoteBlock =
+              `> **[${promptLabel}]**\n` +
+              text.split('\n').map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+          }
         } else {
-          heading = text.substring(0, 200) + '...';
+          const lines = text.split('\n');
+          const firstLine = lines[0].trim();
+          if (firstLine.length > 200) {
+            heading = firstLine.substring(0, 200) + '...';
+          } else {
+            heading = firstLine.replace(/[:：]$/, '...');
+          }
           quoteBlock =
             `> **[${promptLabel}]**\n` +
-            text.split('\n').map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+            lines.map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
         }
       } else {
-        const lines = text.split('\n');
-        let firstLine = lines[0].trim();
-        if (firstLine.length > 200) {
-          heading = firstLine.substring(0, 200) + '...';
-        } else {
-          heading = firstLine.replace(/[:：]$/, '...');
-        }
-        quoteBlock =
-          `> **[${promptLabel}]**\n` +
-          lines.map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
-      }
-
-      // Attachments follow heading as blockquote
-      if (formattedAttachments.length === 1) {
-        // Single attachment occupies its own line
-        attachmentBlock = `> ${formattedAttachments[0]}`;
-      } else if (formattedAttachments.length > 1) {
-        // Multiple attachments placed together on a single line
-        attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+        heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
       }
     } else {
-      // No text, only attachments
-      if (formattedAttachments.length === 1) {
-        heading = formattedAttachments[0];
-      } else if (formattedAttachments.length > 1) {
-        heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
-        attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+      // Plain Markdown mode (used by Obsidian export and when bundleAssets is disabled)
+      const rawAttachments = Attachments && Attachments.extractRoundAttachments
+        ? Attachments.extractRoundAttachments(round.userChunks, roundElements, text)
+        : [];
+
+      const totalImages = rawAttachments.filter(a => a.type === 'image').length;
+      let imageCounter = 0;
+
+      const formattedAttachments = rawAttachments.map(att => {
+        if (att.type === 'image') {
+          imageCounter++;
+          if (!att.isDefaultName && att.fileName) {
+            return `[${att.fileType || 'Image'}] ${att.fileName}`;
+          }
+          return totalImages > 1 ? `[Image ${imageCounter}]` : '[Image]';
+        } else if (att.type === 'video') {
+          return '[YouTube Video]';
+        } else {
+          if (att.isDefaultName) {
+            return att.fileType && att.fileType !== 'FILE' ? `[${att.fileType} File]` : '[File]';
+          }
+          return att.fileName ? `[${att.fileType || 'File'}] ${att.fileName}` : `[${att.fileType || 'File'}]`;
+        }
+      });
+
+      if (text) {
+        const isMultiline = text.includes('\n');
+        if (!isMultiline) {
+          if (text.length <= 200) {
+            heading = text;
+          } else {
+            heading = text.substring(0, 200) + '...';
+            quoteBlock =
+              `> **[${promptLabel}]**\n` +
+              text.split('\n').map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+          }
+        } else {
+          const lines = text.split('\n');
+          const firstLine = lines[0].trim();
+          if (firstLine.length > 200) {
+            heading = firstLine.substring(0, 200) + '...';
+          } else {
+            heading = firstLine.replace(/[:：]$/, '...');
+          }
+          quoteBlock =
+            `> **[${promptLabel}]**\n` +
+            lines.map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+        }
+
+        // Attachments follow heading as blockquote
+        if (formattedAttachments.length === 1) {
+          // Single attachment occupies its own line
+          attachmentBlock = `> ${formattedAttachments[0]}`;
+        } else if (formattedAttachments.length > 1) {
+          // Multiple attachments placed together on a single line
+          attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+        }
       } else {
-        heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
+        // No text, only attachments
+        if (formattedAttachments.length === 1) {
+          heading = formattedAttachments[0];
+        } else if (formattedAttachments.length > 1) {
+          heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
+          attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+        } else {
+          heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
+        }
       }
     }
 
     const prefix = includeNumber ? `${turnNumber}. ` : '';
     const finalHeading = `## ${prefix}${heading}`;
     const parts = [finalHeading];
-    if (attachmentBlock) {
+    if (collectedPlaceholders.length > 0) {
+      for (let i = 0; i < collectedPlaceholders.length; i++) {
+        parts.push(collectedPlaceholders[i]);
+      }
+    } else if (attachmentBlock) {
       parts.push(attachmentBlock);
     }
     if (quoteBlock) {
@@ -232,16 +553,30 @@
   /**
    * Format model response, preserving thinking process if enabled, and demoting headings to H3+.
    */
-  function formatModelTurn(round, includeThoughts, isChinese) {
+  function formatModelTurn(round, includeThoughts, isChinese, options = {}) {
     if (!round.modelTurns || round.modelTurns.length === 0) {
       return getEmptyResponseText(isChinese);
     }
 
+    const Attachments = global.__AIStudioEnhancer__.Attachments;
+    const assetCollector = options.assetCollector || null;
+    const turnIndex = options.turnNumber || (round.roundIndex + 1);
     const parts = [];
     const thoughtLabel = chrome.i18n.getMessage('thoughtProcess') || (isChinese ? '思考过程' : 'Thought Process');
+    let hasModelAssets = false;
+
+    const collectModelTurnAssets = (turnEntry) => {
+      if (!assetCollector || !Attachments || typeof Attachments.extractTurnAttachments !== 'function') return;
+      const rawTurn = turnEntry && turnEntry.turn ? turnEntry.turn : turnEntry;
+      const atts = Attachments.extractTurnAttachments(rawTurn);
+      for (let i = 0; i < atts.length; i++) {
+        parts.push(assetCollector.register(turnIndex, 'model', atts[i]));
+        hasModelAssets = true;
+      }
+    };
 
     if (round.modelTurns.length > 1) {
-      // Multiple model turns: turns before the last one are thought process turns
+      // Multiple model turns: turns before the last one are thought process turns (or interleaved media turns)
       const thoughtTurns = round.modelTurns.slice(0, -1);
       const answerTurn = round.modelTurns[round.modelTurns.length - 1];
 
@@ -257,12 +592,21 @@
         }
       }
 
+      for (let i = 0; i < thoughtTurns.length; i++) {
+        collectModelTurnAssets(thoughtTurns[i]);
+      }
+
       let answerText = (answerTurn.turn[2] && typeof answerTurn.turn[2] === 'string') ? answerTurn.turn[2] : (answerTurn.turn[0] || '');
       if (!includeThoughts) {
         answerText = answerText.replace(/<think>[\s\S]*?<\/think>\n*/gi, '').trim();
       }
       if (answerText) {
         parts.push(demoteAIHeadings(answerText));
+      }
+      collectModelTurnAssets(answerTurn);
+
+      if (parts.length === 0 && !hasModelAssets) {
+        parts.push(getEmptyResponseText(isChinese));
       }
     } else {
       // Exactly 1 model turn
@@ -281,7 +625,10 @@
 
       if (content) {
         parts.push(demoteAIHeadings(content));
-      } else {
+      }
+      collectModelTurnAssets(singleTurn);
+
+      if (!content && !hasModelAssets) {
         parts.push(getEmptyResponseText(isChinese));
       }
     }
@@ -298,6 +645,7 @@
     const includeAccount = 'includeAccount' in safeSettings ? Boolean(safeSettings.includeAccount) : false;
     const includeLink = 'includeLink' in safeSettings ? Boolean(safeSettings.includeLink) : false;
     const includePromptNumber = 'includePromptNumber' in safeSettings ? Boolean(safeSettings.includePromptNumber) : true;
+    const assetCollector = safeSettings.assetCollector || null;
 
     const rounds = groupConversationHistory(conversationHistory);
     const isChinese = detectLanguage(promptTitle, rounds);
@@ -329,7 +677,7 @@
     }
 
     // 3. Conversation Rounds
-    const userTurnElements = getUserTurnDOMElements();
+    const userTurnElements = assetCollector ? [] : getUserTurnDOMElements();
     let userChunkCounter = 0;
 
     rounds.forEach((round, roundIndex) => {
@@ -338,22 +686,28 @@
       userChunkCounter += round.userChunks.length;
 
       const roundElements = [];
-      for (let d = startDomIndex; d <= endDomIndex; d++) {
-        if (userTurnElements[d]) {
-          roundElements.push({ element: userTurnElements[d], domIndex: d });
+      if (!assetCollector) {
+        for (let d = startDomIndex; d <= endDomIndex; d++) {
+          if (userTurnElements[d]) {
+            roundElements.push({ element: userTurnElements[d], domIndex: d });
+          }
         }
       }
 
       const turnNumber = roundIndex + 1;
       const userMarkdown = formatUserTurn(round, roundElements, isChinese, {
         includePromptNumber,
-        turnNumber
+        turnNumber,
+        assetCollector
       });
       if (userMarkdown) {
         parts.push(userMarkdown);
       }
 
-      const modelMarkdown = formatModelTurn(round, includeThoughts, isChinese);
+      const modelMarkdown = formatModelTurn(round, includeThoughts, isChinese, {
+        turnNumber,
+        assetCollector
+      });
       if (modelMarkdown) {
         parts.push(modelMarkdown);
       }
@@ -536,6 +890,7 @@
   global.__AIStudioEnhancer__.Markdown = {
     exportToMarkdown,
     downloadMarkdown: exportToMarkdown,
+    abortActiveExport,
     groupConversationHistory,
     assembleMarkdown,
     formatUserTurn,

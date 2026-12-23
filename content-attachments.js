@@ -1357,6 +1357,153 @@
     return attachments;
   }
 
+  function inferKindFromMime(mimeType, fallback = 'file') {
+    if (!mimeType || typeof mimeType !== 'string') return fallback;
+    const m = mimeType.toLowerCase();
+    if (m.startsWith('image/')) return 'image';
+    if (m.startsWith('audio/')) return 'audio';
+    if (m.startsWith('video/')) return 'video';
+    return fallback;
+  }
+
+  function inferImageMimeFromName(fileName) {
+    if (!fileName || typeof fileName !== 'string') return '';
+    const lower = fileName.toLowerCase();
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    if (lower.endsWith('.gif')) return 'image/gif';
+    if (lower.endsWith('.svg')) return 'image/svg+xml';
+    if (lower.endsWith('.bmp')) return 'image/bmp';
+    if (lower.endsWith('.heic')) return 'image/heic';
+    if (lower.endsWith('.png')) return 'image/png';
+    return '';
+  }
+
+  function findMimeInSlot(slotArray) {
+    let found = '';
+    const visit = (node, depth) => {
+      if (found || depth > 3 || node === null || node === undefined) return;
+      if (typeof node === 'string') {
+        const s = node.trim();
+        if (isMimeTypeString(s) && s.toLowerCase() !== 'application/octet-stream') {
+          found = s;
+        }
+        return;
+      }
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length && !found; i++) {
+          visit(node[i], depth + 1);
+        }
+      }
+    };
+    visit(slotArray, 0);
+    return found;
+  }
+
+  function getInlineMeta(slot) {
+    if (Array.isArray(slot) && slot[2] && slot[2].__aiseInlineAsset && slot[2].assetKey) {
+      return slot[2];
+    }
+    return null;
+  }
+
+  /**
+   * Extract all downloadable attachments from a single RPC turn (user or model).
+   * Uses State.getDriveMetadata() compact records ({ n, m, e, s, t }).
+   */
+  function extractTurnAttachments(turn) {
+    if (!Array.isArray(turn)) return [];
+    const results = [];
+    const seenInlineKeys = new Set();
+    const seenFileDriveIds = new Set();
+
+    // 1. turn[1]: imageContent (array of image slots; iterate all slots)
+    if (Array.isArray(turn[1]) && turn[1].length > 0) {
+      for (let i = 0; i < turn[1].length; i++) {
+        const driveFileId = extractDriveFileIdFromSlot(turn[1][i]);
+        if (!driveFileId) continue;
+        const driveRec = getDriveRecordFromState(driveFileId);
+        const originalName = driveRec && typeof driveRec.n === 'string' ? driveRec.n : '';
+        const mimeType = (driveRec && typeof driveRec.m === 'string' && driveRec.m)
+          ? driveRec.m
+          : (inferImageMimeFromName(originalName) || 'image/png');
+        results.push({
+          sourceType: 'drive',
+          kind: inferKindFromMime(mimeType, 'image'),
+          driveFileId,
+          mimeType,
+          originalName
+        });
+      }
+    }
+
+    // Helper for Drive file slots (turn[3] cloudFileContent and turn[23] docContent)
+    const pushDriveFileSlot = (slotArray) => {
+      if (!Array.isArray(slotArray) || slotArray.length === 0) return;
+      const meta = inferFileMetadataFromApiSlot(slotArray);
+      const driveFileId = meta.driveFileId;
+      if (!driveFileId || seenFileDriveIds.has(driveFileId)) return;
+      seenFileDriveIds.add(driveFileId);
+
+      const driveRec = getDriveRecordFromState(driveFileId);
+      const slotMime = findMimeInSlot(slotArray);
+      const mimeType = (driveRec && typeof driveRec.m === 'string' && driveRec.m)
+        ? driveRec.m
+        : (slotMime || 'application/octet-stream');
+      const recName = driveRec && typeof driveRec.n === 'string' ? driveRec.n : '';
+      const originalName = (meta.fileName && !meta.isTruncatedName)
+        ? meta.fileName
+        : (recName || meta.fileName || '');
+
+      results.push({
+        sourceType: 'drive',
+        kind: inferKindFromMime(mimeType, 'file'),
+        driveFileId,
+        mimeType,
+        originalName
+      });
+    };
+
+    // 2. turn[3]: cloudFileContent (large cloud Drive files)
+    pushDriveFileSlot(turn[3]);
+
+    // 3. turn[23]: docContent (normal uploaded files such as PDF, code, docs)
+    pushDriveFileSlot(turn[23]);
+
+    // 4. turn[12]: inlineContent (array contract: [mimeType, placeholder, meta])
+    const inline12 = getInlineMeta(turn[12]);
+    if (inline12) {
+      seenInlineKeys.add(inline12.assetKey);
+      results.push({
+        sourceType: 'inline',
+        kind: inferKindFromMime(inline12.mimeType, 'image'),
+        assetKey: inline12.assetKey,
+        mimeType: inline12.mimeType,
+        approxBytes: inline12.approxBytes || 0
+      });
+    }
+
+    // 5. turn[29][i][2]: inline media in parts array (deduped via assetKey; never read part[14])
+    if (Array.isArray(turn[29])) {
+      for (let i = 0; i < turn[29].length; i++) {
+        const part = turn[29][i];
+        if (!Array.isArray(part)) continue;
+        const inlinePart2 = getInlineMeta(part[2]);
+        if (!inlinePart2 || seenInlineKeys.has(inlinePart2.assetKey)) continue;
+        seenInlineKeys.add(inlinePart2.assetKey);
+        results.push({
+          sourceType: 'inline',
+          kind: inferKindFromMime(inlinePart2.mimeType, 'image'),
+          assetKey: inlinePart2.assetKey,
+          mimeType: inlinePart2.mimeType,
+          approxBytes: inlinePart2.approxBytes || 0
+        });
+      }
+    }
+
+    return results;
+  }
+
   global.__AIStudioEnhancer__.Attachments = {
     getFriendlyFileType,
     getAttachmentPlaceholder,
@@ -1366,7 +1513,8 @@
     extractImageInfo,
     getTurnFileElements,
     extractFileInfo,
-    extractRoundAttachments
+    extractRoundAttachments,
+    extractTurnAttachments
   };
 
 })(window);

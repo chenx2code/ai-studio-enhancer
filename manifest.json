@@ -22,6 +22,8 @@
       "js": [
         "content-utils.js",
         "content-state.js",
+        "content-zip.js",
+        "content-assets.js",
         "content-attachments.js",
         "content-markdown.js",
         "content-obsidian.js",

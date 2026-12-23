@@ -6,6 +6,7 @@ const DEFAULT_SETTINGS = {
   includeLink: false,
   includeAccount: false,
   includePromptNumber: true,
+  bundleAssets: true,
   enableNotifications: true,
   obsidianFolder: 'AI Studio',
   obsidianVault: '',
@@ -24,6 +25,8 @@ const I18N_STRINGS = {
     accountDesc: '导出 Markdown 时附带当前账号信息',
     promptNumberTitle: '提问序号',
     promptNumberDesc: '在导出的每个提问标题前添加轮次序号（如：## 1.）',
+    bundleAssetsTitle: '打包附件（ZIP）',
+    bundleAssetsDesc: '导出时将图片与文件一并打包为 ZIP（无附件时仍输出 .md）',
     notificationSectionTitle: '通知提醒',
     notificationsTitle: '后台回复提醒',
     notificationsDesc: '生成完毕时发送通知（仅后台标签触发）',
@@ -48,6 +51,8 @@ const I18N_STRINGS = {
     accountDesc: 'Add Google account email to Markdown header',
     promptNumberTitle: 'Prompt numbers',
     promptNumberDesc: 'Add sequence numbers (e.g. ## 1.) to prompt headings',
+    bundleAssetsTitle: 'Bundle attachments (ZIP)',
+    bundleAssetsDesc: 'Download images and files with Markdown in a ZIP archive',
     notificationSectionTitle: 'Notifications',
     notificationsTitle: 'Desktop notifications',
     notificationsDesc: 'Notify when generation is complete (background only)',
@@ -69,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const linkToggle = document.getElementById('includeLink');
   const accountToggle = document.getElementById('includeAccount');
   const promptNumberToggle = document.getElementById('includePromptNumber');
+  const bundleAssetsToggle = document.getElementById('bundleAssets');
   const notificationsToggle = document.getElementById('enableNotifications');
 
   const obsidianSectionTitle = document.getElementById('obsidianSectionTitle');
@@ -93,6 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const accountDesc = document.getElementById('accountDesc');
   const promptNumberTitle = document.getElementById('promptNumberTitle');
   const promptNumberDesc = document.getElementById('promptNumberDesc');
+  const bundleAssetsTitle = document.getElementById('bundleAssetsTitle');
+  const bundleAssetsDesc = document.getElementById('bundleAssetsDesc');
   const notificationSectionTitle = document.getElementById('notificationSectionTitle');
   const notificationsTitle = document.getElementById('notificationsTitle');
   const notificationsDesc = document.getElementById('notificationsDesc');
@@ -134,6 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (accountDesc) accountDesc.textContent = getMsg('settingIncludeAccountDesc', strings.accountDesc);
   if (promptNumberTitle) promptNumberTitle.textContent = getMsg('settingIncludePromptNumberTitle', strings.promptNumberTitle);
   if (promptNumberDesc) promptNumberDesc.textContent = getMsg('settingIncludePromptNumberDesc', strings.promptNumberDesc);
+  if (bundleAssetsTitle) bundleAssetsTitle.textContent = getMsg('settingBundleAssetsTitle', strings.bundleAssetsTitle);
+  if (bundleAssetsDesc) bundleAssetsDesc.textContent = getMsg('settingBundleAssetsDesc', strings.bundleAssetsDesc);
   if (notificationSectionTitle) notificationSectionTitle.textContent = getMsg('notificationSectionTitle', strings.notificationSectionTitle);
   if (notificationsTitle) notificationsTitle.textContent = getMsg('settingEnableNotificationsTitle', strings.notificationsTitle);
   if (notificationsDesc) notificationsDesc.textContent = getMsg('settingEnableNotificationsDesc', strings.notificationsDesc);
@@ -187,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
       'includeLink',
       'includeAccount',
       'includePromptNumber',
+      'bundleAssets',
       'enableNotifications',
       'obsidianPromptFolder',
       'obsidianFolder',
@@ -204,6 +215,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (promptNumberToggle) {
         promptNumberToggle.checked = result.includePromptNumber !== undefined ? !!result.includePromptNumber : DEFAULT_SETTINGS.includePromptNumber;
       }
+      if (bundleAssetsToggle) {
+        bundleAssetsToggle.checked = result.bundleAssets !== undefined ? !!result.bundleAssets : DEFAULT_SETTINGS.bundleAssets;
+      }
       if (notificationsToggle) {
         notificationsToggle.checked = result.enableNotifications !== undefined ? !!result.enableNotifications : DEFAULT_SETTINGS.enableNotifications;
       }
@@ -219,6 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (linkToggle) linkToggle.checked = localStorage.getItem('includeLink') === 'true';
       if (accountToggle) accountToggle.checked = localStorage.getItem('includeAccount') === 'true';
       if (promptNumberToggle) promptNumberToggle.checked = localStorage.getItem('includePromptNumber') !== 'false';
+      if (bundleAssetsToggle) bundleAssetsToggle.checked = localStorage.getItem('bundleAssets') !== 'false';
       if (notificationsToggle) notificationsToggle.checked = localStorage.getItem('enableNotifications') !== 'false';
       const isPrompt = localStorage.getItem('obsidianPromptFolder') !== 'false';
       if (obsidianPromptFolder) obsidianPromptFolder.checked = isPrompt;
@@ -230,6 +245,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (linkToggle) linkToggle.checked = DEFAULT_SETTINGS.includeLink;
       if (accountToggle) accountToggle.checked = DEFAULT_SETTINGS.includeAccount;
       if (promptNumberToggle) promptNumberToggle.checked = DEFAULT_SETTINGS.includePromptNumber;
+      if (bundleAssetsToggle) bundleAssetsToggle.checked = DEFAULT_SETTINGS.bundleAssets;
       if (notificationsToggle) notificationsToggle.checked = DEFAULT_SETTINGS.enableNotifications;
       if (obsidianPromptFolder) obsidianPromptFolder.checked = DEFAULT_SETTINGS.obsidianPromptFolder;
       if (obsidianFolder) obsidianFolder.value = DEFAULT_SETTINGS.obsidianFolder;
@@ -260,6 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
       includeLink: linkToggle ? linkToggle.checked : DEFAULT_SETTINGS.includeLink,
       includeAccount: accountToggle ? accountToggle.checked : DEFAULT_SETTINGS.includeAccount,
       includePromptNumber: promptNumberToggle ? promptNumberToggle.checked : DEFAULT_SETTINGS.includePromptNumber,
+      bundleAssets: bundleAssetsToggle ? bundleAssetsToggle.checked : DEFAULT_SETTINGS.bundleAssets,
       enableNotifications: notificationsToggle ? notificationsToggle.checked : DEFAULT_SETTINGS.enableNotifications,
       obsidianPromptFolder: obsidianPromptFolder ? obsidianPromptFolder.checked : DEFAULT_SETTINGS.obsidianPromptFolder,
       obsidianFolder: obsidianFolder ? obsidianFolder.value.trim() || 'AI Studio' : 'AI Studio',
@@ -276,6 +293,7 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('includeLink', newSettings.includeLink);
         localStorage.setItem('includeAccount', newSettings.includeAccount);
         localStorage.setItem('includePromptNumber', newSettings.includePromptNumber);
+        localStorage.setItem('bundleAssets', newSettings.bundleAssets);
         localStorage.setItem('enableNotifications', newSettings.enableNotifications);
         localStorage.setItem('obsidianPromptFolder', newSettings.obsidianPromptFolder);
         localStorage.setItem('obsidianFolder', newSettings.obsidianFolder);
@@ -289,6 +307,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (linkToggle) linkToggle.addEventListener('change', saveSettings);
   if (accountToggle) accountToggle.addEventListener('change', saveSettings);
   if (promptNumberToggle) promptNumberToggle.addEventListener('change', saveSettings);
+  if (bundleAssetsToggle) bundleAssetsToggle.addEventListener('change', saveSettings);
   if (notificationsToggle) notificationsToggle.addEventListener('change', saveSettings);
 
   if (obsidianPromptFolder) {

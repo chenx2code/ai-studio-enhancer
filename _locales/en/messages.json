@@ -254,5 +254,25 @@
   "confirmExportBtn": {
     "message": "Export",
     "description": "Confirm export button text."
+  },
+  "settingBundleAssetsTitle": {
+    "message": "Bundle attachments (ZIP)",
+    "description": "Title for bundle attachments setting."
+  },
+  "settingBundleAssetsDesc": {
+    "message": "Download images and files with Markdown in a ZIP archive",
+    "description": "Description for bundle attachments setting."
+  },
+  "exportingAssetsStatus": {
+    "message": "Downloading attachments ({done}/{total})… Click to cancel",
+    "description": "Tooltip shown while downloading attachments during export."
+  },
+  "exportPartialSkipped": {
+    "message": "Exported with {ok} attachment(s); {skipped} skipped or failed.",
+    "description": "Toast shown when some attachments could not be bundled."
+  },
+  "exportAllSkipped": {
+    "message": "Saved Markdown only; {skipped} attachment(s) could not be downloaded.",
+    "description": "Toast shown when all attachments failed and export fell back to Markdown."
   }
 }

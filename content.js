@@ -125,6 +125,7 @@
     if (!toolbarRight) return;
 
     if (isTemporaryChatMode()) {
+      Markdown.abortActiveExport?.();
       if (scrollBtnResizeObserver) {
         scrollBtnResizeObserver.disconnect();
         scrollBtnResizeObserver = null;
@@ -409,6 +410,7 @@
       const currentUrl = window.location.href;
       if (currentUrl !== lastUrl) {
         lastUrl = currentUrl;
+        Markdown.abortActiveExport?.();
         Catalog.closeIfNarrow?.();
         Catalog.clearAttachmentCache?.();
         State.setCatalogData([]);
