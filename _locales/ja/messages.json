@@ -286,5 +286,29 @@
   "exportDriveAuthExpired": {
     "message": "Drive セッションの有効期限が切れました。ページを再読み込みして再試行してください。",
     "description": "Drive セッショントークンが HTTP 401 を返した場合の通知。"
+  },
+  "exportCancelAria": {
+    "message": "エクスポートをキャンセル",
+    "description": "エクスポート実行中のボタンのアクセシビリティラベル。"
+  },
+  "exportPreparing": {
+    "message": "Markdown のダウンロードを準備中…",
+    "description": "Markdown エクスポート準備中の進捗テキスト。"
+  },
+  "exportDownloadingAssets": {
+    "message": "添付ファイルを取得中 ({done}/{total} · {size})…",
+    "description": "添付ファイルダウンロード中の進捗テキスト。"
+  },
+  "exportPackingZip": {
+    "message": "ZIP を作成中…",
+    "description": "ZIP アーカイブ作成中の進捗テキスト。"
+  },
+  "exportSuccess": {
+    "message": "Markdown をダウンロードしました",
+    "description": "エクスポート完了後の短い通知テキスト。"
+  },
+  "exportSuccessDetail": {
+    "message": "{count} 件のやり取りを {filename} にダウンロードしました",
+    "description": "エクスポート完了後のターン数とファイル名を含むツールチップ。"
   }
 }

@@ -168,7 +168,14 @@
       button.appendChild(icon);
     }
 
-    button.addEventListener('mouseenter', () => showTooltip(button, tooltipText));
+    // Store dynamic tooltip text in dataset to avoid native title overlap
+    button.dataset.tooltip = tooltipText || '';
+    button.addEventListener('mouseenter', () => {
+      // Suppress static custom tooltip while the button displays its own loading progress card
+      if (button.classList.contains('is-loading')) return;
+      const tip = button.dataset.tooltip || tooltipText;
+      if (tip) showTooltip(button, tip);
+    });
     button.addEventListener('mouseleave', hideTooltip);
     button.addEventListener('blur', hideTooltip);
     button.addEventListener('click', hideTooltip);

@@ -286,5 +286,29 @@
   "exportDriveAuthExpired": {
     "message": "雲端工作階段已過期，請重新整理頁面後重試。",
     "description": "Drive 工作階段權杖回傳 401 時的提示。"
+  },
+  "exportCancelAria": {
+    "message": "取消匯出",
+    "description": "匯出進行中時匯出按鈕的無障礙標籤。"
+  },
+  "exportPreparing": {
+    "message": "正在準備下載 Markdown…",
+    "description": "準備匯出 Markdown 時的進度文案。"
+  },
+  "exportDownloadingAssets": {
+    "message": "正在下載附件 ({done}/{total} · {size})…",
+    "description": "下載附件時的進度文案。"
+  },
+  "exportPackingZip": {
+    "message": "正在打包 ZIP…",
+    "description": "建立 ZIP 壓縮檔時的進度文案。"
+  },
+  "exportSuccess": {
+    "message": "已下載 Markdown 檔案",
+    "description": "匯出成功後的簡短提示文案。"
+  },
+  "exportSuccessDetail": {
+    "message": "已下載 {count} 輪對話至 {filename}",
+    "description": "匯出成功後包含輪數與檔名的按鈕提示。"
   }
 }

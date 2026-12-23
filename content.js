@@ -99,6 +99,7 @@
     const currentUrl = window.location.href;
 
     if (!targetUrlPattern.test(currentUrl)) {
+      Markdown.abortActiveExport?.();
       if (scrollBtnResizeObserver) {
         scrollBtnResizeObserver.disconnect();
         scrollBtnResizeObserver = null;
@@ -143,6 +144,9 @@
           Markdown.exportToMarkdown, 
           'icon-borderless'
         );
+        if (Markdown && typeof Markdown.bindExportButtonInteractions === 'function') {
+          Markdown.bindExportButtonInteractions(exportButton);
+        }
         const moreButton = toolbarRight.querySelector(Utils.SELECTORS.query.moreActionsButton);
         if (moreButton) moreButton.parentElement.insertBefore(exportButton, moreButton);
         else toolbarRight.appendChild(exportButton);

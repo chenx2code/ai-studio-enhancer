@@ -286,5 +286,29 @@
   "exportDriveAuthExpired": {
     "message": "Drive 세션이 만료되었습니다. 페이지를 새로 고친 뒤 다시 시도해 주세요.",
     "description": "Drive 세션 토큰이 HTTP 401을 반환했을 때 표시되는 알림."
+  },
+  "exportCancelAria": {
+    "message": "내보내기 취소",
+    "description": "내보내기 진행 중 버튼의 접근성 레이블."
+  },
+  "exportPreparing": {
+    "message": "Markdown 다운로드 준비 중...",
+    "description": "Markdown 내보내기 준비 중 진행 문구."
+  },
+  "exportDownloadingAssets": {
+    "message": "첨부 파일 다운로드 중 ({done}/{total} · {size})...",
+    "description": "첨부 파일 다운로드 중 진행 문구."
+  },
+  "exportPackingZip": {
+    "message": "ZIP 파일 생성 중…",
+    "description": "ZIP 파일 생성 중 진행 문구."
+  },
+  "exportSuccess": {
+    "message": "Markdown을 다운로드했습니다",
+    "description": "내보내기 성공 후 짧은 확인 문구."
+  },
+  "exportSuccessDetail": {
+    "message": "대화 {count}턴을 {filename}에 다운로드했습니다",
+    "description": "내보내기 성공 후 대화 턴 수와 파일명을 포함한 툴팁."
   }
 }

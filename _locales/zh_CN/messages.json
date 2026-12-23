@@ -286,5 +286,29 @@
   "exportDriveAuthExpired": {
     "message": "云端会话已过期，请刷新页面后重试。",
     "description": "Drive 会话令牌返回 401 时的提示。"
+  },
+  "exportCancelAria": {
+    "message": "取消导出",
+    "description": "导出进行中时导出按钮的无障碍标签。"
+  },
+  "exportPreparing": {
+    "message": "正在准备下载 Markdown...",
+    "description": "准备导出 Markdown 时的进度文案。"
+  },
+  "exportDownloadingAssets": {
+    "message": "正在下载附件 ({done}/{total} · {size})...",
+    "description": "下载附件时的进度文案。"
+  },
+  "exportPackingZip": {
+    "message": "正在打包 ZIP…",
+    "description": "构建 ZIP 压缩包时的进度文案。"
+  },
+  "exportSuccess": {
+    "message": "Markdown 已下载！",
+    "description": "导出成功后的简短提示文案。"
+  },
+  "exportSuccessDetail": {
+    "message": "已下载 {count} 轮对话至 {filename}",
+    "description": "导出成功后包含轮数和文件名的按钮提示。"
   }
 }

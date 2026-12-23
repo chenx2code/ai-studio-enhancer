@@ -286,5 +286,29 @@
   "exportDriveAuthExpired": {
     "message": "Drive session expired; please refresh the page and retry.",
     "description": "Toast shown when the Drive session token returns HTTP 401."
+  },
+  "exportCancelAria": {
+    "message": "Cancel export",
+    "description": "Accessible label on the export button while an export is running."
+  },
+  "exportPreparing": {
+    "message": "Preparing Markdown download...",
+    "description": "Progress text while preparing the Markdown export."
+  },
+  "exportDownloadingAssets": {
+    "message": "Downloading assets ({done}/{total} · {size})...",
+    "description": "Progress text while downloading conversation attachments."
+  },
+  "exportPackingZip": {
+    "message": "Building ZIP archive…",
+    "description": "Progress text while constructing the ZIP archive."
+  },
+  "exportSuccess": {
+    "message": "Markdown downloaded",
+    "description": "Short confirmation label after a successful export."
+  },
+  "exportSuccessDetail": {
+    "message": "Downloaded {count} turns to {filename}",
+    "description": "Tooltip shown after a successful export with turn count and filename."
   }
 }
