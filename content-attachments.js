@@ -1037,6 +1037,80 @@
     };
   }
 
+  function normalizeYouTubeUrl(rawUrl) {
+    return String(rawUrl || '').trim().replace(/[\s()]/g, (ch) => {
+      if (ch === '(') return '%28';
+      if (ch === ')') return '%29';
+      return encodeURIComponent(ch);
+    });
+  }
+
+  function extractYouTubeIdFromUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const match = url.match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})(?:[?&#/]|$)/i);
+    return match ? match[1] : '';
+  }
+
+  /**
+   * Extract deduplicated playable YouTube URLs from turn[13].
+   * Prefers explicit full URLs; falls back to 11-char video IDs while avoiding
+   * false-positive plain lowercase words during deep traversal.
+   */
+  function extractYouTubeUrls(slot) {
+    if (!Array.isArray(slot) || slot.length === 0) return [];
+
+    const fullUrls = [];
+    const seenFull = new Set();
+    const strongIds = [];
+    const seenIds = new Set();
+
+    const walk = (node, depth) => {
+      if (depth > 4 || node === null || node === undefined) return;
+      if (typeof node === 'string') {
+        const trimmed = node.trim();
+        if (/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/|youtu\.be\/)/i.test(trimmed)) {
+          const normalized = normalizeYouTubeUrl(trimmed);
+          if (!seenFull.has(normalized)) {
+            seenFull.add(normalized);
+            fullUrls.push(normalized);
+          }
+        } else if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) {
+          const isStrongCandidate = /[A-Z0-9_-]/.test(trimmed);
+          if (isStrongCandidate && !seenIds.has(trimmed)) {
+            seenIds.add(trimmed);
+            strongIds.push(trimmed);
+          }
+        }
+        return;
+      }
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          walk(node[i], depth + 1);
+        }
+      }
+    };
+
+    walk(slot, 0);
+
+    if (fullUrls.length > 0) {
+      return fullUrls;
+    }
+
+    if (strongIds.length > 0) {
+      return strongIds.map((id) => `https://www.youtube.com/watch?v=${id}`);
+    }
+
+    // Fallback for a rare all-lowercase 11-char ID placed directly at slot[0]
+    if (typeof slot[0] === 'string') {
+      const first = slot[0].trim();
+      if (/^[a-z]{11}$/.test(first)) {
+        return [`https://www.youtube.com/watch?v=${first}`];
+      }
+    }
+
+    return [];
+  }
+
   /**
    * Extract attachments for a round of user chunks from live DOM elements and API turn data.
    */
@@ -1260,20 +1334,45 @@
       }
 
       if (youtubeContent && Array.isArray(youtubeContent) && youtubeContent.length > 0) {
-        const sig = `video:youtube:${index}`;
-        if (!seenSignatures.has(sig)) {
-          seenSignatures.add(sig);
-          attachments.push({
-            type: 'video',
-            fileCategory: 'video',
-            fileType: 'Video',
-            fileName: 'YouTube Video',
-            isDefaultName: false,
-            isTruncatedName: false,
-            isYouTube: true,
-            turnIndex: index,
-            domIndex: domIndex
-          });
+        const ytUrls = extractYouTubeUrls(youtubeContent);
+        if (ytUrls.length > 0) {
+          for (let y = 0; y < ytUrls.length; y++) {
+            const youtubeUrl = ytUrls[y];
+            const sig = `video:youtube:${index}:${youtubeUrl}`;
+            if (seenSignatures.has(sig)) continue;
+            seenSignatures.add(sig);
+            attachments.push({
+              type: 'video',
+              fileCategory: 'video',
+              fileType: 'YT',
+              fileName: 'YouTube',
+              isDefaultName: false,
+              isTruncatedName: false,
+              isYouTube: true,
+              youtubeId: extractYouTubeIdFromUrl(youtubeUrl),
+              youtubeUrl,
+              turnIndex: index,
+              domIndex: domIndex
+            });
+          }
+        } else {
+          const sig = `video:youtube:${index}`;
+          if (!seenSignatures.has(sig)) {
+            seenSignatures.add(sig);
+            attachments.push({
+              type: 'video',
+              fileCategory: 'video',
+              fileType: 'YT',
+              fileName: 'YouTube',
+              isDefaultName: false,
+              isTruncatedName: false,
+              isYouTube: true,
+              youtubeId: '',
+              youtubeUrl: '',
+              turnIndex: index,
+              domIndex: domIndex
+            });
+          }
         }
       }
 
@@ -1433,6 +1532,14 @@
           turnIndex: turnIndex
         });
       });
+    }
+
+    // Number multiple YouTube videos within the same round (YouTube 1, YouTube 2, ...)
+    const ytItems = attachments.filter((att) => att.isYouTube);
+    if (ytItems.length > 1) {
+      for (let k = 0; k < ytItems.length; k++) {
+        ytItems[k].fileName = `YouTube ${k + 1}`;
+      }
     }
 
     return attachments;
@@ -1630,7 +1737,8 @@
     getTurnFileElements,
     extractFileInfo,
     extractRoundAttachments,
-    extractTurnAttachments
+    extractTurnAttachments,
+    extractYouTubeUrls
   };
 
 })(window);

@@ -424,6 +424,7 @@
             isDefaultName: Boolean(att.isDefaultName),
             isTruncatedName: Boolean(att.isTruncatedName),
             driveFileId: att.driveFileId || '',
+            youtubeUrl: att.youtubeUrl || '',
             pureText: fullText,
             turnIndex: att.turnIndex !== undefined ? att.turnIndex : primaryIndex,
             startDomIndex: resolvedStartDomIndex,
@@ -473,6 +474,7 @@
             isDefaultName: Boolean(att.isDefaultName),
             isTruncatedName: Boolean(att.isTruncatedName),
             driveFileId: att.driveFileId || '',
+            youtubeUrl: att.youtubeUrl || '',
             pureText: '',
             turnIndex: att.turnIndex !== undefined ? att.turnIndex : primaryIndex,
             startDomIndex: resolvedStartDomIndex,
@@ -1024,6 +1026,7 @@
               newData[i].isDefaultName !== oldData[i].isDefaultName ||
               newData[i].isTruncatedName !== oldData[i].isTruncatedName ||
               newData[i].driveFileId !== oldData[i].driveFileId ||
+              newData[i].youtubeUrl !== oldData[i].youtubeUrl ||
               newData[i].targetDomIndex !== oldData[i].targetDomIndex ||
               newData[i].chunkTargetDomIndex !== oldData[i].chunkTargetDomIndex ||
               newData[i].domLayoutMode !== oldData[i].domLayoutMode) {
@@ -1378,7 +1381,10 @@
 
       const attRow = document.createElement('div');
       attRow.className = 'catalog-attachment-row';
-      attRow.title = `[${fileType}] ${fileName}`;
+      // Show full YouTube watch URL on hover while keeping the outline label concise
+      attRow.title = (catalogItem.type === 'video' && catalogItem.youtubeUrl)
+        ? catalogItem.youtubeUrl
+        : `[${fileType}] ${fileName}`;
 
       const iconSpan = document.createElement('span');
       iconSpan.className = `catalog-inline-icon catalog-icon-${category}`;
