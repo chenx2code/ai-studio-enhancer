@@ -265,6 +265,44 @@
       };
     }
 
+    if (attachmentType === 'video') {
+      let videoType = 'VIDEO';
+      if (rawName && !isTruncated) {
+        const extMatch = rawName.match(/\.([a-zA-Z0-9]*[a-zA-Z][a-zA-Z0-9]{0,9})$/);
+        if (extMatch) {
+          videoType = extMatch[1].toUpperCase();
+        }
+      }
+      if (videoType === 'VIDEO' && rawMime && rawMime.toLowerCase().startsWith('video/')) {
+        const lowerMime = rawMime.toLowerCase();
+        if (lowerMime.includes('quicktime')) {
+          videoType = 'MOV';
+        } else if (lowerMime.includes('matroska')) {
+          videoType = 'MKV';
+        } else if (lowerMime.includes('msvideo')) {
+          videoType = 'AVI';
+        } else {
+          const sub = lowerMime.split('/')[1].split('+')[0].replace(/^x-/i, '').toUpperCase();
+          if (sub && sub.length <= 6 && sub !== '*') {
+            videoType = sub;
+          }
+        }
+      }
+      if (videoType === 'VIDEO' && !isTruncated && rawExt && /^[a-zA-Z0-9]*[a-zA-Z][a-zA-Z0-9]{0,9}$/.test(rawExt)) {
+        videoType = rawExt.toUpperCase();
+      }
+      return {
+        fileName: rawName || (fallbackFileName || ''),
+        fileType: videoType,
+        fileCategory: 'video',
+        friendlyType: 'Video',
+        isDefaultName: !rawName,
+        isTruncatedName: isTruncated,
+        hasExplicitType: videoType !== 'VIDEO',
+        sourceRank: sourceRank
+      };
+    }
+
     const validMime = rawMime && rawMime.toLowerCase() !== 'application/octet-stream' ? rawMime : '';
     const extMatch = (!isTruncated && rawName)
       ? rawName.match(/\.([a-zA-Z0-9]*[a-zA-Z][a-zA-Z0-9]{0,9})$/)
@@ -415,6 +453,7 @@
     if (!turn || !Array.isArray(turn)) return null;
 
     const imageContent = turn[1];
+    const videoContent = turn[2]; // Google Drive videos (array-only; model replies store strings here)
     const cloudFileContent = turn[3]; // Large cloud drive files
     const inlineContent = turn[12];
     const youtubeContent = turn[13];
@@ -429,6 +468,17 @@
         }
       }
       return { text: '[Image]', type: 'image' };
+    }
+
+    if (Array.isArray(videoContent) && videoContent.length > 0) {
+      if (videoContent.length === 1) {
+        const driveId = extractDriveFileIdFromSlot(videoContent[0]);
+        const driveRec = driveId ? getDriveRecordFromState(driveId) : null;
+        if (driveRec && driveRec.n) {
+          return { text: `[${driveRec.n}]`, type: 'video' };
+        }
+      }
+      return { text: '[Video]', type: 'video' };
     }
 
     if (inlineContent && Array.isArray(inlineContent) && inlineContent.length > 0 && typeof inlineContent[0] === 'string' && inlineContent[0].startsWith('image/')) {
@@ -679,6 +729,7 @@
         tag === 'ms-chat-turn' ||
         tag === 'ms-image-chunk' ||
         tag === 'ms-youtube-chunk' ||
+        tag === 'ms-video-chunk' ||
         tag === 'ms-text-chunk' ||
         tag === 'button' ||
         (el.classList && (
@@ -691,10 +742,10 @@
       ) {
         return true;
       }
-      if (Utils.closestWithinBoundary(el, 'ms-image-chunk, ms-youtube-chunk, ms-text-chunk, button', rootEl)) {
+      if (Utils.closestWithinBoundary(el, 'ms-image-chunk, ms-youtube-chunk, ms-video-chunk, ms-text-chunk, button', rootEl)) {
         return true;
       }
-      if (el.querySelector('ms-image-chunk, ms-youtube-chunk')) {
+      if (el.querySelector('ms-image-chunk, ms-youtube-chunk, ms-video-chunk')) {
         return true;
       }
       const imgs = Array.from(el.querySelectorAll('img')).filter(Utils.isTurnContentImage);
@@ -986,6 +1037,80 @@
     };
   }
 
+  function normalizeYouTubeUrl(rawUrl) {
+    return String(rawUrl || '').trim().replace(/[\s()]/g, (ch) => {
+      if (ch === '(') return '%28';
+      if (ch === ')') return '%29';
+      return encodeURIComponent(ch);
+    });
+  }
+
+  function extractYouTubeIdFromUrl(url) {
+    if (!url || typeof url !== 'string') return '';
+    const match = url.match(/(?:[?&]v=|youtu\.be\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})(?:[?&#/]|$)/i);
+    return match ? match[1] : '';
+  }
+
+  /**
+   * Extract deduplicated playable YouTube URLs from turn[13].
+   * Prefers explicit full URLs; falls back to 11-char video IDs while avoiding
+   * false-positive plain lowercase words during deep traversal.
+   */
+  function extractYouTubeUrls(slot) {
+    if (!Array.isArray(slot) || slot.length === 0) return [];
+
+    const fullUrls = [];
+    const seenFull = new Set();
+    const strongIds = [];
+    const seenIds = new Set();
+
+    const walk = (node, depth) => {
+      if (depth > 4 || node === null || node === undefined) return;
+      if (typeof node === 'string') {
+        const trimmed = node.trim();
+        if (/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/|youtu\.be\/)/i.test(trimmed)) {
+          const normalized = normalizeYouTubeUrl(trimmed);
+          if (!seenFull.has(normalized)) {
+            seenFull.add(normalized);
+            fullUrls.push(normalized);
+          }
+        } else if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) {
+          const isStrongCandidate = /[A-Z0-9_-]/.test(trimmed);
+          if (isStrongCandidate && !seenIds.has(trimmed)) {
+            seenIds.add(trimmed);
+            strongIds.push(trimmed);
+          }
+        }
+        return;
+      }
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          walk(node[i], depth + 1);
+        }
+      }
+    };
+
+    walk(slot, 0);
+
+    if (fullUrls.length > 0) {
+      return fullUrls;
+    }
+
+    if (strongIds.length > 0) {
+      return strongIds.map((id) => `https://www.youtube.com/watch?v=${id}`);
+    }
+
+    // Fallback for a rare all-lowercase 11-char ID placed directly at slot[0]
+    if (typeof slot[0] === 'string') {
+      const first = slot[0].trim();
+      if (/^[a-z]{11}$/.test(first)) {
+        return [`https://www.youtube.com/watch?v=${first}`];
+      }
+    }
+
+    return [];
+  }
+
   /**
    * Extract attachments for a round of user chunks from live DOM elements and API turn data.
    */
@@ -1175,24 +1300,79 @@
       const domIndex = chunkItem.domIndex;
       if (!Array.isArray(turn)) return;
 
+      const videoContent = turn[2]; // Strictly array-only to avoid model reply text strings
       const cloudFileContent = turn[3];
       const youtubeContent = turn[13];
       const docContent = turn[23];
 
-      if (youtubeContent && Array.isArray(youtubeContent) && youtubeContent.length > 0) {
-        const sig = `video:youtube:${index}`;
-        if (!seenSignatures.has(sig)) {
+      if (Array.isArray(videoContent) && videoContent.length > 0) {
+        for (let slotIdx = 0; slotIdx < videoContent.length; slotIdx++) {
+          const driveFileId = extractDriveFileIdFromSlot(videoContent[slotIdx]);
+          if (!driveFileId) continue;
+
+          const sig = `video:drive:${index}:${slotIdx}`;
+          if (seenSignatures.has(sig)) continue;
           seenSignatures.add(sig);
+
+          const driveRec = getDriveRecordFromState(driveFileId);
+          const resolved = driveRec ? resolveAttachmentFromDriveMetadata(driveRec, 'video', 'Video') : null;
+          const hasName = Boolean(resolved && resolved.fileName && !resolved.isDefaultName);
+
           attachments.push({
             type: 'video',
             fileCategory: 'video',
-            fileType: 'Video',
-            fileName: 'YouTube Video',
-            isDefaultName: false,
-            isTruncatedName: false,
+            fileType: (resolved && resolved.fileType) || 'VIDEO',
+            fileName: hasName ? resolved.fileName : 'Video',
+            isDefaultName: !hasName,
+            isTruncatedName: Boolean(resolved && resolved.isTruncatedName),
+            driveFileId,
+            isYouTube: false,
             turnIndex: index,
             domIndex: domIndex
           });
+        }
+      }
+
+      if (youtubeContent && Array.isArray(youtubeContent) && youtubeContent.length > 0) {
+        const ytUrls = extractYouTubeUrls(youtubeContent);
+        if (ytUrls.length > 0) {
+          for (let y = 0; y < ytUrls.length; y++) {
+            const youtubeUrl = ytUrls[y];
+            const sig = `video:youtube:${index}:${youtubeUrl}`;
+            if (seenSignatures.has(sig)) continue;
+            seenSignatures.add(sig);
+            attachments.push({
+              type: 'video',
+              fileCategory: 'video',
+              fileType: 'YT',
+              fileName: 'YouTube',
+              isDefaultName: false,
+              isTruncatedName: false,
+              isYouTube: true,
+              youtubeId: extractYouTubeIdFromUrl(youtubeUrl),
+              youtubeUrl,
+              turnIndex: index,
+              domIndex: domIndex
+            });
+          }
+        } else {
+          const sig = `video:youtube:${index}`;
+          if (!seenSignatures.has(sig)) {
+            seenSignatures.add(sig);
+            attachments.push({
+              type: 'video',
+              fileCategory: 'video',
+              fileType: 'YT',
+              fileName: 'YouTube',
+              isDefaultName: false,
+              isTruncatedName: false,
+              isYouTube: true,
+              youtubeId: '',
+              youtubeUrl: '',
+              turnIndex: index,
+              domIndex: domIndex
+            });
+          }
         }
       }
 
@@ -1354,7 +1534,197 @@
       });
     }
 
+    // Number multiple YouTube videos within the same round (YouTube 1, YouTube 2, ...)
+    const ytItems = attachments.filter((att) => att.isYouTube);
+    if (ytItems.length > 1) {
+      for (let k = 0; k < ytItems.length; k++) {
+        ytItems[k].fileName = `YouTube ${k + 1}`;
+      }
+    }
+
     return attachments;
+  }
+
+  function inferKindFromMime(mimeType, fallback = 'file') {
+    if (!mimeType || typeof mimeType !== 'string') return fallback;
+    const m = mimeType.toLowerCase();
+    if (m.startsWith('image/')) return 'image';
+    if (m.startsWith('audio/')) return 'audio';
+    if (m.startsWith('video/')) return 'video';
+    return fallback;
+  }
+
+  function inferImageMimeFromName(fileName) {
+    if (!fileName || typeof fileName !== 'string') return '';
+    const lower = fileName.toLowerCase();
+    if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+    if (lower.endsWith('.webp')) return 'image/webp';
+    if (lower.endsWith('.gif')) return 'image/gif';
+    if (lower.endsWith('.svg')) return 'image/svg+xml';
+    if (lower.endsWith('.bmp')) return 'image/bmp';
+    if (lower.endsWith('.heic')) return 'image/heic';
+    if (lower.endsWith('.png')) return 'image/png';
+    return '';
+  }
+
+  function inferVideoMimeFromName(fileName) {
+    if (!fileName || typeof fileName !== 'string') return '';
+    const lower = fileName.toLowerCase();
+    if (lower.endsWith('.mp4') || lower.endsWith('.m4v')) return 'video/mp4';
+    if (lower.endsWith('.webm')) return 'video/webm';
+    if (lower.endsWith('.mov')) return 'video/quicktime';
+    if (lower.endsWith('.mkv')) return 'video/x-matroska';
+    if (lower.endsWith('.avi')) return 'video/x-msvideo';
+    return '';
+  }
+
+  function findMimeInSlot(slotArray) {
+    let found = '';
+    const visit = (node, depth) => {
+      if (found || depth > 3 || node === null || node === undefined) return;
+      if (typeof node === 'string') {
+        const s = node.trim();
+        if (isMimeTypeString(s) && s.toLowerCase() !== 'application/octet-stream') {
+          found = s;
+        }
+        return;
+      }
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length && !found; i++) {
+          visit(node[i], depth + 1);
+        }
+      }
+    };
+    visit(slotArray, 0);
+    return found;
+  }
+
+  function getInlineMeta(slot) {
+    if (Array.isArray(slot) && slot[2] && slot[2].__aiseInlineAsset && slot[2].assetKey) {
+      return slot[2];
+    }
+    return null;
+  }
+
+  /**
+   * Extract all downloadable attachments from a single RPC turn (user or model).
+   * Uses State.getDriveMetadata() compact records ({ n, m, e, s, t }).
+   */
+  function extractTurnAttachments(turn) {
+    if (!Array.isArray(turn)) return [];
+    const results = [];
+    const seenInlineKeys = new Set();
+    const seenFileDriveIds = new Set();
+
+    // 1. turn[1]: imageContent (array of image slots; iterate all slots)
+    if (Array.isArray(turn[1]) && turn[1].length > 0) {
+      for (let i = 0; i < turn[1].length; i++) {
+        const driveFileId = extractDriveFileIdFromSlot(turn[1][i]);
+        if (!driveFileId) continue;
+        const driveRec = getDriveRecordFromState(driveFileId);
+        const originalName = driveRec && typeof driveRec.n === 'string' ? driveRec.n : '';
+        const mimeType = (driveRec && typeof driveRec.m === 'string' && driveRec.m)
+          ? driveRec.m
+          : (inferImageMimeFromName(originalName) || 'image/png');
+        results.push({
+          sourceType: 'drive',
+          kind: inferKindFromMime(mimeType, 'image'),
+          driveFileId,
+          mimeType,
+          originalName
+        });
+      }
+    }
+
+    // Helper for Drive file slots (turn[3] cloudFileContent and turn[23] docContent)
+    const pushDriveFileSlot = (slotArray) => {
+      if (!Array.isArray(slotArray) || slotArray.length === 0) return;
+      const meta = inferFileMetadataFromApiSlot(slotArray);
+      const driveFileId = meta.driveFileId;
+      if (!driveFileId || seenFileDriveIds.has(driveFileId)) return;
+      seenFileDriveIds.add(driveFileId);
+
+      const driveRec = getDriveRecordFromState(driveFileId);
+      const slotMime = findMimeInSlot(slotArray);
+      const mimeType = (driveRec && typeof driveRec.m === 'string' && driveRec.m)
+        ? driveRec.m
+        : (slotMime || 'application/octet-stream');
+      const recName = driveRec && typeof driveRec.n === 'string' ? driveRec.n : '';
+      const originalName = (meta.fileName && !meta.isTruncatedName)
+        ? meta.fileName
+        : (recName || meta.fileName || '');
+
+      results.push({
+        sourceType: 'drive',
+        kind: inferKindFromMime(mimeType, 'file'),
+        driveFileId,
+        mimeType,
+        originalName
+      });
+    };
+
+    // 2. turn[2]: Google Drive videos (strictly array-only to avoid model reply strings)
+    if (Array.isArray(turn[2]) && turn[2].length > 0) {
+      for (let i = 0; i < turn[2].length; i++) {
+        const driveFileId = extractDriveFileIdFromSlot(turn[2][i]);
+        if (!driveFileId || seenFileDriveIds.has(driveFileId)) continue;
+        seenFileDriveIds.add(driveFileId);
+
+        const driveRec = getDriveRecordFromState(driveFileId);
+        const originalName = (driveRec && typeof driveRec.n === 'string') ? driveRec.n.trim() : '';
+        const mimeType =
+          (driveRec && typeof driveRec.m === 'string' && driveRec.m.trim()) ||
+          inferVideoMimeFromName(originalName) ||
+          'video/mp4';
+
+        results.push({
+          sourceType: 'drive',
+          kind: inferKindFromMime(mimeType, 'video'),
+          driveFileId,
+          mimeType,
+          originalName
+        });
+      }
+    }
+
+    // 3. turn[3]: cloudFileContent (large cloud Drive files)
+    pushDriveFileSlot(turn[3]);
+
+    // 4. turn[23]: docContent (normal uploaded files such as PDF, code, docs)
+    pushDriveFileSlot(turn[23]);
+
+    // 4. turn[12]: inlineContent (array contract: [mimeType, placeholder, meta])
+    const inline12 = getInlineMeta(turn[12]);
+    if (inline12) {
+      seenInlineKeys.add(inline12.assetKey);
+      results.push({
+        sourceType: 'inline',
+        kind: inferKindFromMime(inline12.mimeType, 'image'),
+        assetKey: inline12.assetKey,
+        mimeType: inline12.mimeType,
+        approxBytes: inline12.approxBytes || 0
+      });
+    }
+
+    // 5. turn[29][i][2]: inline media in parts array (deduped via assetKey; never read part[14])
+    if (Array.isArray(turn[29])) {
+      for (let i = 0; i < turn[29].length; i++) {
+        const part = turn[29][i];
+        if (!Array.isArray(part)) continue;
+        const inlinePart2 = getInlineMeta(part[2]);
+        if (!inlinePart2 || seenInlineKeys.has(inlinePart2.assetKey)) continue;
+        seenInlineKeys.add(inlinePart2.assetKey);
+        results.push({
+          sourceType: 'inline',
+          kind: inferKindFromMime(inlinePart2.mimeType, 'image'),
+          assetKey: inlinePart2.assetKey,
+          mimeType: inlinePart2.mimeType,
+          approxBytes: inlinePart2.approxBytes || 0
+        });
+      }
+    }
+
+    return results;
   }
 
   global.__AIStudioEnhancer__.Attachments = {
@@ -1366,7 +1736,9 @@
     extractImageInfo,
     getTurnFileElements,
     extractFileInfo,
-    extractRoundAttachments
+    extractRoundAttachments,
+    extractTurnAttachments,
+    extractYouTubeUrls
   };
 
 })(window);

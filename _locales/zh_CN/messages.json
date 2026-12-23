@@ -254,5 +254,65 @@
   "confirmExportBtn": {
     "message": "确认导出",
     "description": "确认导出按钮文本。"
+  },
+  "settingBundleAssetsTitle": {
+    "message": "打包附件（ZIP）",
+    "description": "打包附件开关标题。"
+  },
+  "settingBundleAssetsDesc": {
+    "message": "导出时将图片与文件一并打包为 ZIP（无附件时仍输出 .md）",
+    "description": "打包附件开关说明。"
+  },
+  "settingBundleAssetsDescOff": {
+    "message": "仅导出纯文本 Markdown (.md)",
+    "description": "关闭打包附件开关时显示的说明。"
+  },
+  "exportingAssetsStatus": {
+    "message": "正在下载附件（{done}/{total}）… 再次点击取消",
+    "description": "附件下载过程中的按钮提示。"
+  },
+  "exportPartialSkipped": {
+    "message": "已打包 {ok} 个附件，另有 {skipped} 个跳过或失败。",
+    "description": "部分附件无法打包时的提示。"
+  },
+  "exportAllSkipped": {
+    "message": "已仅保存 Markdown，{skipped} 个附件未能下载。",
+    "description": "全部附件下载失败并降级为单文件时的提示。"
+  },
+  "initializingDriveSession": {
+    "message": "正在初始化云端会话...",
+    "description": "预热 Drive 会话令牌时的按钮提示。"
+  },
+  "exportNoDriveToken": {
+    "message": "云端会话尚未就绪，请滚动到附件或刷新页面后重试。",
+    "description": "无法获取 Drive 会话令牌时的提示。"
+  },
+  "exportDriveAuthExpired": {
+    "message": "云端会话已过期，请刷新页面后重试。",
+    "description": "Drive 会话令牌返回 401 时的提示。"
+  },
+  "exportCancelAria": {
+    "message": "取消导出",
+    "description": "导出进行中时导出按钮的无障碍标签。"
+  },
+  "exportPreparing": {
+    "message": "正在准备下载 Markdown...",
+    "description": "准备导出 Markdown 时的进度文案。"
+  },
+  "exportDownloadingAssets": {
+    "message": "正在下载附件 ({done}/{total} · {size})...",
+    "description": "下载附件时的进度文案。"
+  },
+  "exportPackingZip": {
+    "message": "正在打包 ZIP…",
+    "description": "构建 ZIP 压缩包时的进度文案。"
+  },
+  "exportSuccess": {
+    "message": "Markdown 已下载！",
+    "description": "导出成功后的简短提示文案。"
+  },
+  "exportSuccessDetail": {
+    "message": "已下载 {count} 轮对话至 {filename}",
+    "description": "导出成功后包含轮数和文件名的按钮提示。"
   }
 }

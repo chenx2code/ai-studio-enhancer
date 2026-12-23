@@ -78,8 +78,10 @@
         <!-- Option 3: Account email -->
         <label class="setting-row" for="includeAccount">
           <div class="setting-leading-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+            <!-- Outlined Account icon matching GemiBoost style -->
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zM7.35 18.5C8.66 17.56 10.26 17 12 17s3.34.56 4.65 1.5c-1.31.94-2.91 1.5-4.65 1.5s-3.34-.56-4.65-1.5zm10.79-1.38C16.45 15.8 14.32 15 12 15s-4.45.8-6.14 2.12A7.96 7.96 0 0 1 4 12c0-4.42 3.58-8 8-8s8 3.58 8 8c0 1.85-.63 3.54-1.86 5.12z"/>
+              <path d="M12 6c-1.93 0-3.5 1.57-3.5 3.5S10.07 13 12 13s3.5-1.57 3.5-3.5S13.93 6 12 6zm0 5c-.83 0-1.5-.67-1.5-1.5S11.17 8 12 8s1.5.67 1.5 1.5S12.83 11 12 11z"/>
             </svg>
           </div>
           <div class="setting-info">
@@ -113,6 +115,33 @@
           </div>
           <div class="switch-container">
             <input type="checkbox" id="includePromptNumber" class="m3-switch-input">
+            <div class="m3-switch-track">
+              <div class="m3-switch-thumb">
+                <svg class="m3-switch-check" viewBox="0 0 24 24" width="11" height="11">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </label>
+
+        <div class="row-divider"></div>
+
+        <!-- Option 5: Bundle attachments as ZIP -->
+        <label class="setting-row" for="bundleAssets">
+          <div class="setting-leading-icon">
+            <!-- Outlined ZIP folder icon matching GemiBoost style -->
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V6h5.17l2 2H20v10z"/>
+              <path d="M14 8h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2zm2 2h2v2h-2zm-2 2h2v2h-2z"/>
+            </svg>
+          </div>
+          <div class="setting-info">
+            <span class="setting-title" id="bundleAssetsTitle">Bundle attachments (ZIP)</span>
+            <span class="setting-desc" id="bundleAssetsDesc">Download images and files with Markdown in a ZIP archive</span>
+          </div>
+          <div class="switch-container">
+            <input type="checkbox" id="bundleAssets" class="m3-switch-input">
             <div class="m3-switch-track">
               <div class="m3-switch-thumb">
                 <svg class="m3-switch-check" viewBox="0 0 24 24" width="11" height="11">

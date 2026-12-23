@@ -36,15 +36,8 @@
   }
 
   /**
-   * PART 1: Inject Interceptor Script
-   */
-  const s = document.createElement('script');
-  s.src = chrome.runtime.getURL('interceptor.js');
-  s.onload = function () { this.remove(); };
-  (document.head || document.documentElement).appendChild(s);
-
-  /**
-   * PART 2: Message Listener from Interceptor
+   * PART 1: Message Listener from MAIN-world Interceptor
+   * (interceptor.js is injected synchronously via manifest world: "MAIN")
    */
   window.addEventListener('message', function (event) {
     if (event.source === window && event.data && event.data.type === 'FROM_INTERCEPTOR') {
@@ -106,6 +99,7 @@
     const currentUrl = window.location.href;
 
     if (!targetUrlPattern.test(currentUrl)) {
+      Markdown.abortActiveExport?.();
       if (scrollBtnResizeObserver) {
         scrollBtnResizeObserver.disconnect();
         scrollBtnResizeObserver = null;
@@ -125,6 +119,7 @@
     if (!toolbarRight) return;
 
     if (isTemporaryChatMode()) {
+      Markdown.abortActiveExport?.();
       if (scrollBtnResizeObserver) {
         scrollBtnResizeObserver.disconnect();
         scrollBtnResizeObserver = null;
@@ -149,6 +144,9 @@
           Markdown.exportToMarkdown, 
           'icon-borderless'
         );
+        if (Markdown && typeof Markdown.bindExportButtonInteractions === 'function') {
+          Markdown.bindExportButtonInteractions(exportButton);
+        }
         const moreButton = toolbarRight.querySelector(Utils.SELECTORS.query.moreActionsButton);
         if (moreButton) moreButton.parentElement.insertBefore(exportButton, moreButton);
         else toolbarRight.appendChild(exportButton);
@@ -409,6 +407,7 @@
       const currentUrl = window.location.href;
       if (currentUrl !== lastUrl) {
         lastUrl = currentUrl;
+        Markdown.abortActiveExport?.();
         Catalog.closeIfNarrow?.();
         Catalog.clearAttachmentCache?.();
         State.setCatalogData([]);

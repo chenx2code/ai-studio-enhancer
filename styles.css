@@ -53,6 +53,16 @@
   --catalog-icon-archive-color: #92400e;
   --catalog-icon-file-bg: #f1f5f9;
   --catalog-icon-file-color: #64748b;
+
+  /* Export progress and cancellable state tokens (Light) */
+  --aise-danger: #d93025;
+  --aise-danger-bg: rgba(217, 48, 37, 0.11);
+  --aise-success-color: #137333;
+  --aise-success-bg: #e6f4ea;
+  --aise-progress-card-bg: rgba(255, 255, 255, 0.96);
+  --aise-progress-card-border: rgba(15, 23, 42, 0.09);
+  --aise-progress-card-shadow: 0 8px 24px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --aise-progress-track-bg: rgba(15, 23, 42, 0.08);
 }
 
 /* Dark Theme Support */
@@ -103,6 +113,16 @@
     --catalog-icon-archive-color: #fbbf24;
     --catalog-icon-file-bg: rgba(226, 232, 240, 0.16);
     --catalog-icon-file-color: #e2e8f0;
+
+    /* Export progress and cancellable state tokens (Dark) */
+    --aise-danger: #f28b82;
+    --aise-danger-bg: rgba(242, 139, 130, 0.16);
+    --aise-success-color: #81c995;
+    --aise-success-bg: rgba(129, 201, 149, 0.16);
+    --aise-progress-card-bg: rgba(43, 44, 46, 0.96);
+    --aise-progress-card-border: rgba(255, 255, 255, 0.12);
+    --aise-progress-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
+    --aise-progress-track-bg: rgba(255, 255, 255, 0.12);
   }
 }
 
@@ -157,6 +177,16 @@ body[data-theme="dark"],
   --catalog-icon-archive-color: #fbbf24;
   --catalog-icon-file-bg: rgba(226, 232, 240, 0.16);
   --catalog-icon-file-color: #e2e8f0;
+
+  /* Export progress and cancellable state tokens (Dark) */
+  --aise-danger: #f28b82;
+  --aise-danger-bg: rgba(242, 139, 130, 0.16);
+  --aise-success-color: #81c995;
+  --aise-success-bg: rgba(129, 201, 149, 0.16);
+  --aise-progress-card-bg: rgba(43, 44, 46, 0.96);
+  --aise-progress-card-border: rgba(255, 255, 255, 0.12);
+  --aise-progress-card-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --aise-progress-track-bg: rgba(255, 255, 255, 0.12);
 }
 
 /* Hide button when its panel is open */
@@ -425,6 +455,211 @@ body[data-theme="dark"],
   cursor: default;
 }
 
+/* Export Markdown button: loading, hover-to-stop, and success states */
+#export-markdown-btn.is-loading {
+  color: var(--catalog-primary) !important;
+  background-color: var(--catalog-primary-container) !important;
+  cursor: pointer;
+}
+
+#export-markdown-btn.is-loading:hover,
+#export-markdown-btn.is-loading:focus-visible {
+  color: var(--aise-danger) !important;
+  background-color: var(--aise-danger-bg) !important;
+}
+
+#export-markdown-btn.is-loading:focus-visible {
+  outline: 2px solid var(--aise-danger);
+  outline-offset: 1px;
+}
+
+#export-markdown-btn.is-success {
+  color: var(--aise-success-color) !important;
+  background-color: var(--aise-success-bg) !important;
+  cursor: pointer;
+}
+
+#export-markdown-btn.is-success svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+/* Cancellable spinner overlay: fade via opacity so compositor spin frames never reset */
+.aise-action-spin-wrap {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aise-export-stop-icon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.aise-export-stop-icon svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+}
+
+#export-markdown-btn.is-loading:hover .enhancer-spinner-composited,
+#export-markdown-btn.is-loading:focus-visible .enhancer-spinner-composited {
+  opacity: 0;
+}
+
+#export-markdown-btn.is-loading:hover .aise-export-stop-icon,
+#export-markdown-btn.is-loading:focus-visible .aise-export-stop-icon {
+  opacity: 1;
+}
+
+/* Top-layer minimal export progress card anchored beneath the export button */
+.aise-export-progress-card,
+.aise-export-progress-card * {
+  box-sizing: border-box;
+}
+
+.aise-export-progress-card {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+  min-width: 188px;
+  max-width: min(320px, calc(100vw - 24px));
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--aise-progress-card-bg);
+  border: 1px solid var(--aise-progress-card-border);
+  box-shadow: var(--aise-progress-card-shadow);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-family: var(--catalog-font-family);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.14s ease, visibility 0.14s ease;
+}
+
+.aise-export-progress-card.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.aise-export-progress-text {
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--catalog-text-primary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aise-export-progress-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--aise-progress-track-bg);
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.aise-export-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--catalog-primary);
+  transition: width 0.25s ease;
+}
+
+.aise-export-progress-fill.is-indeterminate {
+  width: 45%;
+  opacity: 0.78;
+}
+
+@keyframes aiseProgressIndeterminate {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  100% {
+    transform: translate3d(230%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aise-export-progress-fill.is-indeterminate {
+    opacity: 1;
+    will-change: transform;
+    animation: aiseProgressIndeterminate 1.25s ease-in-out infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .aise-export-progress-card {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+  .aise-export-progress-track {
+    background: Canvas;
+    outline: 1px solid CanvasText;
+  }
+  .aise-export-progress-fill {
+    background: Highlight;
+  }
+  #export-markdown-btn.is-loading:hover {
+    outline: 1px solid Highlight;
+  }
+}
+
+/* Non-blocking export status toast */
+#aise-export-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 12px);
+  z-index: 2147483647;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #f8fafc;
+  background: rgba(32, 33, 36, 0.94);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+#aise-export-toast.is-warning {
+  background: rgba(146, 64, 14, 0.95);
+  color: #fffbeb;
+}
+
+#aise-export-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (prefers-color-scheme: dark) {
+  #aise-export-toast {
+    color: #e8eaed;
+    background: rgba(48, 49, 52, 0.96);
+  }
+  #aise-export-toast.is-warning {
+    color: #fef3c7;
+    background: rgba(120, 53, 15, 0.96);
+  }
+}
+
 #export-obsidian-btn.is-success {
   color: #137333 !important;
   background-color: #e6f4ea !important;
@@ -448,6 +683,7 @@ body[data-theme="dark"],
   will-change: transform;
   transform: translateZ(0);
   animation: enhancer-compositor-spin 0.85s linear infinite;
+  transition: opacity 0.12s ease;
 }
 
 .enhancer-spinner-composited svg {

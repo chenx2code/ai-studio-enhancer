@@ -254,5 +254,65 @@
   "confirmExportBtn": {
     "message": "Export",
     "description": "Confirm export button text."
+  },
+  "settingBundleAssetsTitle": {
+    "message": "Bundle attachments (ZIP)",
+    "description": "Title for bundle attachments setting."
+  },
+  "settingBundleAssetsDesc": {
+    "message": "Download images and files with Markdown in a ZIP archive",
+    "description": "Description for bundle attachments setting."
+  },
+  "settingBundleAssetsDescOff": {
+    "message": "Export plain Markdown (.md) only",
+    "description": "Description shown when ZIP attachment bundling is turned off."
+  },
+  "exportingAssetsStatus": {
+    "message": "Downloading attachments ({done}/{total})… Click to cancel",
+    "description": "Tooltip shown while downloading attachments during export."
+  },
+  "exportPartialSkipped": {
+    "message": "Exported with {ok} attachment(s); {skipped} skipped or failed.",
+    "description": "Toast shown when some attachments could not be bundled."
+  },
+  "exportAllSkipped": {
+    "message": "Saved Markdown only; {skipped} attachment(s) could not be downloaded.",
+    "description": "Toast shown when all attachments failed and export fell back to Markdown."
+  },
+  "initializingDriveSession": {
+    "message": "Initializing Drive session...",
+    "description": "Tooltip shown while warming up the Drive session token."
+  },
+  "exportNoDriveToken": {
+    "message": "Drive session not ready; please scroll to an attachment or refresh and retry.",
+    "description": "Toast shown when no Drive session token is available for export."
+  },
+  "exportDriveAuthExpired": {
+    "message": "Drive session expired; please refresh the page and retry.",
+    "description": "Toast shown when the Drive session token returns HTTP 401."
+  },
+  "exportCancelAria": {
+    "message": "Cancel export",
+    "description": "Accessible label on the export button while an export is running."
+  },
+  "exportPreparing": {
+    "message": "Preparing Markdown download...",
+    "description": "Progress text while preparing the Markdown export."
+  },
+  "exportDownloadingAssets": {
+    "message": "Downloading assets ({done}/{total} · {size})...",
+    "description": "Progress text while downloading conversation attachments."
+  },
+  "exportPackingZip": {
+    "message": "Building ZIP archive…",
+    "description": "Progress text while constructing the ZIP archive."
+  },
+  "exportSuccess": {
+    "message": "Markdown downloaded",
+    "description": "Short confirmation label after a successful export."
+  },
+  "exportSuccessDetail": {
+    "message": "Downloaded {count} turns to {filename}",
+    "description": "Tooltip shown after a successful export with turn count and filename."
   }
 }

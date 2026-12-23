@@ -254,5 +254,65 @@
   "confirmExportBtn": {
     "message": "確認匯出",
     "description": "確認匯出按鈕文字。"
+  },
+  "settingBundleAssetsTitle": {
+    "message": "打包附件（ZIP）",
+    "description": "打包附件開關標題。"
+  },
+  "settingBundleAssetsDesc": {
+    "message": "匯出時將圖片與檔案一併打包為 ZIP（無附件時仍輸出 .md）",
+    "description": "打包附件開關說明。"
+  },
+  "settingBundleAssetsDescOff": {
+    "message": "僅匯出純文字 Markdown (.md)",
+    "description": "關閉打包附件開關時顯示的說明。"
+  },
+  "exportingAssetsStatus": {
+    "message": "正在下載附件（{done}/{total}）… 再次點擊取消",
+    "description": "附件下載過程中的按鈕提示。"
+  },
+  "exportPartialSkipped": {
+    "message": "已打包 {ok} 個附件，另有 {skipped} 個略過或失敗。",
+    "description": "部分附件無法打包時的提示。"
+  },
+  "exportAllSkipped": {
+    "message": "已僅儲存 Markdown，{skipped} 個附件無法下載。",
+    "description": "全部附件下載失敗並降級為單檔時的提示。"
+  },
+  "initializingDriveSession": {
+    "message": "正在初始化雲端工作階段...",
+    "description": "預熱 Drive 工作階段權杖時的按鈕提示。"
+  },
+  "exportNoDriveToken": {
+    "message": "雲端工作階段尚未就緒，請捲動到附件或重新整理頁面後重試。",
+    "description": "無法取得 Drive 工作階段權杖時的提示。"
+  },
+  "exportDriveAuthExpired": {
+    "message": "雲端工作階段已過期，請重新整理頁面後重試。",
+    "description": "Drive 工作階段權杖回傳 401 時的提示。"
+  },
+  "exportCancelAria": {
+    "message": "取消匯出",
+    "description": "匯出進行中時匯出按鈕的無障礙標籤。"
+  },
+  "exportPreparing": {
+    "message": "正在準備下載 Markdown…",
+    "description": "準備匯出 Markdown 時的進度文案。"
+  },
+  "exportDownloadingAssets": {
+    "message": "正在下載附件 ({done}/{total} · {size})…",
+    "description": "下載附件時的進度文案。"
+  },
+  "exportPackingZip": {
+    "message": "正在打包 ZIP…",
+    "description": "建立 ZIP 壓縮檔時的進度文案。"
+  },
+  "exportSuccess": {
+    "message": "已下載 Markdown 檔案",
+    "description": "匯出成功後的簡短提示文案。"
+  },
+  "exportSuccessDetail": {
+    "message": "已下載 {count} 輪對話至 {filename}",
+    "description": "匯出成功後包含輪數與檔名的按鈕提示。"
   }
 }

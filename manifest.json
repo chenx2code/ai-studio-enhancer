@@ -19,9 +19,21 @@
         "https://aistudio.google.com/*"
       ],
       "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "interceptor.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://aistudio.google.com/*"
+      ],
+      "run_at": "document_start",
       "js": [
         "content-utils.js",
         "content-state.js",
+        "content-zip.js",
+        "content-assets.js",
         "content-attachments.js",
         "content-markdown.js",
         "content-obsidian.js",
@@ -34,16 +46,6 @@
       ],
       "css": [
         "styles.css"
-      ]
-    }
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "interceptor.js"
-      ],
-      "matches": [
-        "https://aistudio.google.com/*"
       ]
     }
   ],

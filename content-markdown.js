@@ -2,10 +2,592 @@
   'use strict';
   global.__AIStudioEnhancer__ = global.__AIStudioEnhancer__ || {};
 
+  let activeExport = null;
+  let exportSeq = 0;
+  let exportEpoch = 0;
+  let successResetTimer = null;
+  let exportProgressState = null;
+  let exportProgressCardEl = null;
+  let isExportBtnHovered = false;
+  let resizeListenerBound = false;
+  let toastTimer = null;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+
+  function createSvgElement(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    const keys = Object.keys(attrs);
+    for (let i = 0; i < keys.length; i++) {
+      el.setAttribute(keys[i], String(attrs[keys[i]]));
+    }
+    return el;
+  }
+
+  function createCancellableSpinnerNode() {
+    const wrap = document.createElement('span');
+    wrap.className = 'aise-action-spin-wrap';
+
+    const spinnerSvg = createSvgElement('svg', {
+      class: 'enhancer-spinner-composited',
+      viewBox: '0 0 24 24',
+      width: '16',
+      height: '16',
+      fill: 'none',
+      'aria-hidden': 'true'
+    });
+    spinnerSvg.appendChild(createSvgElement('circle', {
+      cx: '12',
+      cy: '12',
+      r: '9',
+      stroke: 'currentColor',
+      'stroke-width': '2.4',
+      'stroke-linecap': 'round',
+      'stroke-dasharray': '40 18'
+    }));
+
+    const stopWrap = document.createElement('span');
+    stopWrap.className = 'aise-export-stop-icon';
+    const stopSvg = createSvgElement('svg', {
+      viewBox: '0 0 12 12',
+      width: '12',
+      height: '12',
+      fill: 'currentColor',
+      'aria-hidden': 'true'
+    });
+    stopSvg.appendChild(createSvgElement('rect', {
+      x: '1.5',
+      y: '1.5',
+      width: '9',
+      height: '9',
+      rx: '2'
+    }));
+    stopWrap.appendChild(stopSvg);
+
+    wrap.appendChild(spinnerSvg);
+    wrap.appendChild(stopWrap);
+    return wrap;
+  }
+
+  function createCheckIconNode() {
+    const svg = createSvgElement('svg', {
+      viewBox: '0 0 24 24',
+      width: '16',
+      height: '16',
+      fill: 'currentColor',
+      'aria-hidden': 'true'
+    });
+    svg.appendChild(createSvgElement('path', {
+      d: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'
+    }));
+    return svg;
+  }
+
+  function createDownloadIconNode() {
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-outlined notranslate ms-button-icon-symbol';
+    icon.textContent = 'download';
+    return icon;
+  }
+
+  function formatBytesMB(bytes) {
+    return `${((Number(bytes) || 0) / (1024 * 1024)).toFixed(1)} MB`;
+  }
+
+  function formatDownloadingAssetsText(completed, total, totalBytes) {
+    const template = getLocaleMessage(
+      'exportDownloadingAssets',
+      'Downloading assets ({done}/{total} · {size})...'
+    );
+    return template
+      .replace('{done}', String(completed))
+      .replace('{total}', String(total))
+      .replace('{size}', formatBytesMB(totalBytes));
+  }
+
+  function formatSuccessDetailText(turnCount, filename) {
+    const template = getLocaleMessage(
+      'exportSuccessDetail',
+      'Downloaded {count} turns to {filename}'
+    );
+    return template
+      .replace('{count}', String(turnCount))
+      .replace('{filename}', String(filename));
+  }
+
+  function matchesSelectorSafe(el, selector) {
+    try {
+      return Boolean(el && typeof el.matches === 'function' && el.matches(selector));
+    } catch (err) {
+      return false;
+    }
+  }
+
+  function getExportButtonEl() {
+    const Utils = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Utils;
+    const btnId = (Utils && Utils.SELECTORS && Utils.SELECTORS.id && Utils.SELECTORS.id.exportButton) || 'export-markdown-btn';
+    return document.getElementById(btnId);
+  }
+
+  function ensureExportProgressCard() {
+    if (exportProgressCardEl && exportProgressCardEl.isConnected) {
+      return exportProgressCardEl;
+    }
+    const existing = document.getElementById('aise-export-progress-card');
+    if (existing) {
+      exportProgressCardEl = existing;
+      return existing;
+    }
+    if (typeof document === 'undefined' || !document.body) return null;
+
+    const card = document.createElement('div');
+    card.id = 'aise-export-progress-card';
+    card.className = 'aise-export-progress-card';
+    card.setAttribute('role', 'status');
+    card.setAttribute('aria-live', 'polite');
+
+    const textEl = document.createElement('div');
+    textEl.className = 'aise-export-progress-text';
+
+    const trackEl = document.createElement('div');
+    trackEl.className = 'aise-export-progress-track';
+
+    const fillEl = document.createElement('div');
+    fillEl.className = 'aise-export-progress-fill';
+
+    trackEl.appendChild(fillEl);
+    card.appendChild(textEl);
+    card.appendChild(trackEl);
+    document.body.appendChild(card);
+    exportProgressCardEl = card;
+
+    if (!resizeListenerBound) {
+      resizeListenerBound = true;
+      global.addEventListener('resize', () => {
+        if (exportProgressCardEl && exportProgressCardEl.classList.contains('is-visible')) {
+          const btn = getExportButtonEl();
+          if (btn) positionExportProgressCard(btn);
+        }
+      }, { passive: true });
+    }
+    return card;
+  }
+
+  function renderExportProgressCard() {
+    if (!exportProgressCardEl || !exportProgressState) return;
+    const textEl = exportProgressCardEl.querySelector('.aise-export-progress-text');
+    const fillEl = exportProgressCardEl.querySelector('.aise-export-progress-fill');
+    if (textEl) {
+      textEl.textContent = exportProgressState.text || '';
+    }
+    if (fillEl) {
+      if (exportProgressState.indeterminate || !(exportProgressState.total > 0)) {
+        fillEl.classList.add('is-indeterminate');
+        fillEl.style.width = '';
+      } else {
+        fillEl.classList.remove('is-indeterminate');
+        const pct = Math.max(6, Math.min(100, Math.round((exportProgressState.done / exportProgressState.total) * 100)));
+        fillEl.style.width = `${pct}%`;
+      }
+    }
+  }
+
+  function positionExportProgressCard(anchorBtn) {
+    if (!exportProgressCardEl || !anchorBtn || typeof anchorBtn.getBoundingClientRect !== 'function') return;
+    const rect = anchorBtn.getBoundingClientRect();
+    const vw = global.innerWidth || 1280;
+    const top = Math.max(8, Math.round(rect.bottom + 8));
+    const cardWidth = exportProgressCardEl.offsetWidth || 0;
+    exportProgressCardEl.style.top = `${top}px`;
+    if (cardWidth > 0 && rect.right - cardWidth < 12) {
+      exportProgressCardEl.style.left = '12px';
+      exportProgressCardEl.style.right = 'auto';
+    } else {
+      exportProgressCardEl.style.left = 'auto';
+      exportProgressCardEl.style.right = `${Math.max(12, Math.round(vw - rect.right))}px`;
+    }
+  }
+
+  function showExportProgressCard(anchorBtn) {
+    const btn = anchorBtn || getExportButtonEl();
+    if (!btn || !btn.classList.contains('is-loading')) return;
+    if (!exportProgressState || !exportProgressState.text) return;
+    const card = ensureExportProgressCard();
+    if (!card) return;
+    renderExportProgressCard();
+    card.classList.add('is-visible');
+    positionExportProgressCard(btn);
+  }
+
+  function hideExportProgressCard({ clearState = true } = {}) {
+    if (clearState) {
+      exportProgressState = null;
+      isExportBtnHovered = false;
+    }
+    if (exportProgressCardEl) {
+      exportProgressCardEl.classList.remove('is-visible');
+    }
+  }
+
+  function updateExportProgress({ text = '', done = 0, total = 0, indeterminate = true } = {}) {
+    exportProgressState = {
+      text: String(text || ''),
+      done: Number(done) || 0,
+      total: Number(total) || 0,
+      indeterminate: Boolean(indeterminate)
+    };
+    const btn = getExportButtonEl();
+    const isVisible = Boolean(exportProgressCardEl && exportProgressCardEl.classList.contains('is-visible'));
+    if (isVisible) {
+      renderExportProgressCard();
+      if (btn) positionExportProgressCard(btn);
+      return;
+    }
+    if (
+      btn &&
+      btn.classList.contains('is-loading') &&
+      (isExportBtnHovered || matchesSelectorSafe(btn, ':hover') || matchesSelectorSafe(btn, ':focus-visible'))
+    ) {
+      showExportProgressCard(btn);
+    }
+  }
+
+  function bindExportButtonInteractions(btn) {
+    if (!btn || !btn.dataset || btn.dataset.aiseProgressBound === '1') return;
+    btn.dataset.aiseProgressBound = '1';
+    btn.addEventListener('mouseenter', () => {
+      isExportBtnHovered = true;
+      if (btn.classList.contains('is-loading')) {
+        showExportProgressCard(btn);
+      }
+    });
+    btn.addEventListener('mouseleave', () => {
+      isExportBtnHovered = false;
+      hideExportProgressCard({ clearState: false });
+    });
+    btn.addEventListener('focus', () => {
+      if (btn.classList.contains('is-loading') && matchesSelectorSafe(btn, ':focus-visible')) {
+        isExportBtnHovered = true;
+        showExportProgressCard(btn);
+      }
+    });
+    btn.addEventListener('blur', () => {
+      isExportBtnHovered = false;
+      hideExportProgressCard({ clearState: false });
+    });
+  }
+
+  function getLocaleMessage(key, fallback) {
+    try {
+      if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
+        const msg = chrome.i18n.getMessage(key);
+        if (msg) return msg;
+      }
+    } catch (err) {
+      // Ignore i18n lookup errors and use fallback
+    }
+    return fallback;
+  }
+
+  function loadMarkdownExportSettings() {
+    const defaults = {
+      includeThoughts: false,
+      includeLink: false,
+      includeAccount: false,
+      includePromptNumber: true,
+      bundleAssets: true
+    };
+    return new Promise((resolve) => {
+      if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
+        try {
+          chrome.storage.local.get(
+            ['includeThoughts', 'includeLink', 'includeAccount', 'includePromptNumber', 'bundleAssets'],
+            (result) => {
+              const safe = result || {};
+              resolve({
+                includeThoughts: Boolean(safe.includeThoughts),
+                includeLink: Boolean(safe.includeLink),
+                includeAccount: Boolean(safe.includeAccount),
+                includePromptNumber: safe.includePromptNumber !== undefined ? Boolean(safe.includePromptNumber) : true,
+                bundleAssets: safe.bundleAssets !== undefined ? Boolean(safe.bundleAssets) : true
+              });
+            }
+          );
+          return;
+        } catch (err) {
+          // Fall through to defaults
+        }
+      }
+      resolve(defaults);
+    });
+  }
+
+  // Update export button three-state UI (idle / spin-to-cancel / success) without innerHTML
+  function setExportButtonState(state, tooltip) {
+    const btn = getExportButtonEl();
+    if (!btn) return;
+
+    const Utils = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Utils;
+    const nextGroup =
+      state === 'success' ? 'success'
+        : state === 'idle' ? 'idle'
+          : 'spin';
+    const prevGroup = (btn.dataset && btn.dataset.aiseVisualGroup) || 'idle';
+
+    if (nextGroup === 'spin') {
+      if (successResetTimer) {
+        clearTimeout(successResetTimer);
+        successResetTimer = null;
+      }
+      if (Utils && typeof Utils.hideTooltip === 'function') Utils.hideTooltip();
+      bindExportButtonInteractions(btn);
+      btn.classList.remove('is-success');
+      btn.classList.add('is-loading');
+      // Remove native title so the browser tooltip never overlaps the progress card
+      if (typeof btn.removeAttribute === 'function') btn.removeAttribute('title');
+      btn.setAttribute('aria-label', getLocaleMessage('exportCancelAria', 'Cancel export'));
+      btn.setAttribute('aria-busy', 'true');
+      if (prevGroup !== 'spin') {
+        if (typeof btn.replaceChildren === 'function') {
+          btn.replaceChildren(createCancellableSpinnerNode());
+        } else {
+          while (btn.firstChild) btn.removeChild(btn.firstChild);
+          btn.appendChild(createCancellableSpinnerNode());
+        }
+        if (btn.dataset) btn.dataset.aiseVisualGroup = 'spin';
+      }
+      return;
+    }
+
+    if (nextGroup === 'success') {
+      btn.classList.remove('is-loading');
+      btn.classList.add('is-success');
+      const tip = tooltip || getLocaleMessage('exportSuccess', 'Markdown downloaded');
+      if (typeof btn.removeAttribute === 'function') btn.removeAttribute('title');
+      if (btn.dataset) btn.dataset.tooltip = tip;
+      btn.setAttribute('aria-label', tip);
+      btn.setAttribute('aria-busy', 'false');
+      if (prevGroup !== 'success') {
+        if (typeof btn.replaceChildren === 'function') {
+          btn.replaceChildren(createCheckIconNode());
+        } else {
+          while (btn.firstChild) btn.removeChild(btn.firstChild);
+          btn.appendChild(createCheckIconNode());
+        }
+        if (btn.dataset) btn.dataset.aiseVisualGroup = 'success';
+      }
+      return;
+    }
+
+    // Idle state: reuse existing tooltipDownloadMarkdown key (fallback tooltipCopyMarkdown)
+    btn.classList.remove('is-loading', 'is-success');
+    const idleFallback = getLocaleMessage('tooltipCopyMarkdown', 'Download conversation as Markdown (.md)');
+    const defaultTip = tooltip || getLocaleMessage('tooltipDownloadMarkdown', idleFallback);
+    if (typeof btn.removeAttribute === 'function') btn.removeAttribute('title');
+    if (btn.dataset) btn.dataset.tooltip = defaultTip;
+    btn.setAttribute('aria-label', defaultTip);
+    btn.setAttribute('aria-busy', 'false');
+    if (prevGroup !== 'idle') {
+      if (typeof btn.replaceChildren === 'function') {
+        btn.replaceChildren(createDownloadIconNode());
+      } else {
+        while (btn.firstChild) btn.removeChild(btn.firstChild);
+        btn.appendChild(createDownloadIconNode());
+      }
+      if (btn.dataset) btn.dataset.aiseVisualGroup = 'idle';
+    }
+  }
+
+  // Show a non-blocking toast notification using textContent only
+  function showExportToast(message, isWarning = false) {
+    if (!message || typeof document === 'undefined' || !document.body) return;
+    let toast = document.getElementById('aise-export-toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'aise-export-toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.toggle('is-warning', Boolean(isWarning));
+    toast.classList.add('is-visible');
+
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+      toastTimer = null;
+    }, 4500);
+  }
+
+  function notifySkipped(successCount, skippedTotal, reasonCounts) {
+    if (skippedTotal <= 0) return;
+    const counts = reasonCounts || {};
+    if (counts.AUTH_EXPIRED > 0) {
+      showExportToast(
+        getLocaleMessage(
+          'exportDriveAuthExpired',
+          'Drive session expired; please refresh the page and retry.'
+        ),
+        true
+      );
+      return;
+    }
+    if (successCount === 0 && counts.NO_AUTH_TOKEN > 0) {
+      showExportToast(
+        getLocaleMessage(
+          'exportNoDriveToken',
+          'Drive session not ready; please scroll to an attachment or refresh and retry.'
+        ),
+        true
+      );
+      return;
+    }
+    if (successCount === 0) {
+      const template = getLocaleMessage(
+        'exportAllSkipped',
+        'Saved Markdown only; {skipped} attachment(s) could not be downloaded.'
+      );
+      showExportToast(template.replace('{skipped}', String(skippedTotal)), true);
+    } else {
+      const template = getLocaleMessage(
+        'exportPartialSkipped',
+        'Exported with {ok} attachment(s); {skipped} skipped or failed.'
+      );
+      showExportToast(
+        template.replace('{ok}', String(successCount)).replace('{skipped}', String(skippedTotal)),
+        true
+      );
+    }
+  }
+
   /**
-   * Main entry point to export conversation history to a clean Markdown file.
+   * Silently warm up a Drive session token by scrolling directly to a single Drive turn
+   * when both passive capture and window.gapi yielded no token. Restores scroll immediately.
    */
-  function exportToMarkdown() {
+  async function warmupDriveSessionIfNeeded(collector, totalTurns, signal, onStatus) {
+    const Assets = global.__AIStudioEnhancer__.Assets;
+    if (!Assets || typeof Assets.checkDriveTokenReady !== 'function') return;
+
+    const driveTasks = collector.tasks.filter((t) => t.sourceType === 'drive');
+    if (driveTasks.length === 0) return;
+
+    if (await Assets.checkDriveTokenReady(1500, signal)) return;
+    if (signal && signal.aborted) return;
+
+    const scroller = global.__AIStudioEnhancer__.CatalogNavigator
+      && typeof global.__AIStudioEnhancer__.CatalogNavigator.getChatScrollContainer === 'function'
+      ? global.__AIStudioEnhancer__.CatalogNavigator.getChatScrollContainer()
+      : null;
+    if (!scroller) return;
+
+    const maxScrollTop = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    // Skip warmup scrolling when the container cannot scroll
+    if (maxScrollTop <= 1) return;
+
+    if (onStatus) onStatus('initializingDriveSession');
+
+    // Prefer image or video Drive tasks because mounting ms-image-chunk / ms-video-chunk reliably triggers alt=media
+    const targetTask =
+      driveTasks.find((t) => t.kind === 'image' || t.kind === 'video') || driveTasks[0];
+    const prevScrollTop = scroller.scrollTop;
+    const prevScrollBehavior = scroller.style.scrollBehavior;
+    const wasNearBottom = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 80;
+
+    try {
+      scroller.style.scrollBehavior = 'auto';
+
+      const turnNodes = document.querySelectorAll('ms-chat-turn');
+      const targetNode =
+        Number.isInteger(targetTask.rawTurnIndex) && targetTask.rawTurnIndex >= 0
+          ? turnNodes[targetTask.rawTurnIndex]
+          : null;
+
+      let targetScrollTop = 0;
+      if (targetNode) {
+        const scrollerRect = scroller.getBoundingClientRect();
+        const nodeRect = targetNode.getBoundingClientRect();
+        targetScrollTop = Math.max(0, scroller.scrollTop + (nodeRect.top - scrollerRect.top));
+      } else if (totalTurns > 1 && Number.isInteger(targetTask.rawTurnIndex)) {
+        const ratio = Math.min(1, Math.max(0, targetTask.rawTurnIndex / (totalTurns - 1)));
+        targetScrollTop = Math.floor(maxScrollTop * ratio);
+      }
+
+      // Register waiter BEFORE mutating scrollTop to prevent missed-wakeup races
+      const readyPromise = Assets.waitForDriveBearerReady(1500, signal);
+      scroller.scrollTop = targetScrollTop;
+      const ready = await readyPromise;
+
+      // Retry at the very top only when not already there and not aborted
+      if (!ready && (!signal || !signal.aborted) && scroller.scrollTop > 0) {
+        const topReadyPromise = Assets.waitForDriveBearerReady(1500, signal);
+        scroller.scrollTop = 0;
+        await topReadyPromise;
+      }
+    } finally {
+      scroller.scrollTop = wasNearBottom ? scroller.scrollHeight : prevScrollTop;
+      scroller.style.scrollBehavior = prevScrollBehavior;
+    }
+  }
+
+  function abortActiveExport() {
+    exportEpoch += 1;
+    if (successResetTimer) {
+      clearTimeout(successResetTimer);
+      successResetTimer = null;
+    }
+    const hadActive = Boolean(activeExport);
+    if (activeExport) {
+      const current = activeExport;
+      activeExport = null;
+      try {
+        current.abortController.abort();
+      } catch (err) {
+        // Ignore abort errors
+      }
+    }
+    hideExportProgressCard({ clearState: true });
+    setExportButtonState('idle');
+    return hadActive;
+  }
+
+  function triggerBlobDownload(blob, filename) {
+    try {
+      const blobUrl = URL.createObjectURL(blob);
+      const downloadLink = document.createElement('a');
+      downloadLink.href = blobUrl;
+      downloadLink.download = filename;
+      downloadLink.style.display = 'none';
+
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      downloadLink.remove();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+      }, 10000);
+    } catch (err) {
+      console.error('Failed to trigger download: ', err);
+    }
+  }
+
+  /**
+   * Main entry point to export conversation history as Markdown (.md) or Markdown + assets ZIP (.zip).
+   * Clicking again while an export is running cancels the active export.
+   */
+  async function exportToMarkdown(options) {
+    // Handle direct click event listeners where the first argument is a MouseEvent/Event
+    const isEvent = options && (
+      (typeof Event !== 'undefined' && options instanceof Event) ||
+      typeof options.preventDefault === 'function'
+    );
+    const safeOptions = (options && typeof options === 'object' && !isEvent) ? options : {};
+    const onProgress = typeof safeOptions.onProgress === 'function' ? safeOptions.onProgress : null;
+
+    if (activeExport) {
+      abortActiveExport();
+      return;
+    }
+
     const conversationHistory = global.__AIStudioEnhancer__.State.getHistory();
     const promptTitle = global.__AIStudioEnhancer__.State.getTitle();
 
@@ -14,23 +596,163 @@
       return;
     }
 
-    // Read the settings from storage before exporting (preserving existing user preferences)
-    chrome.storage.local.get(['includeThoughts', 'includeLink', 'includeAccount', 'includePromptNumber'], (result) => {
-      const includeThoughts = result.includeThoughts || false;
-      const includeLink = result.includeLink || false;
-      const includeAccount = result.includeAccount || false;
-      const includePromptNumber = result.includePromptNumber !== undefined ? Boolean(result.includePromptNumber) : true;
+    const exportId = `aise_exp_${Date.now()}_${++exportSeq}`;
+    const runEpoch = ++exportEpoch;
+    const abortController = new AbortController();
+    const isAborted = () => abortController.signal.aborted || exportEpoch !== runEpoch;
+    activeExport = { abortController, exportId };
 
-      const markdownOutput = assembleMarkdown(conversationHistory, promptTitle, {
-        includeThoughts,
-        includeLink,
-        includeAccount,
-        includePromptNumber
+    // Enter exporting state immediately without popping the progress card on text-only chats
+    setExportButtonState('exporting');
+
+    const Assets = global.__AIStudioEnhancer__.Assets;
+    const Zip = global.__AIStudioEnhancer__.Zip;
+    let collector = null;
+    let sessionStarted = false;
+    let didSucceed = false;
+
+    const markSuccess = (filename) => {
+      didSucceed = true;
+      const turnCount = groupConversationHistory(conversationHistory).length;
+      const detailTip = formatSuccessDetailText(turnCount, filename);
+      hideExportProgressCard({ clearState: true });
+      setExportButtonState('success', detailTip);
+      if (successResetTimer) clearTimeout(successResetTimer);
+      successResetTimer = setTimeout(() => {
+        successResetTimer = null;
+        if (exportEpoch === runEpoch) {
+          setExportButtonState('idle');
+        }
+      }, 1200);
+    };
+
+    try {
+      const settings = await loadMarkdownExportSettings();
+      if (isAborted()) return;
+
+      const safeTitle = Zip && typeof Zip.sanitizePathSegment === 'function'
+        ? Zip.sanitizePathSegment(promptTitle || 'AI_Studio_Conversation', 80, 'AI_Studio_Conversation')
+        : sanitizeFilename(promptTitle).replace(/\.md$/i, '');
+
+      const canBundle = Boolean(settings.bundleAssets && Assets && Zip && typeof Assets.AssetCollector === 'function');
+      collector = canBundle ? new Assets.AssetCollector() : null;
+
+      if (collector && typeof Assets.beginExportSession === 'function') {
+        Assets.beginExportSession(exportId);
+        sessionStarted = true;
+      }
+
+      const rawMarkdown = assembleMarkdown(conversationHistory, promptTitle, {
+        includeThoughts: settings.includeThoughts,
+        includeLink: settings.includeLink,
+        includeAccount: settings.includeAccount,
+        includePromptNumber: settings.includePromptNumber,
+        assetCollector: collector
       });
 
-      const filename = sanitizeFilename(promptTitle);
-      downloadMarkdownFile(markdownOutput, filename);
-    });
+      // 1. Smart fallback: download single .md when bundling is disabled or no attachments exist
+      if (!collector || collector.tasks.length === 0) {
+        const mdFilename = `${safeTitle}.md`;
+        downloadMarkdownFile(rawMarkdown, mdFilename);
+        markSuccess(mdFilename);
+        return;
+      }
+
+      // 2. Warm up Drive session if needed (gapi / silent single-turn scroll) before downloading
+      const totalTasks = collector.tasks.length;
+      const hasDriveTasks = collector.tasks.some((t) => t.sourceType === 'drive');
+      if (hasDriveTasks) {
+        await warmupDriveSessionIfNeeded(
+          collector,
+          conversationHistory.length,
+          abortController.signal,
+          (statusKey) => {
+            if (isAborted()) return;
+            updateExportProgress({
+              text: getLocaleMessage(statusKey, 'Initializing Drive session...'),
+              indeterminate: true
+            });
+          }
+        );
+        if (isAborted()) return;
+      }
+
+      // 3. Download all collected assets concurrently with live progress card
+      updateExportProgress({
+        text: formatDownloadingAssetsText(0, totalTasks, 0),
+        done: 0,
+        total: totalTasks,
+        indeterminate: false
+      });
+      await collector.downloadAll({
+        exportId,
+        signal: abortController.signal,
+        onProgress: (info) => {
+          if (isAborted()) return;
+          updateExportProgress({
+            text: formatDownloadingAssetsText(info.completed, info.total, info.totalBytes),
+            done: info.completed,
+            total: info.total,
+            indeterminate: false
+          });
+          if (onProgress) onProgress(info);
+        }
+      });
+
+      if (isAborted()) return;
+
+      // 4. Resolve placeholders safely and decide between ZIP and single .md
+      const { markdown, files, successCount, skippedCount, failedCount, reasonCounts } = collector.finalizeMarkdown(rawMarkdown);
+      const skippedTotal = skippedCount + failedCount;
+
+      if (successCount === 0) {
+        downloadMarkdownFile(markdown, `${safeTitle}.md`);
+        notifySkipped(successCount, skippedTotal, reasonCounts);
+        // Do not flash a green success checkmark when all attachments failed
+        didSucceed = false;
+        return;
+      }
+
+      // 5. Yield one paint frame before synchronous ZIP assembly so the packing label renders
+      updateExportProgress({
+        text: getLocaleMessage('exportPackingZip', 'Building ZIP archive…'),
+        indeterminate: true
+      });
+      await new Promise((r) => setTimeout(r, 0));
+      if (isAborted()) return;
+
+      const builder = Zip.createZipBuilder();
+      builder.addFile(`${safeTitle}/${safeTitle}.md`, markdown);
+      for (const [filename, bytes] of files.entries()) {
+        builder.addFile(`${safeTitle}/assets/${filename}`, bytes);
+      }
+      files.clear();
+
+      const zipFilename = `${safeTitle}.zip`;
+      const zipBlob = builder.buildBlob();
+      triggerBlobDownload(zipBlob, zipFilename);
+
+      if (skippedTotal > 0) {
+        notifySkipped(successCount, skippedTotal, reasonCounts);
+      }
+      markSuccess(zipFilename);
+    } catch (err) {
+      console.error('AI Studio Enhancer: Failed to export conversation:', err);
+    } finally {
+      if (collector && typeof collector.release === 'function') {
+        collector.release();
+      }
+      if (sessionStarted && Assets && typeof Assets.endExportSession === 'function') {
+        Assets.endExportSession(exportId);
+      }
+      if (exportEpoch === runEpoch) {
+        activeExport = null;
+        hideExportProgressCard({ clearState: true });
+        if (!didSucceed) {
+          setExportButtonState('idle');
+        }
+      }
+    }
   }
 
   /**
@@ -114,6 +836,7 @@
    */
   function formatUserTurn(round, roundElements, isChinese, options = {}) {
     const Attachments = global.__AIStudioEnhancer__.Attachments;
+    const assetCollector = options.assetCollector || null;
 
     // 1. Combine all user text in this round
     const textParts = [];
@@ -123,35 +846,11 @@
     });
     const text = textParts.join('\n\n').trim();
 
-    // 2. Extract attachments for this round using Attachments module
-    const rawAttachments = Attachments && Attachments.extractRoundAttachments
-      ? Attachments.extractRoundAttachments(round.userChunks, roundElements, text)
-      : [];
-
-    const totalImages = rawAttachments.filter(a => a.type === 'image').length;
-    let imageCounter = 0;
-
-    const formattedAttachments = rawAttachments.map(att => {
-      if (att.type === 'image') {
-        imageCounter++;
-        if (!att.isDefaultName && att.fileName) {
-          return `[${att.fileType || 'Image'}] ${att.fileName}`;
-        }
-        return totalImages > 1 ? `[Image ${imageCounter}]` : '[Image]';
-      } else if (att.type === 'video') {
-        return '[YouTube Video]';
-      } else {
-        if (att.isDefaultName) {
-          return att.fileType && att.fileType !== 'FILE' ? `[${att.fileType} File]` : '[File]';
-        }
-        return att.fileName ? `[${att.fileType || 'File'}] ${att.fileName}` : `[${att.fileType || 'File'}]`;
-      }
-    });
-
     const shouldIncludeNumber = options.includePromptNumber !== undefined
       ? !!options.includePromptNumber
       : true;
     const turnNumber = options.turnNumber;
+    const turnIndex = turnNumber || (round.roundIndex + 1);
     const includeNumber = shouldIncludeNumber && !!turnNumber;
 
     const basePromptLabel = chrome.i18n.getMessage('promptLabel') || (isChinese ? '用户提问' : 'User Prompt');
@@ -159,55 +858,175 @@
     let heading = '';
     let quoteBlock = '';
     let attachmentBlock = '';
+    const collectedPlaceholders = [];
 
-    if (text) {
-      const isMultiline = text.includes('\n');
-      if (!isMultiline) {
-        if (text.length <= 200) {
-          heading = text;
+    if (assetCollector && Attachments && typeof Attachments.extractTurnAttachments === 'function') {
+      // Asset bundling mode: keep heading plain text and emit attachments as standalone paragraphs
+      const seenYouTubeLines = new Set();
+      for (let i = 0; i < round.userChunks.length; i++) {
+        const turn = round.userChunks[i].turn;
+        if (!Array.isArray(turn)) continue;
+        if (Array.isArray(turn[13]) && turn[13].length > 0) {
+          const ytUrls = (Attachments && typeof Attachments.extractYouTubeUrls === 'function')
+            ? Attachments.extractYouTubeUrls(turn[13])
+            : [];
+          const ytLines = ytUrls.length > 0
+            ? ytUrls.map((url) => `> [YouTube Video](${url})`)
+            : ['> [YouTube Video]'];
+          for (let k = 0; k < ytLines.length; k++) {
+            if (!seenYouTubeLines.has(ytLines[k])) {
+              seenYouTubeLines.add(ytLines[k]);
+              collectedPlaceholders.push(ytLines[k]);
+            }
+          }
+        }
+        const atts = Attachments.extractTurnAttachments(turn);
+        const rawTurnIndex = typeof round.userChunks[i].index === 'number' ? round.userChunks[i].index : undefined;
+        for (let j = 0; j < atts.length; j++) {
+          collectedPlaceholders.push(
+            assetCollector.register(turnIndex, 'user', Object.assign({}, atts[j], { rawTurnIndex }))
+          );
+        }
+      }
+
+      if (text) {
+        const isMultiline = text.includes('\n');
+        if (!isMultiline) {
+          if (text.length <= 200) {
+            heading = text;
+          } else {
+            heading = text.substring(0, 200) + '...';
+            quoteBlock =
+              `> **[${promptLabel}]**\n` +
+              text.split('\n').map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+          }
         } else {
-          heading = text.substring(0, 200) + '...';
+          const lines = text.split('\n');
+          const firstLine = lines[0].trim();
+          if (firstLine.length > 200) {
+            heading = firstLine.substring(0, 200) + '...';
+          } else {
+            heading = firstLine.replace(/[:：]$/, '...');
+          }
           quoteBlock =
             `> **[${promptLabel}]**\n` +
-            text.split('\n').map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+            lines.map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
         }
       } else {
-        const lines = text.split('\n');
-        let firstLine = lines[0].trim();
-        if (firstLine.length > 200) {
-          heading = firstLine.substring(0, 200) + '...';
-        } else {
-          heading = firstLine.replace(/[:：]$/, '...');
-        }
-        quoteBlock =
-          `> **[${promptLabel}]**\n` +
-          lines.map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
-      }
-
-      // Attachments follow heading as blockquote
-      if (formattedAttachments.length === 1) {
-        // Single attachment occupies its own line
-        attachmentBlock = `> ${formattedAttachments[0]}`;
-      } else if (formattedAttachments.length > 1) {
-        // Multiple attachments placed together on a single line
-        attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+        heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
       }
     } else {
-      // No text, only attachments
-      if (formattedAttachments.length === 1) {
-        heading = formattedAttachments[0];
-      } else if (formattedAttachments.length > 1) {
-        heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
-        attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+      // Plain Markdown mode (used by Obsidian export and when bundleAssets is disabled)
+      const rawAttachments = Attachments && Attachments.extractRoundAttachments
+        ? Attachments.extractRoundAttachments(round.userChunks, roundElements, text)
+        : [];
+
+      const totalImages = rawAttachments.filter(a => a.type === 'image').length;
+      let imageCounter = 0;
+
+      const youTubeUrlsByTurn = new Map();
+      for (let i = 0; i < round.userChunks.length; i++) {
+        const chunk = round.userChunks[i];
+        if (chunk && Array.isArray(chunk.turn) && Array.isArray(chunk.turn[13]) && chunk.turn[13].length > 0) {
+          const ytUrls = (Attachments && typeof Attachments.extractYouTubeUrls === 'function')
+            ? Attachments.extractYouTubeUrls(chunk.turn[13])
+            : [];
+          youTubeUrlsByTurn.set(chunk.index, ytUrls);
+        }
+      }
+      const seenYouTubeLabels = new Set();
+
+      const formattedAttachments = [];
+      for (let i = 0; i < rawAttachments.length; i++) {
+        const att = rawAttachments[i];
+        if (att.type === 'image') {
+          imageCounter++;
+          if (!att.isDefaultName && att.fileName) {
+            formattedAttachments.push(`[${att.fileType || 'Image'}] ${att.fileName}`);
+          } else {
+            formattedAttachments.push(totalImages > 1 ? `[Image ${imageCounter}]` : '[Image]');
+          }
+        } else if (att.type === 'video') {
+          const isYouTube = Boolean(att.isYouTube) || (!att.driveFileId && youTubeUrlsByTurn.has(att.turnIndex));
+          if (isYouTube) {
+            const ytUrls = youTubeUrlsByTurn.get(att.turnIndex) || [];
+            const labels = ytUrls.length > 0
+              ? ytUrls.map((url) => `[YouTube Video](${url})`)
+              : ['[YouTube Video]'];
+            for (let k = 0; k < labels.length; k++) {
+              if (!seenYouTubeLabels.has(labels[k])) {
+                seenYouTubeLabels.add(labels[k]);
+                formattedAttachments.push(labels[k]);
+              }
+            }
+          } else if (att.isDefaultName || !att.fileName) {
+            formattedAttachments.push('[Video]');
+          } else {
+            const tag = String(att.fileType || 'VIDEO').toUpperCase();
+            formattedAttachments.push(`[${tag}] ${att.fileName}`);
+          }
+        } else {
+          if (att.isDefaultName) {
+            formattedAttachments.push(att.fileType && att.fileType !== 'FILE' ? `[${att.fileType} File]` : '[File]');
+          } else {
+            formattedAttachments.push(att.fileName ? `[${att.fileType || 'File'}] ${att.fileName}` : `[${att.fileType || 'File'}]`);
+          }
+        }
+      }
+
+      if (text) {
+        const isMultiline = text.includes('\n');
+        if (!isMultiline) {
+          if (text.length <= 200) {
+            heading = text;
+          } else {
+            heading = text.substring(0, 200) + '...';
+            quoteBlock =
+              `> **[${promptLabel}]**\n` +
+              text.split('\n').map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+          }
+        } else {
+          const lines = text.split('\n');
+          const firstLine = lines[0].trim();
+          if (firstLine.length > 200) {
+            heading = firstLine.substring(0, 200) + '...';
+          } else {
+            heading = firstLine.replace(/[:：]$/, '...');
+          }
+          quoteBlock =
+            `> **[${promptLabel}]**\n` +
+            lines.map(l => (l.trim() ? `> ${l}` : '>')).join('\n');
+        }
+
+        // Attachments follow heading as blockquote
+        if (formattedAttachments.length === 1) {
+          // Single attachment occupies its own line
+          attachmentBlock = `> ${formattedAttachments[0]}`;
+        } else if (formattedAttachments.length > 1) {
+          // Multiple attachments placed together on a single line
+          attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+        }
       } else {
-        heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
+        // No text, only attachments
+        if (formattedAttachments.length === 1) {
+          heading = formattedAttachments[0];
+        } else if (formattedAttachments.length > 1) {
+          heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
+          attachmentBlock = `> ${formattedAttachments.join(' ')}`;
+        } else {
+          heading = chrome.i18n.getMessage('untitledPrompt') || (isChinese ? '未命名提问' : 'Untitled Prompt');
+        }
       }
     }
 
     const prefix = includeNumber ? `${turnNumber}. ` : '';
     const finalHeading = `## ${prefix}${heading}`;
     const parts = [finalHeading];
-    if (attachmentBlock) {
+    if (collectedPlaceholders.length > 0) {
+      for (let i = 0; i < collectedPlaceholders.length; i++) {
+        parts.push(collectedPlaceholders[i]);
+      }
+    } else if (attachmentBlock) {
       parts.push(attachmentBlock);
     }
     if (quoteBlock) {
@@ -232,16 +1051,33 @@
   /**
    * Format model response, preserving thinking process if enabled, and demoting headings to H3+.
    */
-  function formatModelTurn(round, includeThoughts, isChinese) {
+  function formatModelTurn(round, includeThoughts, isChinese, options = {}) {
     if (!round.modelTurns || round.modelTurns.length === 0) {
       return getEmptyResponseText(isChinese);
     }
 
+    const Attachments = global.__AIStudioEnhancer__.Attachments;
+    const assetCollector = options.assetCollector || null;
+    const turnIndex = options.turnNumber || (round.roundIndex + 1);
     const parts = [];
     const thoughtLabel = chrome.i18n.getMessage('thoughtProcess') || (isChinese ? '思考过程' : 'Thought Process');
+    let hasModelAssets = false;
+
+    const collectModelTurnAssets = (turnEntry) => {
+      if (!assetCollector || !Attachments || typeof Attachments.extractTurnAttachments !== 'function') return;
+      const rawTurn = turnEntry && turnEntry.turn ? turnEntry.turn : turnEntry;
+      const rawTurnIndex = turnEntry && typeof turnEntry.index === 'number' ? turnEntry.index : undefined;
+      const atts = Attachments.extractTurnAttachments(rawTurn);
+      for (let i = 0; i < atts.length; i++) {
+        parts.push(
+          assetCollector.register(turnIndex, 'model', Object.assign({}, atts[i], { rawTurnIndex }))
+        );
+        hasModelAssets = true;
+      }
+    };
 
     if (round.modelTurns.length > 1) {
-      // Multiple model turns: turns before the last one are thought process turns
+      // Multiple model turns: turns before the last one are thought process turns (or interleaved media turns)
       const thoughtTurns = round.modelTurns.slice(0, -1);
       const answerTurn = round.modelTurns[round.modelTurns.length - 1];
 
@@ -257,12 +1093,21 @@
         }
       }
 
+      for (let i = 0; i < thoughtTurns.length; i++) {
+        collectModelTurnAssets(thoughtTurns[i]);
+      }
+
       let answerText = (answerTurn.turn[2] && typeof answerTurn.turn[2] === 'string') ? answerTurn.turn[2] : (answerTurn.turn[0] || '');
       if (!includeThoughts) {
         answerText = answerText.replace(/<think>[\s\S]*?<\/think>\n*/gi, '').trim();
       }
       if (answerText) {
         parts.push(demoteAIHeadings(answerText));
+      }
+      collectModelTurnAssets(answerTurn);
+
+      if (parts.length === 0 && !hasModelAssets) {
+        parts.push(getEmptyResponseText(isChinese));
       }
     } else {
       // Exactly 1 model turn
@@ -281,7 +1126,10 @@
 
       if (content) {
         parts.push(demoteAIHeadings(content));
-      } else {
+      }
+      collectModelTurnAssets(singleTurn);
+
+      if (!content && !hasModelAssets) {
         parts.push(getEmptyResponseText(isChinese));
       }
     }
@@ -298,6 +1146,7 @@
     const includeAccount = 'includeAccount' in safeSettings ? Boolean(safeSettings.includeAccount) : false;
     const includeLink = 'includeLink' in safeSettings ? Boolean(safeSettings.includeLink) : false;
     const includePromptNumber = 'includePromptNumber' in safeSettings ? Boolean(safeSettings.includePromptNumber) : true;
+    const assetCollector = safeSettings.assetCollector || null;
 
     const rounds = groupConversationHistory(conversationHistory);
     const isChinese = detectLanguage(promptTitle, rounds);
@@ -329,7 +1178,7 @@
     }
 
     // 3. Conversation Rounds
-    const userTurnElements = getUserTurnDOMElements();
+    const userTurnElements = assetCollector ? [] : getUserTurnDOMElements();
     let userChunkCounter = 0;
 
     rounds.forEach((round, roundIndex) => {
@@ -338,22 +1187,28 @@
       userChunkCounter += round.userChunks.length;
 
       const roundElements = [];
-      for (let d = startDomIndex; d <= endDomIndex; d++) {
-        if (userTurnElements[d]) {
-          roundElements.push({ element: userTurnElements[d], domIndex: d });
+      if (!assetCollector) {
+        for (let d = startDomIndex; d <= endDomIndex; d++) {
+          if (userTurnElements[d]) {
+            roundElements.push({ element: userTurnElements[d], domIndex: d });
+          }
         }
       }
 
       const turnNumber = roundIndex + 1;
       const userMarkdown = formatUserTurn(round, roundElements, isChinese, {
         includePromptNumber,
-        turnNumber
+        turnNumber,
+        assetCollector
       });
       if (userMarkdown) {
         parts.push(userMarkdown);
       }
 
-      const modelMarkdown = formatModelTurn(round, includeThoughts, isChinese);
+      const modelMarkdown = formatModelTurn(round, includeThoughts, isChinese, {
+        turnNumber,
+        assetCollector
+      });
       if (modelMarkdown) {
         parts.push(modelMarkdown);
       }
@@ -536,6 +1391,8 @@
   global.__AIStudioEnhancer__.Markdown = {
     exportToMarkdown,
     downloadMarkdown: exportToMarkdown,
+    abortActiveExport,
+    bindExportButtonInteractions,
     groupConversationHistory,
     assembleMarkdown,
     formatUserTurn,
