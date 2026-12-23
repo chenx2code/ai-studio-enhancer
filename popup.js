@@ -27,6 +27,7 @@ const I18N_STRINGS = {
     promptNumberDesc: '在导出的每个提问标题前添加轮次序号（如：## 1.）',
     bundleAssetsTitle: '打包附件（ZIP）',
     bundleAssetsDesc: '导出时将图片与文件一并打包为 ZIP（无附件时仍输出 .md）',
+    bundleAssetsDescOff: '仅导出纯文本 Markdown (.md)',
     notificationSectionTitle: '通知提醒',
     notificationsTitle: '后台回复提醒',
     notificationsDesc: '生成完毕时发送通知（仅后台标签触发）',
@@ -53,6 +54,7 @@ const I18N_STRINGS = {
     promptNumberDesc: 'Add sequence numbers (e.g. ## 1.) to prompt headings',
     bundleAssetsTitle: 'Bundle attachments (ZIP)',
     bundleAssetsDesc: 'Download images and files with Markdown in a ZIP archive',
+    bundleAssetsDescOff: 'Export plain Markdown (.md) only',
     notificationSectionTitle: 'Notifications',
     notificationsTitle: 'Desktop notifications',
     notificationsDesc: 'Notify when generation is complete (background only)',
@@ -133,6 +135,15 @@ document.addEventListener('DOMContentLoaded', () => {
     return fallback;
   };
 
+  // Update the bundleAssets subtitle dynamically based on toggle state
+  const updateBundleAssetsDesc = (enabled) => {
+    if (!bundleAssetsDesc) return;
+    const isEnabled = enabled !== false;
+    const key = isEnabled ? 'settingBundleAssetsDesc' : 'settingBundleAssetsDescOff';
+    const fallback = isEnabled ? strings.bundleAssetsDesc : strings.bundleAssetsDescOff;
+    bundleAssetsDesc.textContent = getMsg(key, fallback);
+  };
+
   if (exportSectionTitle) exportSectionTitle.textContent = getMsg('exportSectionTitle', strings.exportSectionTitle);
   if (thoughtsTitle) thoughtsTitle.textContent = getMsg('settingIncludeThoughtsTitle', strings.thoughtsTitle);
   if (thoughtsDesc) thoughtsDesc.textContent = getMsg('settingIncludeThoughtsDesc', strings.thoughtsDesc);
@@ -143,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (promptNumberTitle) promptNumberTitle.textContent = getMsg('settingIncludePromptNumberTitle', strings.promptNumberTitle);
   if (promptNumberDesc) promptNumberDesc.textContent = getMsg('settingIncludePromptNumberDesc', strings.promptNumberDesc);
   if (bundleAssetsTitle) bundleAssetsTitle.textContent = getMsg('settingBundleAssetsTitle', strings.bundleAssetsTitle);
-  if (bundleAssetsDesc) bundleAssetsDesc.textContent = getMsg('settingBundleAssetsDesc', strings.bundleAssetsDesc);
+  updateBundleAssetsDesc(DEFAULT_SETTINGS.bundleAssets);
   if (notificationSectionTitle) notificationSectionTitle.textContent = getMsg('notificationSectionTitle', strings.notificationSectionTitle);
   if (notificationsTitle) notificationsTitle.textContent = getMsg('settingEnableNotificationsTitle', strings.notificationsTitle);
   if (notificationsDesc) notificationsDesc.textContent = getMsg('settingEnableNotificationsDesc', strings.notificationsDesc);
@@ -215,9 +226,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (promptNumberToggle) {
         promptNumberToggle.checked = result.includePromptNumber !== undefined ? !!result.includePromptNumber : DEFAULT_SETTINGS.includePromptNumber;
       }
+      const isBundle = result.bundleAssets !== undefined ? !!result.bundleAssets : DEFAULT_SETTINGS.bundleAssets;
       if (bundleAssetsToggle) {
-        bundleAssetsToggle.checked = result.bundleAssets !== undefined ? !!result.bundleAssets : DEFAULT_SETTINGS.bundleAssets;
+        bundleAssetsToggle.checked = isBundle;
       }
+      updateBundleAssetsDesc(isBundle);
       if (notificationsToggle) {
         notificationsToggle.checked = result.enableNotifications !== undefined ? !!result.enableNotifications : DEFAULT_SETTINGS.enableNotifications;
       }
@@ -233,7 +246,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (linkToggle) linkToggle.checked = localStorage.getItem('includeLink') === 'true';
       if (accountToggle) accountToggle.checked = localStorage.getItem('includeAccount') === 'true';
       if (promptNumberToggle) promptNumberToggle.checked = localStorage.getItem('includePromptNumber') !== 'false';
-      if (bundleAssetsToggle) bundleAssetsToggle.checked = localStorage.getItem('bundleAssets') !== 'false';
+      const isBundle = localStorage.getItem('bundleAssets') !== 'false';
+      if (bundleAssetsToggle) bundleAssetsToggle.checked = isBundle;
+      updateBundleAssetsDesc(isBundle);
       if (notificationsToggle) notificationsToggle.checked = localStorage.getItem('enableNotifications') !== 'false';
       const isPrompt = localStorage.getItem('obsidianPromptFolder') !== 'false';
       if (obsidianPromptFolder) obsidianPromptFolder.checked = isPrompt;
@@ -246,6 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (accountToggle) accountToggle.checked = DEFAULT_SETTINGS.includeAccount;
       if (promptNumberToggle) promptNumberToggle.checked = DEFAULT_SETTINGS.includePromptNumber;
       if (bundleAssetsToggle) bundleAssetsToggle.checked = DEFAULT_SETTINGS.bundleAssets;
+      updateBundleAssetsDesc(DEFAULT_SETTINGS.bundleAssets);
       if (notificationsToggle) notificationsToggle.checked = DEFAULT_SETTINGS.enableNotifications;
       if (obsidianPromptFolder) obsidianPromptFolder.checked = DEFAULT_SETTINGS.obsidianPromptFolder;
       if (obsidianFolder) obsidianFolder.value = DEFAULT_SETTINGS.obsidianFolder;
@@ -307,7 +323,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (linkToggle) linkToggle.addEventListener('change', saveSettings);
   if (accountToggle) accountToggle.addEventListener('change', saveSettings);
   if (promptNumberToggle) promptNumberToggle.addEventListener('change', saveSettings);
-  if (bundleAssetsToggle) bundleAssetsToggle.addEventListener('change', saveSettings);
+  if (bundleAssetsToggle) {
+    bundleAssetsToggle.addEventListener('change', () => {
+      updateBundleAssetsDesc(bundleAssetsToggle.checked);
+      saveSettings();
+    });
+  }
   if (notificationsToggle) notificationsToggle.addEventListener('change', saveSettings);
 
   if (obsidianPromptFolder) {

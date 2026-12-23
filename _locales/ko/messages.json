@@ -263,6 +263,10 @@
     "message": "이미지와 파일을 Markdown과 함께 ZIP으로 저장(첨부 없으면 .md)",
     "description": "첨부 파일 ZIP 묶기 설정 설명."
   },
+  "settingBundleAssetsDescOff": {
+    "message": "일반 Markdown(.md)만 내보내기",
+    "description": "첨부 파일 ZIP 묶기를 껐을 때 표시되는 설명."
+  },
   "exportingAssetsStatus": {
     "message": "첨부 파일 다운로드 중({done}/{total})… 다시 클릭하여 취소",
     "description": "첨부 파일 다운로드 중 표시되는 버튼 툴팁."

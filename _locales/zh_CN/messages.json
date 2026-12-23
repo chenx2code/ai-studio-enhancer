@@ -263,6 +263,10 @@
     "message": "导出时将图片与文件一并打包为 ZIP（无附件时仍输出 .md）",
     "description": "打包附件开关说明。"
   },
+  "settingBundleAssetsDescOff": {
+    "message": "仅导出纯文本 Markdown (.md)",
+    "description": "关闭打包附件开关时显示的说明。"
+  },
   "exportingAssetsStatus": {
     "message": "正在下载附件（{done}/{total}）… 再次点击取消",
     "description": "附件下载过程中的按钮提示。"

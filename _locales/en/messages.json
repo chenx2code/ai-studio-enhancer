@@ -263,6 +263,10 @@
     "message": "Download images and files with Markdown in a ZIP archive",
     "description": "Description for bundle attachments setting."
   },
+  "settingBundleAssetsDescOff": {
+    "message": "Export plain Markdown (.md) only",
+    "description": "Description shown when ZIP attachment bundling is turned off."
+  },
   "exportingAssetsStatus": {
     "message": "Downloading attachments ({done}/{total})… Click to cancel",
     "description": "Tooltip shown while downloading attachments during export."

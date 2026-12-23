@@ -263,6 +263,10 @@
     "message": "画像とファイルを Markdown と一緒に ZIP で保存（添付なし時は .md）",
     "description": "添付ファイル同梱設定の説明。"
   },
+  "settingBundleAssetsDescOff": {
+    "message": "テキストのみの Markdown (.md) をエクスポート",
+    "description": "添付ファイルの ZIP 同梱をオフにしたときの説明。"
+  },
   "exportingAssetsStatus": {
     "message": "添付ファイルをダウンロード中（{done}/{total}）… クリックでキャンセル",
     "description": "添付ファイルダウンロード中のボタンツールチップ。"
