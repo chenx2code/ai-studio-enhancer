@@ -153,6 +153,29 @@
     return MIME_EXT_MAP[clean] || '.bin';
   }
 
+  /**
+   * Resolve a clean, human-readable file type tag (e.g. DOCX, XLSX, PDF, PY).
+   * Prioritizes filename extension (filtering numeric-only suffixes), then reuses MIME_EXT_MAP.
+   */
+  function resolveDisplayFileTag(filename, mimeType, kind) {
+    const cleanName = String(filename || '').trim();
+    const dotIdx = cleanName.lastIndexOf('.');
+    if (dotIdx > 0 && dotIdx < cleanName.length - 1) {
+      const ext = cleanName.slice(dotIdx + 1).replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      if (ext && ext.length <= 10 && /[A-Z]/.test(ext)) {
+        return ext;
+      }
+    }
+
+    const baseMime = String(mimeType || '').split(';')[0].trim().toLowerCase();
+    const mappedExt = MIME_EXT_MAP[baseMime];
+    if (mappedExt) {
+      return mappedExt.replace(/^\./, '').toUpperCase();
+    }
+
+    return String(kind || 'FILE').toUpperCase().slice(0, 10);
+  }
+
   function formatSkipReason(reason) {
     switch (reason) {
       case 'EXCEEDS_MAX_SIZE': return 'exceeds 80 MB limit';
@@ -351,9 +374,12 @@
           const encoded = encodeMarkdownPath(filename);
           const safeLabel = escapeMarkdownLinkLabel(filename);
           if (task.kind === 'image') {
-            replacement = `![${safeLabel}](./assets/${encoded})`;
+            // Quote user-uploaded images so they visually match the user prompt block
+            replacement = task.role === 'user'
+              ? `> ![${safeLabel}](./assets/${encoded})`
+              : `![${safeLabel}](./assets/${encoded})`;
           } else {
-            const tag = (task.mimeType.split('/')[1] || task.kind || 'FILE').toUpperCase().slice(0, 12);
+            const tag = resolveDisplayFileTag(filename, task.mimeType, task.kind);
             replacement = `> [${tag}] [${safeLabel}](./assets/${encoded})`;
           }
           successCount++;

@@ -377,6 +377,74 @@
     return Utils.getUserTurnElements();
   }
 
+  function normalizeYouTubeUrl(rawUrl) {
+    return String(rawUrl || '').trim().replace(/[\s()]/g, (ch) => {
+      if (ch === '(') return '%28';
+      if (ch === ')') return '%29';
+      return encodeURIComponent(ch);
+    });
+  }
+
+  /**
+   * Extract deduplicated playable YouTube URLs from turn[13].
+   * Prefers explicit full URLs; falls back to 11-char video IDs while avoiding
+   * false-positive plain lowercase words during deep traversal.
+   */
+  function extractYouTubeUrls(slot) {
+    if (!Array.isArray(slot) || slot.length === 0) return [];
+
+    const fullUrls = [];
+    const seenFull = new Set();
+    const strongIds = [];
+    const seenIds = new Set();
+
+    const walk = (node, depth) => {
+      if (depth > 4 || node === null || node === undefined) return;
+      if (typeof node === 'string') {
+        const trimmed = node.trim();
+        if (/^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/|youtu\.be\/)/i.test(trimmed)) {
+          const normalized = normalizeYouTubeUrl(trimmed);
+          if (!seenFull.has(normalized)) {
+            seenFull.add(normalized);
+            fullUrls.push(normalized);
+          }
+        } else if (/^[A-Za-z0-9_-]{11}$/.test(trimmed)) {
+          const isStrongCandidate = /[A-Z0-9_-]/.test(trimmed);
+          if (isStrongCandidate && !seenIds.has(trimmed)) {
+            seenIds.add(trimmed);
+            strongIds.push(trimmed);
+          }
+        }
+        return;
+      }
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          walk(node[i], depth + 1);
+        }
+      }
+    };
+
+    walk(slot, 0);
+
+    if (fullUrls.length > 0) {
+      return fullUrls;
+    }
+
+    if (strongIds.length > 0) {
+      return strongIds.map((id) => `https://www.youtube.com/watch?v=${id}`);
+    }
+
+    // Fallback for a rare all-lowercase 11-char ID placed directly at slot[0]
+    if (typeof slot[0] === 'string') {
+      const first = slot[0].trim();
+      if (/^[a-z]{11}$/.test(first)) {
+        return [`https://www.youtube.com/watch?v=${first}`];
+      }
+    }
+
+    return [];
+  }
+
   /**
    * Format user turn with H2 heading and attachments according to rules:
    * - Multiple attachments: rendered inline on a single line (> [Image 1] [Image 2] ...)
@@ -410,13 +478,21 @@
 
     if (assetCollector && Attachments && typeof Attachments.extractTurnAttachments === 'function') {
       // Asset bundling mode: keep heading plain text and emit attachments as standalone paragraphs
-      let hasYouTube = false;
+      const seenYouTubeLines = new Set();
       for (let i = 0; i < round.userChunks.length; i++) {
         const turn = round.userChunks[i].turn;
         if (!Array.isArray(turn)) continue;
-        if (Array.isArray(turn[13]) && turn[13].length > 0 && !hasYouTube) {
-          hasYouTube = true;
-          collectedPlaceholders.push('> [YouTube Video]');
+        if (Array.isArray(turn[13]) && turn[13].length > 0) {
+          const ytUrls = extractYouTubeUrls(turn[13]);
+          const ytLines = ytUrls.length > 0
+            ? ytUrls.map((url) => `> [YouTube Video](${url})`)
+            : ['> [YouTube Video]'];
+          for (let k = 0; k < ytLines.length; k++) {
+            if (!seenYouTubeLines.has(ytLines[k])) {
+              seenYouTubeLines.add(ytLines[k]);
+              collectedPlaceholders.push(ytLines[k]);
+            }
+          }
         }
         const atts = Attachments.extractTurnAttachments(turn);
         for (let j = 0; j < atts.length; j++) {
@@ -459,22 +535,44 @@
       const totalImages = rawAttachments.filter(a => a.type === 'image').length;
       let imageCounter = 0;
 
-      const formattedAttachments = rawAttachments.map(att => {
+      const youTubeUrlsByTurn = new Map();
+      for (let i = 0; i < round.userChunks.length; i++) {
+        const chunk = round.userChunks[i];
+        if (chunk && Array.isArray(chunk.turn) && Array.isArray(chunk.turn[13]) && chunk.turn[13].length > 0) {
+          youTubeUrlsByTurn.set(chunk.index, extractYouTubeUrls(chunk.turn[13]));
+        }
+      }
+      const seenYouTubeLabels = new Set();
+
+      const formattedAttachments = [];
+      for (let i = 0; i < rawAttachments.length; i++) {
+        const att = rawAttachments[i];
         if (att.type === 'image') {
           imageCounter++;
           if (!att.isDefaultName && att.fileName) {
-            return `[${att.fileType || 'Image'}] ${att.fileName}`;
+            formattedAttachments.push(`[${att.fileType || 'Image'}] ${att.fileName}`);
+          } else {
+            formattedAttachments.push(totalImages > 1 ? `[Image ${imageCounter}]` : '[Image]');
           }
-          return totalImages > 1 ? `[Image ${imageCounter}]` : '[Image]';
         } else if (att.type === 'video') {
-          return '[YouTube Video]';
+          const ytUrls = youTubeUrlsByTurn.get(att.turnIndex) || [];
+          const labels = ytUrls.length > 0
+            ? ytUrls.map((url) => `[YouTube Video](${url})`)
+            : ['[YouTube Video]'];
+          for (let k = 0; k < labels.length; k++) {
+            if (!seenYouTubeLabels.has(labels[k])) {
+              seenYouTubeLabels.add(labels[k]);
+              formattedAttachments.push(labels[k]);
+            }
+          }
         } else {
           if (att.isDefaultName) {
-            return att.fileType && att.fileType !== 'FILE' ? `[${att.fileType} File]` : '[File]';
+            formattedAttachments.push(att.fileType && att.fileType !== 'FILE' ? `[${att.fileType} File]` : '[File]');
+          } else {
+            formattedAttachments.push(att.fileName ? `[${att.fileType || 'File'}] ${att.fileName}` : `[${att.fileType || 'File'}]`);
           }
-          return att.fileName ? `[${att.fileType || 'File'}] ${att.fileName}` : `[${att.fileType || 'File'}]`;
         }
-      });
+      }
 
       if (text) {
         const isMultiline = text.includes('\n');
