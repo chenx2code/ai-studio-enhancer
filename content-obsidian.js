@@ -2045,7 +2045,7 @@
   }
 
   function isCurrentlyExporting() {
-    return Boolean(activeExport);
+    return Boolean(activeExport || isPreparingExport);
   }
 
   // Handle vault write failure: clear handle/dir name only when binding is genuinely invalid, then offer ZIP fallback

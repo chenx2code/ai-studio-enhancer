@@ -374,7 +374,7 @@
     "placeholders": {
       "path": {
         "content": "$1",
-        "example": "Gemini/My Note"
+        "example": "AI Studio/My Note"
       }
     }
   },
@@ -436,7 +436,7 @@
     "placeholders": {
       "path": {
         "content": "$1",
-        "example": "MyKnowledge/Gemini"
+        "example": "MyKnowledge/AI Studio"
       }
     }
   },
@@ -446,7 +446,7 @@
     "placeholders": {
       "path": {
         "content": "$1",
-        "example": "MyKnowledge/Gemini"
+        "example": "MyKnowledge/AI Studio"
       }
     }
   },

@@ -267,7 +267,7 @@
             '            ├── report.pdf\n' +
             '            └── audio_clip.mp3',
           treeNote:
-            'Unlike the sidebar\'s generic Markdown ZIP export (which wraps files inside a `<Note Title>/` root folder), an **Obsidian ZIP** places `<Note Title>.md` and `assets/<Note Title>/` at the archive root so dropping the extracted files into `<Obsidian Vault>/<Note folder>/` works immediately.'
+            'Unlike the top toolbar\'s generic Markdown ZIP export (which wraps files inside a `<Note Title>/` root folder), an **Obsidian ZIP** places `<Note Title>.md` and `assets/<Note Title>/` at the archive root so dropping the extracted files into `<Obsidian Vault>/<Note folder>/` works immediately.'
         },
         {
           id: 'duplicates',
@@ -753,7 +753,7 @@
             '            ├── report.pdf\n' +
             '            └── audio_clip.mp3',
           treeNote:
-            'サイドバー通常の「Markdown ZIP」と異なり、**Obsidian ZIP** は外側の同名ルートフォルダを作らず、アーカイブ直下に `<Note Title>.md` と `assets/<Note Title>/` をそのまま配置する構成です。解凍して `<Obsidian Vault>/<ノートフォルダ>/` へ入れるだけでリンクがそのまま機能します。'
+            '上部ツールバー通常の「Markdown ZIP」と異なり、**Obsidian ZIP** は外側の同名ルートフォルダを作らず、アーカイブ直下に `<Note Title>.md` と `assets/<Note Title>/` をそのまま配置する構成です。解凍して `<Obsidian Vault>/<ノートフォルダ>/` へ入れるだけでリンクがそのまま機能します。'
         },
         {
           id: 'duplicates',
@@ -915,7 +915,7 @@
             '            ├── report.pdf\n' +
             '            └── audio_clip.mp3',
           treeNote:
-            '사이드바의 일반 Markdown ZIP과 달리 **Obsidian ZIP**은 바깥쪽 동명 폴더 없이 루트에 바로 `<Note Title>.md`와 `assets/<Note Title>/`를 담는 구조입니다. 압축을 풀어 `<Obsidian Vault>/<노트 폴더>/`에 그대로 넣으면 경로가 즉시 연결됩니다.'
+            '상단 툴바의 일반 Markdown ZIP과 달리 **Obsidian ZIP**은 바깥쪽 동명 폴더 없이 루트에 바로 `<Note Title>.md`와 `assets/<Note Title>/`를 담는 구조입니다. 압축을 풀어 `<Obsidian Vault>/<노트 폴더>/`에 그대로 넣으면 경로가 즉시 연결됩니다.'
         },
         {
           id: 'duplicates',
