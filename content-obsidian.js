@@ -1637,6 +1637,7 @@
     ]);
 
     let closed = false;
+    let focusTimer = null;
     let chipButtons = [];
 
     const syncActiveFolderChip = () => {
@@ -1837,6 +1838,10 @@
       if (probeTimer) {
         clearTimeout(probeTimer);
         probeTimer = null;
+      }
+      if (focusTimer) {
+        clearTimeout(focusTimer);
+        focusTimer = null;
       }
       probeSeq++;
       document.removeEventListener('keydown', handleKeyDown);
@@ -2060,7 +2065,7 @@
           const last = focusables[focusables.length - 1];
           const activeEl = document.activeElement;
           if (e.shiftKey) {
-            if (!modalCard.contains(activeEl) || activeEl === first) {
+            if (!modalCard.contains(activeEl) || activeEl === first || activeEl === modalCard) {
               e.preventDefault();
               last.focus();
             }
@@ -2102,14 +2107,22 @@
 
     document.addEventListener('keydown', handleKeyDown);
 
-    setTimeout(() => {
+    const focusModalContainer = () => {
       if (closed) return;
-      if (folderInput) {
-        folderInput.focus();
-        folderInput.select();
-      } else {
+      if (typeof modalCard.contains === 'function' && modalCard.contains(document.activeElement)) {
+        return;
+      }
+      try {
+        modalCard.focus({ preventScroll: true });
+      } catch (err) {
         modalCard.focus();
       }
+    };
+
+    focusModalContainer();
+    focusTimer = setTimeout(() => {
+      focusTimer = null;
+      focusModalContainer();
     }, 60);
   }
 
