@@ -1187,6 +1187,12 @@ button[ms-button]#catalog-toggle-btn.ms-button-primary:not([aria-disabled="true"
   flex-direction: column;
   animation: enhancer-scale-in 0.2s cubic-bezier(0.2, 0, 0, 1);
   box-sizing: border-box;
+  outline: none;
+}
+
+.enhancer-modal-card:focus,
+.enhancer-modal-card:focus-visible {
+  outline: none;
 }
 
 .enhancer-modal-header {
