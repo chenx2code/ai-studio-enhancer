@@ -493,5 +493,25 @@
   "closeTitle": {
     "message": "Close",
     "description": "Tooltip and accessible label for close buttons in the outline drawer and modals."
+  },
+  "feedbackBtnTooltip": {
+    "message": "Feedback & contact (cx2dev@outlook.com)",
+    "description": "Tooltip for the feedback email icon button in the popup footer."
+  },
+  "feedbackPopoverTitle": {
+    "message": "Feedback & contact",
+    "description": "Header title of the feedback email popover and accessible label for its trigger button."
+  },
+  "feedbackCopyBtn": {
+    "message": "Copy",
+    "description": "Label on the button that copies the feedback email address."
+  },
+  "feedbackCopiedBtn": {
+    "message": "Copied",
+    "description": "Temporary confirmation label shown after copying the feedback email address."
+  },
+  "feedbackCopyFailed": {
+    "message": "Copy failed",
+    "description": "Temporary fallback label shown if copying the feedback email address fails."
   }
 }

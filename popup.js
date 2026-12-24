@@ -11,11 +11,13 @@ const DEFAULT_SETTINGS = {
   obsidianFolder: 'AI Studio',
   obsidianVault: '',
   obsidianPromptFolder: true,
-  obsidianBundleAssets: false,
+  obsidianBundleAssets: true,
   obsidianZipFallback: false,
   obsidianVaultDirName: '',
   obsidianDuplicatePolicy: 'overwrite'
 };
+
+const FEEDBACK_EMAIL = 'cx2dev@outlook.com';
 
 // UI localization strings fallback
 const I18N_STRINGS = {
@@ -59,7 +61,13 @@ const I18N_STRINGS = {
     obsidianPolicyCopy: '副本',
     autoSaveText: '更改已自动保存',
     savedFeedback: '设置已保存',
-    repoLinkTitle: 'GitHub — 查看开源项目仓库'
+    repoLinkTitle: 'GitHub — 查看开源项目仓库',
+    feedbackBtnTooltip: `反馈与联系 (${FEEDBACK_EMAIL})`,
+    feedbackPopoverTitle: '反馈与联系',
+    feedbackCopyBtn: '复制',
+    feedbackCopiedBtn: '已复制',
+    feedbackCopyFailed: '复制失败',
+    closeTitle: '关闭'
   },
   en: {
     exportSectionTitle: 'Export Preferences',
@@ -101,7 +109,13 @@ const I18N_STRINGS = {
     obsidianPolicyCopy: 'Copy',
     autoSaveText: 'Changes saved automatically',
     savedFeedback: 'Settings saved',
-    repoLinkTitle: 'GitHub — View open-source repository'
+    repoLinkTitle: 'GitHub — View open-source repository',
+    feedbackBtnTooltip: `Feedback & contact (${FEEDBACK_EMAIL})`,
+    feedbackPopoverTitle: 'Feedback & contact',
+    feedbackCopyBtn: 'Copy',
+    feedbackCopiedBtn: 'Copied',
+    feedbackCopyFailed: 'Copy failed',
+    closeTitle: 'Close'
   }
 };
 
@@ -210,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Render Row 3 (Obsidian Vault) across 4 unified states
   const updateObsidianVaultRowState = () => {
-    const isObsidianBundle = obsidianBundleAssetsToggle ? obsidianBundleAssetsToggle.checked : false;
+    const isObsidianBundle = obsidianBundleAssetsToggle ? obsidianBundleAssetsToggle.checked : DEFAULT_SETTINGS.obsidianBundleAssets;
     const isZipFallback = !!preservedState.obsidianZipFallback;
     const boundDirName = (preservedState.obsidianVaultDirName || '').trim();
 
@@ -422,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bundleAssets: localStorage.getItem('bundleAssets') !== 'false',
         enableNotifications: localStorage.getItem('enableNotifications') !== 'false',
         obsidianPromptFolder: localStorage.getItem('obsidianPromptFolder') !== 'false',
-        obsidianBundleAssets: localStorage.getItem('obsidianBundleAssets') === 'true',
+        obsidianBundleAssets: localStorage.getItem('obsidianBundleAssets') !== 'false',
         obsidianZipFallback: localStorage.getItem('obsidianZipFallback') === 'true',
         obsidianVaultDirName: localStorage.getItem('obsidianVaultDirName') || '',
         obsidianFolder: localStorage.getItem('obsidianFolder') || DEFAULT_SETTINGS.obsidianFolder,
@@ -565,6 +579,190 @@ document.addEventListener('DOMContentLoaded', () => {
           Promise.resolve(chrome.tabs.create({ url: chrome.runtime.getURL('obsidian-guide.html') })).catch(() => {});
         }
       } catch (e) {}
+    });
+  }
+
+  // Feedback email popover (anchored above footer; isolated from #statusIndicator)
+  const feedbackBtn = document.getElementById('feedbackBtn');
+  const feedbackPopover = document.getElementById('feedbackPopover');
+  const feedbackPopoverTitle = document.getElementById('feedbackPopoverTitle');
+  const feedbackEmailText = document.getElementById('feedbackEmailText');
+  const feedbackCloseBtn = document.getElementById('feedbackCloseBtn');
+  const feedbackCopyBtn = document.getElementById('feedbackCopyBtn');
+  const feedbackCopyStatus = document.getElementById('feedbackCopyStatus');
+
+  const feedbackTooltipText = getMsg('feedbackBtnTooltip', strings.feedbackBtnTooltip);
+  const feedbackTitleText = getMsg('feedbackPopoverTitle', strings.feedbackPopoverTitle);
+  const feedbackCloseText = getMsg('closeTitle', strings.closeTitle);
+  const feedbackCopyLabel = getMsg('feedbackCopyBtn', strings.feedbackCopyBtn);
+  const feedbackCopiedLabel = getMsg('feedbackCopiedBtn', strings.feedbackCopiedBtn);
+  const feedbackCopyFailedLabel = getMsg('feedbackCopyFailed', strings.feedbackCopyFailed);
+
+  if (feedbackBtn) {
+    feedbackBtn.title = feedbackTooltipText;
+    feedbackBtn.setAttribute('aria-label', feedbackTitleText);
+  }
+  if (feedbackPopoverTitle) {
+    feedbackPopoverTitle.textContent = feedbackTitleText;
+  }
+  if (feedbackEmailText) {
+    feedbackEmailText.textContent = FEEDBACK_EMAIL;
+  }
+  if (feedbackCloseBtn) {
+    feedbackCloseBtn.title = feedbackCloseText;
+    feedbackCloseBtn.setAttribute('aria-label', feedbackCloseText);
+  }
+  if (feedbackCopyBtn) {
+    feedbackCopyBtn.textContent = feedbackCopyLabel;
+  }
+
+  let isFeedbackOpen = false;
+  let isCopyingFallback = false;
+  let feedbackCopyTimer = null;
+
+  const setFeedbackPopoverOpen = (open, restoreFocus = false) => {
+    if (!feedbackPopover || !feedbackBtn) return;
+    isFeedbackOpen = Boolean(open);
+    if (!isFeedbackOpen && feedbackPopover.contains(document.activeElement)) {
+      if (restoreFocus) {
+        feedbackBtn.focus();
+      } else if (typeof document.activeElement?.blur === 'function') {
+        document.activeElement.blur();
+      }
+    }
+    feedbackPopover.inert = !isFeedbackOpen;
+    feedbackPopover.classList.toggle('is-open', isFeedbackOpen);
+    feedbackPopover.setAttribute('aria-hidden', String(!isFeedbackOpen));
+    feedbackBtn.setAttribute('aria-expanded', String(isFeedbackOpen));
+    if (!isFeedbackOpen && restoreFocus && document.activeElement !== feedbackBtn) {
+      feedbackBtn.focus();
+    }
+  };
+
+  const selectFeedbackEmailText = () => {
+    if (!feedbackEmailText || typeof window.getSelection !== 'function') return;
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(feedbackEmailText);
+      const selection = window.getSelection();
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+    } catch (e) {}
+  };
+
+  const copyViaExecCommand = () => {
+    const prevActive = document.activeElement;
+    let ta = null;
+    isCopyingFallback = true;
+    try {
+      ta = document.createElement('textarea');
+      ta.value = FEEDBACK_EMAIL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      ta.style.opacity = '0';
+      ta.style.pointerEvents = 'none';
+      document.body.appendChild(ta);
+      ta.select();
+      return document.execCommand('copy');
+    } catch (e) {
+      return false;
+    } finally {
+      if (ta && ta.parentNode) {
+        ta.parentNode.removeChild(ta);
+      }
+      if (prevActive && typeof prevActive.focus === 'function') {
+        prevActive.focus();
+      }
+      isCopyingFallback = false;
+    }
+  };
+
+  const copyFeedbackEmail = async () => {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(FEEDBACK_EMAIL);
+        return true;
+      } catch (e) {
+        // Fall through to execCommand fallback
+      }
+    }
+    return copyViaExecCommand();
+  };
+
+  const announceCopyStatus = (message) => {
+    if (!feedbackCopyStatus) return;
+    feedbackCopyStatus.textContent = '';
+    // Re-set on next frame so repeated announcements are picked up by screen readers
+    requestAnimationFrame(() => {
+      if (feedbackCopyStatus) {
+        feedbackCopyStatus.textContent = message;
+      }
+    });
+  };
+
+  if (feedbackBtn && feedbackPopover) {
+    feedbackBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setFeedbackPopoverOpen(!isFeedbackOpen);
+    });
+
+    if (feedbackCloseBtn) {
+      feedbackCloseBtn.addEventListener('click', () => {
+        setFeedbackPopoverOpen(false, true);
+      });
+    }
+
+    if (feedbackCopyBtn) {
+      feedbackCopyBtn.addEventListener('click', async () => {
+        const ok = await copyFeedbackEmail();
+        if (feedbackCopyTimer) clearTimeout(feedbackCopyTimer);
+        if (ok) {
+          feedbackCopyBtn.classList.remove('is-failed');
+          feedbackCopyBtn.classList.add('is-copied');
+          feedbackCopyBtn.textContent = feedbackCopiedLabel;
+          announceCopyStatus(feedbackCopiedLabel);
+        } else {
+          feedbackCopyBtn.classList.remove('is-copied');
+          feedbackCopyBtn.classList.add('is-failed');
+          feedbackCopyBtn.textContent = feedbackCopyFailedLabel;
+          selectFeedbackEmailText();
+          announceCopyStatus(feedbackCopyFailedLabel);
+        }
+        feedbackCopyTimer = setTimeout(() => {
+          feedbackCopyBtn.classList.remove('is-copied', 'is-failed');
+          feedbackCopyBtn.textContent = feedbackCopyLabel;
+          if (feedbackCopyStatus) feedbackCopyStatus.textContent = '';
+          feedbackCopyTimer = null;
+        }, ok ? 1800 : 2500);
+      });
+    }
+
+    // Use capture phase so controls calling stopPropagation() (e.g. Obsidian vault buttons) still dismiss the popover
+    document.addEventListener('click', (e) => {
+      if (!isFeedbackOpen) return;
+      if (!feedbackPopover.contains(e.target) && !feedbackBtn.contains(e.target)) {
+        setFeedbackPopoverOpen(false);
+      }
+    }, true);
+
+    // Close popover when keyboard focus moves outside both trigger and popover (e.g. Tab / Shift+Tab)
+    document.addEventListener('focusin', (e) => {
+      if (!isFeedbackOpen || isCopyingFallback) return;
+      if (!feedbackPopover.contains(e.target) && !feedbackBtn.contains(e.target)) {
+        setFeedbackPopoverOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFeedbackOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        setFeedbackPopoverOpen(false, true);
+      }
     });
   }
 });

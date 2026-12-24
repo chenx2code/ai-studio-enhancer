@@ -23,7 +23,7 @@
     obsidianSilent: true,
     obsidianPromptFolder: true,
     obsidianFolderHistory: ['AI Studio'],
-    obsidianBundleAssets: false,
+    obsidianBundleAssets: true,
     obsidianZipFallback: false,
     obsidianVaultDirName: '',
     obsidianDuplicatePolicy: 'overwrite'
@@ -1358,7 +1358,7 @@
       defaultFolder = 'AI Studio',
       historyFolders = [],
       vaultName = '',
-      bundleAssets = false,
+      bundleAssets = true,
       zipFallback = false,
       isDirectSupported = true,
       duplicatePolicy = 'overwrite',
