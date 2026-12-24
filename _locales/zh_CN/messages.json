@@ -493,5 +493,25 @@
   "closeTitle": {
     "message": "关闭",
     "description": "侧边栏抽屉与弹窗关闭按钮的提示及无障碍标签。"
+  },
+  "feedbackBtnTooltip": {
+    "message": "反馈与联系 (cx2dev@outlook.com)",
+    "description": "弹窗底部反馈邮箱图标按钮的悬停提示。"
+  },
+  "feedbackPopoverTitle": {
+    "message": "反馈与联系",
+    "description": "反馈邮箱气泡标题及触发按钮的无障碍标签。"
+  },
+  "feedbackCopyBtn": {
+    "message": "复制",
+    "description": "复制反馈邮箱按钮的默认文案。"
+  },
+  "feedbackCopiedBtn": {
+    "message": "已复制",
+    "description": "复制反馈邮箱成功后的临时确认文案。"
+  },
+  "feedbackCopyFailed": {
+    "message": "复制失败",
+    "description": "复制反馈邮箱失败后的临时提示文案。"
   }
 }

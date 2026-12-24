@@ -493,5 +493,25 @@
   "closeTitle": {
     "message": "閉じる",
     "description": "目次パネルおよびダイアログを閉じるボタンのツールチップとアクセシビリティラベル。"
+  },
+  "feedbackBtnTooltip": {
+    "message": "お問い合わせ (cx2dev@outlook.com)",
+    "description": "ポップアップ下部のフィードバックメールアイコンボタンのツールチップ。"
+  },
+  "feedbackPopoverTitle": {
+    "message": "ご意見・お問い合わせ",
+    "description": "フィードバックメールポップオーバーの見出しおよびトリガーボタンのアクセシブルラベル。"
+  },
+  "feedbackCopyBtn": {
+    "message": "コピー",
+    "description": "フィードバックメールアドレスをコピーするボタンのラベル。"
+  },
+  "feedbackCopiedBtn": {
+    "message": "コピー済み",
+    "description": "メールアドレスのコピー完了後に一時表示する確認ラベル。"
+  },
+  "feedbackCopyFailed": {
+    "message": "コピー失敗",
+    "description": "フィードバックメールアドレスのコピーに失敗した際に一時表示するラベル。"
   }
 }

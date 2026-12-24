@@ -493,5 +493,25 @@
   "closeTitle": {
     "message": "關閉",
     "description": "側邊欄抽屜與對話視窗關閉按鈕的提示文字及無障礙標籤。"
+  },
+  "feedbackBtnTooltip": {
+    "message": "意見回饋與聯絡 (cx2dev@outlook.com)",
+    "description": "彈窗底部意見回饋電子郵件圖示按鈕的懸停提示。"
+  },
+  "feedbackPopoverTitle": {
+    "message": "意見回饋與聯絡",
+    "description": "意見回饋電子郵件氣泡標題及觸發按鈕的無障礙標籤。"
+  },
+  "feedbackCopyBtn": {
+    "message": "複製",
+    "description": "複製意見回饋電子郵件按鈕的預設文字。"
+  },
+  "feedbackCopiedBtn": {
+    "message": "已複製",
+    "description": "複製意見回饋電子郵件成功後的暫時確認文字。"
+  },
+  "feedbackCopyFailed": {
+    "message": "複製失敗",
+    "description": "複製意見回饋電子郵件失敗後的暫時提示文字。"
   }
 }
