@@ -827,7 +827,7 @@
         await dir.getFileHandle(fileName, { create: false });
         return true;
       } catch (e) {
-        return false;
+        return !(e && e.name === 'NotFoundError');
       }
     };
 
@@ -1892,6 +1892,9 @@
         isBundle = bundleCheckbox.checked;
         if (!isBundle) {
           hideActionToast('aise-obsidian-fallback-toast');
+          if (!isDirectSupported && !zipFallback) {
+            isZip = false;
+          }
         } else if (!isDirectSupported) {
           isZip = true;
         }
