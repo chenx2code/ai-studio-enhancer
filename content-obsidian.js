@@ -2795,7 +2795,7 @@
           historyFolders,
           vaultName: activeSettings.obsidianVault || '',
           bundleAssets: !!activeSettings.obsidianBundleAssets,
-          zipFallback: !!activeSettings.obsidianZipFallback || (!isDirectSupported && !!activeSettings.obsidianBundleAssets),
+          zipFallback: !!activeSettings.obsidianZipFallback,
           isDirectSupported,
           duplicatePolicy: savedPolicy,
           initialHandle: permState === 'denied' ? null : dirHandle,
