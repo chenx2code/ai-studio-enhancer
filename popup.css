@@ -20,6 +20,17 @@
   --md-sys-color-switch-thumb-on: #ffffff;
   --md-sys-color-switch-check: #0b57d0;
   --md-sys-color-success: #137333;
+  --obsidian-pill-bg: var(--md-sys-color-surface-container-high);
+  --obsidian-pill-text: var(--md-sys-color-on-surface-variant);
+  --obsidian-pill-border: transparent;
+  --obsidian-chip-bg: var(--md-sys-color-surface);
+  --obsidian-chip-border: var(--md-sys-color-outline-variant);
+  --obsidian-chip-text: var(--md-sys-color-on-surface);
+  --obsidian-chip-clear-hover: var(--md-sys-color-row-hover);
+  --obsidian-restore-bg: #ffffff;
+  --obsidian-restore-hover: #f0f4f9;
+  --obsidian-restore-text: #1f1f1f;
+  --obsidian-restore-border: #dadce0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -43,6 +54,17 @@
     --md-sys-color-switch-thumb-on: #00325b;
     --md-sys-color-switch-check: #a8c7fa;
     --md-sys-color-success: #81c995;
+    --obsidian-pill-bg: var(--md-sys-color-surface-container-high);
+    --obsidian-pill-text: var(--md-sys-color-on-surface-variant);
+    --obsidian-pill-border: transparent;
+    --obsidian-chip-bg: var(--md-sys-color-surface);
+    --obsidian-chip-border: var(--md-sys-color-outline-variant);
+    --obsidian-chip-text: var(--md-sys-color-on-surface);
+    --obsidian-chip-clear-hover: var(--md-sys-color-row-hover);
+    --obsidian-restore-bg: #282a2c;
+    --obsidian-restore-hover: #333639;
+    --obsidian-restore-text: #e3e3e3;
+    --obsidian-restore-border: #3c4043;
   }
 }
 
@@ -66,6 +88,17 @@
   --md-sys-color-switch-thumb-on: #00325b;
   --md-sys-color-switch-check: #a8c7fa;
   --md-sys-color-success: #81c995;
+  --obsidian-pill-bg: var(--md-sys-color-surface-container-high);
+  --obsidian-pill-text: var(--md-sys-color-on-surface-variant);
+  --obsidian-pill-border: transparent;
+  --obsidian-chip-bg: var(--md-sys-color-surface);
+  --obsidian-chip-border: var(--md-sys-color-outline-variant);
+  --obsidian-chip-text: var(--md-sys-color-on-surface);
+  --obsidian-chip-clear-hover: var(--md-sys-color-row-hover);
+  --obsidian-restore-bg: #282a2c;
+  --obsidian-restore-hover: #333639;
+  --obsidian-restore-text: #e3e3e3;
+  --obsidian-restore-border: #3c4043;
 }
 
 * {
@@ -434,4 +467,185 @@ body {
   .repo-link:active {
     transform: none;
   }
+}
+
+/* Section Help Button */
+.section-header-with-help {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.section-help-btn {
+  width: 20px;
+  height: 20px;
+  margin: -3px 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.72;
+  transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.section-help-btn:hover {
+  background-color: var(--md-sys-color-icon-bg);
+  color: var(--md-sys-color-primary);
+  opacity: 1;
+}
+
+.section-help-btn:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 1px;
+}
+
+/* Unified Obsidian Vault 4-state controls */
+.is-hidden {
+  display: none !important;
+}
+
+.obsidian-vault-control {
+  flex-shrink: 0;
+  max-width: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.obsidian-vault-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background-color: var(--obsidian-pill-bg);
+  color: var(--obsidian-pill-text);
+  border: 1px solid var(--obsidian-pill-border);
+  font-size: 11.5px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.obsidian-vault-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 118px;
+  height: 26px;
+  padding: 0 4px 0 9px;
+  border-radius: 999px;
+  background-color: var(--obsidian-chip-bg);
+  border: 1px solid var(--obsidian-chip-border);
+  color: var(--obsidian-chip-text);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.obsidian-vault-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.25;
+  transform: translateY(-0.5px);
+}
+
+.obsidian-vault-clear-btn {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.obsidian-vault-clear-btn svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.obsidian-vault-clear-btn:hover {
+  background-color: var(--obsidian-chip-clear-hover);
+  color: var(--md-sys-color-on-surface);
+}
+
+.obsidian-vault-clear-btn:focus-visible,
+.obsidian-vault-restore-btn:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+.obsidian-vault-restore-btn {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--obsidian-restore-border);
+  background-color: var(--obsidian-restore-bg);
+  color: var(--obsidian-restore-text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 400;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.obsidian-vault-restore-btn:hover {
+  background-color: var(--obsidian-restore-hover);
+}
+
+/* Compact M3 Segmented Pill Control */
+.m3-segmented {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  background-color: var(--md-sys-color-surface);
+  flex-shrink: 0;
+}
+
+.m3-segmented-btn {
+  height: 24px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.m3-segmented-btn:hover:not([aria-checked="true"]):not(:disabled) {
+  background-color: var(--md-sys-color-row-hover);
+}
+
+.m3-segmented-btn[aria-checked="true"] {
+  background-color: var(--md-sys-color-icon-bg);
+  color: var(--md-sys-color-primary);
+}
+
+.m3-segmented-btn:focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 1px;
 }

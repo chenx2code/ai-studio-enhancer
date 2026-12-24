@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Obsidian Export Guide — AI Studio Enhancer</title>
+  <link rel="stylesheet" href="obsidian-guide.css">
+  <script src="obsidian-guide.js"></script>
+</head>
+<body>
+  <header class="doc-header">
+    <div class="doc-header-inner">
+      <div class="doc-brand">
+        <img class="brand-icon" src="icons/icon32.png" alt="AI Studio Enhancer" width="20" height="20">
+        <span class="brand-name">AI Studio Enhancer</span>
+        <span class="brand-sep" aria-hidden="true">/</span>
+        <span class="brand-page" id="headerCrumbTitle">Obsidian Guide</span>
+      </div>
+
+      <div class="doc-controls">
+        <div class="lang-menu-wrap" id="langMenuWrap">
+          <button
+            type="button"
+            class="lang-trigger"
+            id="langTriggerBtn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="langPopover"
+          >
+            <svg class="icon-globe" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5"/>
+              <path d="M2.5 12h19"/>
+              <path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19Z"/>
+            </svg>
+            <span id="langTriggerLabel">English</span>
+            <svg class="icon-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9l6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="lang-popover" id="langPopover" role="menu" aria-labelledby="langTriggerBtn" hidden></div>
+        </div>
+
+        <button
+          type="button"
+          class="theme-btn"
+          id="themeToggleBtn"
+          aria-label="Toggle color theme"
+          title="Toggle color theme"
+        ></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="doc-main">
+    <div class="reason-banner" id="reasonBanner" role="status" aria-live="polite" hidden></div>
+
+    <div class="doc-layout">
+      <aside class="doc-toc-wrap">
+        <nav class="doc-toc" id="docToc" aria-label="On this page"></nav>
+      </aside>
+
+      <article class="doc-article" id="docArticle"></article>
+    </div>
+  </main>
+
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span class="footer-feedback-label" id="footerFeedbackLabel">Still stuck? Contact</span>
+      <a class="footer-email-link" href="mailto:cx2dev@outlook.com">cx2dev@outlook.com</a>
+      <button
+        type="button"
+        class="copy-email-btn"
+        id="copyEmailBtn"
+        aria-label="Copy email address"
+        title="Copy email address"
+      >
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="11" height="11" rx="2"/>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <div class="guide-toast" id="guideToast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

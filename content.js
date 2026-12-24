@@ -100,6 +100,7 @@
 
     if (!targetUrlPattern.test(currentUrl)) {
       Markdown.abortActiveExport?.();
+      Obsidian?.abortActiveExport?.();
       if (scrollBtnResizeObserver) {
         scrollBtnResizeObserver.disconnect();
         scrollBtnResizeObserver = null;
@@ -120,6 +121,7 @@
 
     if (isTemporaryChatMode()) {
       Markdown.abortActiveExport?.();
+      Obsidian?.abortActiveExport?.();
       if (scrollBtnResizeObserver) {
         scrollBtnResizeObserver.disconnect();
         scrollBtnResizeObserver = null;
@@ -162,6 +164,9 @@
           'icon-borderless',
           Obsidian.getObsidianIconSvg()
         );
+        if (Markdown && typeof Markdown.bindExportButtonInteractions === 'function') {
+          Markdown.bindExportButtonInteractions(obsidianButton);
+        }
         const moreButton = toolbarRight.querySelector(Utils.SELECTORS.query.moreActionsButton);
         if (moreButton) moreButton.parentElement.insertBefore(obsidianButton, moreButton);
         else toolbarRight.appendChild(obsidianButton);
@@ -408,6 +413,7 @@
       if (currentUrl !== lastUrl) {
         lastUrl = currentUrl;
         Markdown.abortActiveExport?.();
+        Obsidian?.abortActiveExport?.();
         Catalog.closeIfNarrow?.();
         Catalog.clearAttachmentCache?.();
         State.setCatalogData([]);

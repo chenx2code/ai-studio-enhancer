@@ -10,6 +10,8 @@ on:
                   - "content.js"
                   - "content-utils.js"
                   - "content-state.js"
+                  - "content-zip.js"
+                  - "content-assets.js"
                   - "content-attachments.js"
                   - "content-markdown.js"
                   - "content-obsidian.js"
@@ -23,6 +25,9 @@ on:
                   - "popup.html"
                   - "popup.js"
                   - "popup.css"
+                  - "obsidian-guide.html"
+                  - "obsidian-guide.js"
+                  - "obsidian-guide.css"
                   - "_locales/**"
                   - "icons/**"
       workflow_dispatch:
@@ -66,6 +71,8 @@ jobs:
                             content.js \
                             content-utils.js \
                             content-state.js \
+                            content-zip.js \
+                            content-assets.js \
                             content-attachments.js \
                             content-markdown.js \
                             content-obsidian.js \
@@ -79,6 +86,9 @@ jobs:
                             popup.html \
                             popup.js \
                             popup.css \
+                            obsidian-guide.html \
+                            obsidian-guide.js \
+                            obsidian-guide.css \
                             manifest.json
 
                   - name: Generate changelog

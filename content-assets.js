@@ -235,7 +235,21 @@
   }
 
   function encodeMarkdownPath(filename) {
-    return filename.replace(/[% ()\[\]#?]/g, (ch) => encodeURIComponent(ch));
+    return String(filename || '').replace(/[% ()\[\]#?]/g, (ch) => {
+      if (ch === '(') return '%28';
+      if (ch === ')') return '%29';
+      return encodeURIComponent(ch);
+    });
+  }
+
+  function normalizeAssetDir(rawDir) {
+    const cleaned = String(rawDir || 'assets')
+      .replace(/\\/g, '/')
+      .split('/')
+      .map((seg) => seg.trim())
+      .filter((seg) => seg && seg !== '.' && seg !== '..')
+      .join('/');
+    return cleaned || 'assets';
   }
 
   function escapeMarkdownLinkLabel(label) {
@@ -459,12 +473,17 @@
       reportProgress(true);
     }
 
-    finalizeMarkdown(rawMarkdown) {
+    finalizeMarkdown(rawMarkdown, options = {}) {
       const Zip = global.__AIStudioEnhancer__.Zip;
       const allocateName = Zip.createUniqueNameAllocator();
       const files = new Map();         // filename -> Uint8Array
+      const assetEntries = [];         // [{ path, data }]
       const dedupeFileMap = new Map(); // dedupeKey -> filename
       const perTurnKindCounter = new Map();
+
+      const resolvedAssetDir = normalizeAssetDir(options && options.assetDir ? options.assetDir : 'assets');
+      const encodedAssetDir = resolvedAssetDir.split('/').map(encodeMarkdownPath).join('/');
+      const profile = options && options.profile === 'obsidian' ? 'obsidian' : 'standard';
 
       let markdown = rawMarkdown;
       let successCount = 0;
@@ -500,21 +519,31 @@
             filename = allocateName(desiredName);
             dedupeFileMap.set(dedupeKey, filename);
             files.set(filename, task.bytes);
+            assetEntries.push({
+              path: `${resolvedAssetDir}/${filename}`,
+              data: task.bytes
+            });
           }
 
           // Drop task-level byte reference after moving into archive map
           task.bytes = null;
 
           const encoded = encodeMarkdownPath(filename);
+          const relUrl = `./${encodedAssetDir}/${encoded}`;
           const safeLabel = escapeMarkdownLinkLabel(filename);
           if (task.kind === 'image') {
             // Quote user-uploaded images so they visually match the user prompt block
             replacement = task.role === 'user'
-              ? `> ![${safeLabel}](./assets/${encoded})`
-              : `![${safeLabel}](./assets/${encoded})`;
+              ? `> ![${safeLabel}](${relUrl})`
+              : `![${safeLabel}](${relUrl})`;
+          } else if (profile === 'obsidian' && (task.kind === 'audio' || task.kind === 'video')) {
+            // Obsidian natively embeds audio and video with ![label](relUrl)
+            replacement = task.role === 'user'
+              ? `> ![${safeLabel}](${relUrl})`
+              : `![${safeLabel}](${relUrl})`;
           } else {
             const tag = resolveDisplayFileTag(filename, task.mimeType, task.kind);
-            replacement = `> [${tag}] [${safeLabel}](./assets/${encoded})`;
+            replacement = `> [${tag}] [${safeLabel}](${relUrl})`;
           }
           successCount++;
         } else {
@@ -531,7 +560,7 @@
         markdown = markdown.replace(task.placeholder, () => replacement);
       }
 
-      return { markdown, files, successCount, skippedCount, failedCount, reasonCounts };
+      return { markdown, files, assetEntries, successCount, skippedCount, failedCount, reasonCounts };
     }
 
     release() {

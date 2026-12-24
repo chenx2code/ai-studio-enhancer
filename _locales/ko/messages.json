@@ -192,24 +192,19 @@
     "description": "팝업 내 Obsidian 설정 섹션 제목."
   },
   "obsidianPromptFolderTitle": {
-    "message": "내보내기 전 저장 폴더 묻기",
-    "description": "내보내기 전 저장 폴더 확인 설정 제목."
+    "message": "내보내기 전에 항상 묻기"
   },
   "obsidianPromptFolderDesc": {
-    "message": "내보낼 때마다 폴더 선택 창 표시",
-    "description": "내보내기 전 저장 폴더 확인 설정 설명."
+    "message": "끄면 아래 설정을 바로 사용"
   },
   "obsidianFolderTitle": {
-    "message": "기본 저장 폴더",
-    "description": "기본 Obsidian 저장 폴더 설정 제목."
+    "message": "노트 폴더"
   },
   "obsidianFolderDesc": {
-    "message": "위 설정을 끄면 바로 저장할 폴더",
-    "description": "기본 Obsidian 저장 폴더 설정 설명."
+    "message": "Vault 내 하위 폴더"
   },
   "obsidianVaultTitle": {
-    "message": "보관함(Vault) 이름",
-    "description": "Obsidian 보관함 이름 설정 제목(Obsidian 공식 한국어 용어 준수)."
+    "message": "Obsidian Vault"
   },
   "obsidianVaultDesc": {
     "message": "비워 두면 열려 있는 보관함에 저장",
@@ -236,8 +231,7 @@
     "description": "최근 사용 폴더 기록 칩 레이블."
   },
   "obsidianModalSetDefault": {
-    "message": "기본 폴더로 설정하고 다시 묻지 않기",
-    "description": "기본 폴더 기억 체크박스 레이블."
+    "message": "설정을 기억하고 다시 묻지 않기"
   },
   "obsidianLoading": {
     "message": "Obsidian으로 내보내는 중...",
@@ -314,5 +308,190 @@
   "exportSuccessDetail": {
     "message": "대화 {count}턴을 {filename}에 다운로드했습니다",
     "description": "내보내기 성공 후 대화 턴 수와 파일명을 포함한 툴팁."
+  },
+  "obsidianGuideTooltip": {
+    "message": "Obsidian 내보내기 가이드",
+    "description": "확장 설정의 Obsidian 가이드 도움말 아이콘 버튼 툴팁 및 접근성 레이블."
+  },
+  "obsidianBundleAssetsTitle": {
+    "message": "첨부파일",
+    "description": "Obsidian 내보내기 시 첨부파일을 함께 저장하는 설정 제목."
+  },
+  "obsidianBundleAssetsDesc": {
+    "message": "이미지, 오디오, 동영상 및 파일 저장"
+  },
+  "obsidianVaultUnboundDesc": {
+    "message": "첫 내보내기 시 선택 후 기억",
+    "description": "첨부파일 내보내기가 켜져 있으나 보관함 폴더가 연결되지 않았을 때 설명."
+  },
+  "obsidianVaultBoundDesc": {
+    "message": "노트와 첨부파일이 여기에 저장됨",
+    "description": "Obsidian 보관함 폴더가 연결되었을 때 설명."
+  },
+  "obsidianVaultBoundPlainDesc": {
+    "message": "노트가 여기에 직접 저장됨",
+    "description": "텍스트 전용 모드에서 Obsidian 보관함 폴더가 연결되었을 때 설명."
+  },
+  "obsidianVaultZipDesc": {
+    "message": "Obsidian ZIP으로 내보내기",
+    "description": "Obsidian ZIP 모드가 활성화되었을 때 설명."
+  },
+  "obsidianVaultUnboundPill": {
+    "message": "미설정",
+    "description": "연결된 보관함 폴더가 없을 때 표시되는 상태 배지."
+  },
+  "obsidianVaultClearTooltip": {
+    "message": "연결 해제 후 다음 내보내기 시 재선택",
+    "description": "연결된 보관함 폴더를 해제하는 버튼 툴팁."
+  },
+  "obsidianVaultRestoreBtn": {
+    "message": "보관함 연결",
+    "description": "Obsidian ZIP 모드에서 보관함 폴더 연결로 전환하는 버튼."
+  },
+  "obsidianVaultPlaceholder": {
+    "message": "기본값",
+    "description": "선택 입력 Obsidian 보관함 이름 플레이스홀더."
+  },
+  "obsidianDuplicatePolicyTitle": {
+    "message": "기존 노트가 있을 때",
+    "description": "Obsidian 중복 대화 내보내기 정책 설정 제목."
+  },
+  "obsidianDuplicatePolicyDesc": {
+    "message": "같은 폴더에 다시 내보낼 때",
+    "description": "중복 대화 내보내기 정책이 적용되는 조건 설명."
+  },
+  "obsidianPolicyOverwrite": {
+    "message": "업데이트",
+    "description": "기존 노트를 제자리에서 업데이트하는 세그먼트 옵션."
+  },
+  "obsidianPolicyCopy": {
+    "message": "사본",
+    "description": "번호가 붙은 새 사본으로 저장하는 세그먼트 옵션."
+  },
+  "obsidianSuccessWithPath": {
+    "message": "Obsidian으로 내보냈습니다 ($PATH$)",
+    "description": "Obsidian 저장 경로를 함께 표시하는 완료 툴팁.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "AI Studio/My Note"
+      }
+    }
+  },
+  "obsidianModalTitleForced": {
+    "message": "Obsidian으로 첨부파일 내보내기",
+    "description": "보관함 미연결 또는 권한 재확인이 필요할 때 표시되는 간소화 모달 제목."
+  },
+  "obsidianModalIncludeAtt": {
+    "message": "첨부파일 포함",
+    "description": "Obsidian 모달에서 첨부파일 포함 여부를 전환하는 체크박스 레이블."
+  },
+  "obsidianModalSelectVaultPlaceholder": {
+    "message": "보관함 폴더 선택",
+    "description": "연결된 보관함 폴더가 없을 때 표시되는 플레이스홀더."
+  },
+  "obsidianModalPickFolder": {
+    "message": "폴더 선택",
+    "description": "Obsidian 보관함 폴더 선택 버튼 텍스트."
+  },
+  "obsidianModalChangeFolder": {
+    "message": "변경",
+    "description": "선택된 Obsidian 보관함 폴더 변경 버튼 텍스트."
+  },
+  "obsidianModalZipStatus": {
+    "message": "Obsidian ZIP 패키지",
+    "description": "Obsidian ZIP 모드가 활성화된 경우 모달 내 상태 문구."
+  },
+  "obsidianModalExportZip": {
+    "message": "ZIP 내보내기",
+    "description": "Obsidian ZIP 모드에서 확인 버튼 텍스트."
+  },
+  "obsidianConflictSameChatHint": {
+    "message": "이 대화가 같은 제목으로 이 폴더에 이미 저장되어 있습니다",
+    "description": "대상 폴더에 현재 대화의 노트가 이미 있을 때 표시되는 안내 문구."
+  },
+  "obsidianConflictNameCollisionHint": {
+    "message": "같은 이름의 노트가 있어 자동으로 사본으로 저장됩니다",
+    "description": "대상 폴더에 다른 출처의 동명 노트가 있을 때 표시되는 안내 문구."
+  },
+  "obsidianModalBtnUpdate": {
+    "message": "노트 업데이트",
+    "description": "동일 대화 재내보내기 시 기존 노트를 업데이트하는 기본 확인 버튼 문구."
+  },
+  "obsidianModalBtnUpdateAlt": {
+    "message": "기존 업데이트",
+    "description": "기본 정책이 사본일 때 기존 노트를 업데이트하는 보조 버튼 문구."
+  },
+  "obsidianModalBtnSaveCopy": {
+    "message": "사본 저장",
+    "description": "번호가 붙은 새 사본으로 저장하는 버튼 문구."
+  },
+  "obsidianDirectWriteUnsupportedToast": {
+    "message": "이 브라우저는 보관함 폴더 저장을 지원하지 않아 Obsidian ZIP으로 내보냈습니다.",
+    "description": "File System Access API를 지원하지 않는 브라우저에서 자동으로 Obsidian ZIP 내보내기로 전환 시 표시되는 토스트."
+  },
+  "obsidianSavedToVault": {
+    "message": "$PATH$에 저장됨",
+    "description": "노트와 첨부파일이 Obsidian 보관함에 저장된 후 표시되는 토스트 제목.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/AI Studio"
+      }
+    }
+  },
+  "obsidianUpdatedInVault": {
+    "message": "$PATH$에 업데이트됨",
+    "description": "연결된 Obsidian 보관함의 기존 노트를 제자리에서 업데이트한 후 표시되는 토스트 제목.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/AI Studio"
+      }
+    }
+  },
+  "obsidianOpenInApp": {
+    "message": "Obsidian에서 열기",
+    "description": "저장 완료 토스트에서 Obsidian 앱으로 노트를 여는 버튼 텍스트."
+  },
+  "obsidianFallbackReasonSecurity": {
+    "message": "브라우저가 이 폴더 접근을 차단했습니다(iCloud 또는 시스템 제한 폴더)",
+    "description": "브라우저 보안 정책으로 폴더 접근이 차단되었을 때 표시되는 경고 카드 제목."
+  },
+  "obsidianFallbackReasonNotFound": {
+    "message": "연결된 보관함 폴더가 이동되었거나 삭제되었습니다",
+    "description": "연결된 보관함 폴더를 디스크에서 찾을 수 없을 때 표시되는 경고 카드 제목."
+  },
+  "obsidianFallbackReasonNotAllowed": {
+    "message": "이 보관함 폴더에 저장할 권한이 없습니다",
+    "description": "보관함 폴더 저장 권한이 거부되었을 때 표시되는 경고 카드 제목."
+  },
+  "obsidianFallbackReasonAbort": {
+    "message": "보관함을 선택하지 않았습니다(iCloud 등 제한 폴더는 선택할 수 없을 수 있습니다)",
+    "description": "macOS에서 미연결 상태로 폴더 선택을 취소했을 때 표시되는 경고 카드 제목."
+  },
+  "obsidianFallbackReasonUnknown": {
+    "message": "Obsidian 보관함에 저장하지 못했습니다",
+    "description": "Obsidian 보관함 저장 중 알 수 없는 오류가 발생했을 때 표시되는 경고 카드 제목."
+  },
+  "obsidianFallbackSubMessage": {
+    "message": "Obsidian 전용 ZIP을 사용해 압축 해제 후 보관함에 넣으면 일반 내보내기와 동일한 결과를 얻습니다.",
+    "description": "경고 카드에서 Obsidian 전용 ZIP 사용 방법을 설명하는 보조 문구."
+  },
+  "obsidianFallbackZipOnce": {
+    "message": "이번만 ZIP 다운로드",
+    "description": "기본 설정을 변경하지 않고 이번만 Obsidian ZIP 파일을 다운로드하는 버튼."
+  },
+  "obsidianFallbackAlwaysZip": {
+    "message": "앞으로 항상 ZIP 사용",
+    "description": "첨부파일 포함 Obsidian 내보내기를 항상 ZIP 대체 모드로 전환하는 버튼."
+  },
+  "obsidianFallbackLearnMore": {
+    "message": "자세히 알아보기",
+    "description": "Obsidian 저장 실패 알림에서 문제 해결 가이드를 여는 링크 문구."
+  },
+  "closeTitle": {
+    "message": "닫기",
+    "description": "목차 패널 및 모달 닫기 버튼 툴팁과 접근성 레이블."
   }
 }

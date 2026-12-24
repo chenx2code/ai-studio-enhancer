@@ -192,24 +192,19 @@
     "description": "彈出視窗中 Obsidian 設定區塊的標題。"
   },
   "obsidianPromptFolderTitle": {
-    "message": "匯出前詢問目標資料夾",
-    "description": "是否每次匯出前詢問目標資料夾的選項標題。"
+    "message": "每次匯出前詢問"
   },
   "obsidianPromptFolderDesc": {
-    "message": "每次匯出時跳出視窗選擇目標資料夾",
-    "description": "是否每次匯出前詢問目標資料夾的選項說明。"
+    "message": "關閉時直接使用下方設定"
   },
   "obsidianFolderTitle": {
-    "message": "預設目標資料夾",
-    "description": "預設目標資料夾選項標題。"
+    "message": "筆記資料夾"
   },
   "obsidianFolderDesc": {
-    "message": "關閉上方開關時直接匯出至此資料夾",
-    "description": "預設目標資料夾選項說明。"
+    "message": "保管庫內的子資料夾路徑"
   },
   "obsidianVaultTitle": {
-    "message": "保管庫（Vault）名稱",
-    "description": "Obsidian 保管庫名稱選項標題（採用 Obsidian 繁中官方譯名）。"
+    "message": "Obsidian 保管庫"
   },
   "obsidianVaultDesc": {
     "message": "保留空白時建立於目前開啟的保管庫",
@@ -236,8 +231,7 @@
     "description": "視窗中最近使用資料夾歷史標籤開頭文字。"
   },
   "obsidianModalSetDefault": {
-    "message": "設為預設資料夾且不再詢問",
-    "description": "視窗中記住預設資料夾的核取方塊文字。"
+    "message": "記住設定，下次不再詢問"
   },
   "obsidianLoading": {
     "message": "正在匯出至 Obsidian...",
@@ -314,5 +308,190 @@
   "exportSuccessDetail": {
     "message": "已下載 {count} 輪對話至 {filename}",
     "description": "匯出成功後包含輪數與檔名的按鈕提示。"
+  },
+  "obsidianGuideTooltip": {
+    "message": "Obsidian 匯出指南",
+    "description": "擴充功能設定中 Obsidian 指南問號圖示按鈕的提示及無障礙標籤。"
+  },
+  "obsidianBundleAssetsTitle": {
+    "message": "匯出附件",
+    "description": "匯出至 Obsidian 時同步儲存附件的開關標題。"
+  },
+  "obsidianBundleAssetsDesc": {
+    "message": "儲存圖片、音訊、影片與檔案"
+  },
+  "obsidianVaultUnboundDesc": {
+    "message": "首次匯出時選擇並記住",
+    "description": "開啟匯出附件且尚未綁定本機保管庫資料夾時的副標題。"
+  },
+  "obsidianVaultBoundDesc": {
+    "message": "筆記與附件將儲存至此",
+    "description": "已綁定 Obsidian 保管庫資料夾時的副標題。"
+  },
+  "obsidianVaultBoundPlainDesc": {
+    "message": "筆記將直接儲存至此資料夾",
+    "description": "純文字模式下已綁定 Obsidian 保管庫資料夾時的副標題。"
+  },
+  "obsidianVaultZipDesc": {
+    "message": "Obsidian ZIP 打包匯出",
+    "description": "啟用 Obsidian ZIP 匯出模式時的副標題。"
+  },
+  "obsidianVaultUnboundPill": {
+    "message": "未設定",
+    "description": "尚未綁定保管庫資料夾時顯示的狀態膠囊文字。"
+  },
+  "obsidianVaultClearTooltip": {
+    "message": "清除綁定，下次匯出時重新選擇",
+    "description": "清除已綁定 Obsidian 保管庫資料夾按鈕的提示文字。"
+  },
+  "obsidianVaultRestoreBtn": {
+    "message": "連結保管庫",
+    "description": "從 Obsidian ZIP 模式切換回連結保管庫資料夾的按鈕文字。"
+  },
+  "obsidianVaultPlaceholder": {
+    "message": "預設",
+    "description": "選填 Obsidian 保管庫名稱輸入框提示文字。"
+  },
+  "obsidianDuplicatePolicyTitle": {
+    "message": "已有筆記時",
+    "description": "Obsidian 重複對話匯出策略設定標題。"
+  },
+  "obsidianDuplicatePolicyDesc": {
+    "message": "同資料夾再次匯出目前對話",
+    "description": "Obsidian 重複對話匯出策略適用範圍說明。"
+  },
+  "obsidianPolicyOverwrite": {
+    "message": "更新",
+    "description": "原地更新已有對話筆記的分段選項文字。"
+  },
+  "obsidianPolicyCopy": {
+    "message": "副本",
+    "description": "另存為編號副本的分段選項文字。"
+  },
+  "obsidianSuccessWithPath": {
+    "message": "已匯出至 Obsidian（$PATH$）",
+    "description": "匯出至 Obsidian 成功後附帶筆記路徑的提示文字。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "AI Studio/My Note"
+      }
+    }
+  },
+  "obsidianModalTitleForced": {
+    "message": "匯出附件至 Obsidian",
+    "description": "未綁定保管庫或需重新授權時彈出的極簡強制備援視窗標題。"
+  },
+  "obsidianModalIncludeAtt": {
+    "message": "包含附件",
+    "description": "Obsidian 視窗內嵌包含附件核取方塊文字。"
+  },
+  "obsidianModalSelectVaultPlaceholder": {
+    "message": "請選擇保管庫資料夾",
+    "description": "未綁定保管庫資料夾時視窗佔位提示文字。"
+  },
+  "obsidianModalPickFolder": {
+    "message": "選擇資料夾",
+    "description": "選擇 Obsidian 保管庫資料夾的按鈕文字。"
+  },
+  "obsidianModalChangeFolder": {
+    "message": "更換",
+    "description": "更換已選 Obsidian 保管庫資料夾的按鈕文字。"
+  },
+  "obsidianModalZipStatus": {
+    "message": "Obsidian ZIP 打包",
+    "description": "視窗內啟用 Obsidian ZIP 打包模式時的狀態提示。"
+  },
+  "obsidianModalExportZip": {
+    "message": "匯出 ZIP",
+    "description": "Obsidian ZIP 模式下視窗主確認按鈕文字。"
+  },
+  "obsidianConflictSameChatHint": {
+    "message": "此對話已以該標題儲存在該資料夾",
+    "description": "目標資料夾已存在目前對話筆記時的提示文字。"
+  },
+  "obsidianConflictNameCollisionHint": {
+    "message": "該資料夾已有同名筆記，將自動另存為副本",
+    "description": "目標資料夾存在其他來源同名筆記時的提示文字。"
+  },
+  "obsidianModalBtnUpdate": {
+    "message": "更新筆記",
+    "description": "同對話重複匯出且預設策略為更新時的主確認按鈕文字。"
+  },
+  "obsidianModalBtnUpdateAlt": {
+    "message": "更新已有",
+    "description": "同對話重複匯出且預設策略為副本時的左下角次要按鈕文字。"
+  },
+  "obsidianModalBtnSaveCopy": {
+    "message": "另存副本",
+    "description": "同對話重複匯出時另存為新副本的按鈕文字。"
+  },
+  "obsidianDirectWriteUnsupportedToast": {
+    "message": "目前瀏覽器不支援寫入保管庫資料夾，已自動改用 Obsidian ZIP 匯出。",
+    "description": "瀏覽器不支援目錄選擇 API 時自動改用 Obsidian ZIP 匯出的輕提示。"
+  },
+  "obsidianSavedToVault": {
+    "message": "已儲存至 $PATH$",
+    "description": "筆記與附件成功儲存至 Obsidian 保管庫後的 Toast 提示。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/AI Studio"
+      }
+    }
+  },
+  "obsidianUpdatedInVault": {
+    "message": "已更新至 $PATH$",
+    "description": "在已綁定的 Obsidian 保管庫中原地更新已有筆記後的 Toast 提示。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/AI Studio"
+      }
+    }
+  },
+  "obsidianOpenInApp": {
+    "message": "在 Obsidian 中開啟",
+    "description": "儲存成功 Toast 上用於在 Obsidian 中開啟筆記的按鈕文字。"
+  },
+  "obsidianFallbackReasonSecurity": {
+    "message": "瀏覽器禁止存取此資料夾（如 iCloud 或系統受限目錄）",
+    "description": "資料夾因瀏覽器安全原則遭阻擋時的頂部警告卡片標題。"
+  },
+  "obsidianFallbackReasonNotFound": {
+    "message": "已綁定的保管庫資料夾已被移動或刪除",
+    "description": "已綁定的保管庫資料夾在磁碟上不存在時的頂部警告卡片標題。"
+  },
+  "obsidianFallbackReasonNotAllowed": {
+    "message": "未取得此保管庫資料夾的儲存權限",
+    "description": "保管庫資料夾儲存權限遭拒絕時的頂部警告卡片標題。"
+  },
+  "obsidianFallbackReasonAbort": {
+    "message": "未選擇保管庫（如使用 iCloud 目錄可能受瀏覽器限制）",
+    "description": "macOS 未綁定狀態下取消選擇保管庫時的頂部警告卡片標題。"
+  },
+  "obsidianFallbackReasonUnknown": {
+    "message": "無法儲存至 Obsidian 保管庫",
+    "description": "儲存至 Obsidian 保管庫發生其他異常時的頂部警告卡片標題。"
+  },
+  "obsidianFallbackSubMessage": {
+    "message": "可改用 Obsidian 專用 ZIP，解壓拖入保管庫，效果與正常匯出一致。",
+    "description": "頂部警告卡片副文，說明 Obsidian 專用 ZIP 打包效果。"
+  },
+  "obsidianFallbackZipOnce": {
+    "message": "本次下載 ZIP",
+    "description": "僅本次下載 Obsidian ZIP 壓縮檔而不修改預設設定的按鈕文字。"
+  },
+  "obsidianFallbackAlwaysZip": {
+    "message": "以後預設用 ZIP",
+    "description": "將 Obsidian 附件匯出預設模式切換為 ZIP 備援模式的按鈕文字。"
+  },
+  "obsidianFallbackLearnMore": {
+    "message": "瞭解更多",
+    "description": "Obsidian 寫入失敗提示條中開啟排查指南的連結文字。"
+  },
+  "closeTitle": {
+    "message": "關閉",
+    "description": "側邊欄抽屜與對話視窗關閉按鈕的提示文字及無障礙標籤。"
   }
 }

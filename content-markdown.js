@@ -8,7 +8,7 @@
   let successResetTimer = null;
   let exportProgressState = null;
   let exportProgressCardEl = null;
-  let isExportBtnHovered = false;
+  let hoveredProgressBtnId = null;
   let resizeListenerBound = false;
   let toastTimer = null;
 
@@ -128,6 +128,19 @@
     return document.getElementById(btnId);
   }
 
+  function getObsidianButtonEl() {
+    const Utils = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Utils;
+    const btnId = (Utils && Utils.SELECTORS && Utils.SELECTORS.id && Utils.SELECTORS.id.obsidianButton) || 'export-obsidian-btn';
+    return document.getElementById(btnId);
+  }
+
+  function resolveProgressAnchorButton(target) {
+    if (target === 'obsidian') {
+      return getObsidianButtonEl();
+    }
+    return getExportButtonEl();
+  }
+
   function ensureExportProgressCard() {
     if (exportProgressCardEl && exportProgressCardEl.isConnected) {
       return exportProgressCardEl;
@@ -164,7 +177,7 @@
       resizeListenerBound = true;
       global.addEventListener('resize', () => {
         if (exportProgressCardEl && exportProgressCardEl.classList.contains('is-visible')) {
-          const btn = getExportButtonEl();
+          const btn = resolveProgressAnchorButton(exportProgressState && exportProgressState.target);
           if (btn) positionExportProgressCard(btn);
         }
       }, { passive: true });
@@ -174,6 +187,7 @@
 
   function renderExportProgressCard() {
     if (!exportProgressCardEl || !exportProgressState) return;
+    exportProgressCardEl.classList.toggle('is-obsidian', exportProgressState.target === 'obsidian');
     const textEl = exportProgressCardEl.querySelector('.aise-export-progress-text');
     const fillEl = exportProgressCardEl.querySelector('.aise-export-progress-fill');
     if (textEl) {
@@ -208,9 +222,11 @@
   }
 
   function showExportProgressCard(anchorBtn) {
-    const btn = anchorBtn || getExportButtonEl();
+    const btn = anchorBtn || resolveProgressAnchorButton(exportProgressState && exportProgressState.target);
     if (!btn || !btn.classList.contains('is-loading')) return;
     if (!exportProgressState || !exportProgressState.text) return;
+    const expectedAnchor = resolveProgressAnchorButton(exportProgressState.target);
+    if (expectedAnchor && btn !== expectedAnchor) return;
     const card = ensureExportProgressCard();
     if (!card) return;
     renderExportProgressCard();
@@ -218,24 +234,29 @@
     positionExportProgressCard(btn);
   }
 
-  function hideExportProgressCard({ clearState = true } = {}) {
+  function hideExportProgressCard({ clearState = true, target = '' } = {}) {
+    if (target && exportProgressState && exportProgressState.target && exportProgressState.target !== target) {
+      return;
+    }
     if (clearState) {
       exportProgressState = null;
-      isExportBtnHovered = false;
+      hoveredProgressBtnId = null;
     }
     if (exportProgressCardEl) {
       exportProgressCardEl.classList.remove('is-visible');
     }
   }
 
-  function updateExportProgress({ text = '', done = 0, total = 0, indeterminate = true } = {}) {
+  function updateExportProgress({ text = '', done = 0, total = 0, indeterminate = true, target = '' } = {}) {
+    const resolvedTarget = target || (exportProgressState && exportProgressState.target) || 'markdown';
     exportProgressState = {
       text: String(text || ''),
       done: Number(done) || 0,
       total: Number(total) || 0,
-      indeterminate: Boolean(indeterminate)
+      indeterminate: Boolean(indeterminate),
+      target: resolvedTarget
     };
-    const btn = getExportButtonEl();
+    const btn = resolveProgressAnchorButton(resolvedTarget);
     const isVisible = Boolean(exportProgressCardEl && exportProgressCardEl.classList.contains('is-visible'));
     if (isVisible) {
       renderExportProgressCard();
@@ -245,7 +266,7 @@
     if (
       btn &&
       btn.classList.contains('is-loading') &&
-      (isExportBtnHovered || matchesSelectorSafe(btn, ':hover') || matchesSelectorSafe(btn, ':focus-visible'))
+      (hoveredProgressBtnId === btn.id || matchesSelectorSafe(btn, ':hover') || matchesSelectorSafe(btn, ':focus-visible'))
     ) {
       showExportProgressCard(btn);
     }
@@ -255,23 +276,27 @@
     if (!btn || !btn.dataset || btn.dataset.aiseProgressBound === '1') return;
     btn.dataset.aiseProgressBound = '1';
     btn.addEventListener('mouseenter', () => {
-      isExportBtnHovered = true;
+      hoveredProgressBtnId = btn.id || null;
       if (btn.classList.contains('is-loading')) {
         showExportProgressCard(btn);
       }
     });
     btn.addEventListener('mouseleave', () => {
-      isExportBtnHovered = false;
+      if (hoveredProgressBtnId === btn.id) {
+        hoveredProgressBtnId = null;
+      }
       hideExportProgressCard({ clearState: false });
     });
     btn.addEventListener('focus', () => {
       if (btn.classList.contains('is-loading') && matchesSelectorSafe(btn, ':focus-visible')) {
-        isExportBtnHovered = true;
+        hoveredProgressBtnId = btn.id || null;
         showExportProgressCard(btn);
       }
     });
     btn.addEventListener('blur', () => {
-      isExportBtnHovered = false;
+      if (hoveredProgressBtnId === btn.id) {
+        hoveredProgressBtnId = null;
+      }
       hideExportProgressCard({ clearState: false });
     });
   }
@@ -545,7 +570,7 @@
         // Ignore abort errors
       }
     }
-    hideExportProgressCard({ clearState: true });
+    hideExportProgressCard({ clearState: true, target: 'markdown' });
     setExportButtonState('idle');
     return hadActive;
   }
@@ -588,6 +613,11 @@
       return;
     }
 
+    const Obsidian = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Obsidian;
+    if (Obsidian && typeof Obsidian.isCurrentlyExporting === 'function' && Obsidian.isCurrentlyExporting()) {
+      return;
+    }
+
     const conversationHistory = global.__AIStudioEnhancer__.State.getHistory();
     const promptTitle = global.__AIStudioEnhancer__.State.getTitle();
 
@@ -615,7 +645,7 @@
       didSucceed = true;
       const turnCount = groupConversationHistory(conversationHistory).length;
       const detailTip = formatSuccessDetailText(turnCount, filename);
-      hideExportProgressCard({ clearState: true });
+      hideExportProgressCard({ clearState: true, target: 'markdown' });
       setExportButtonState('success', detailTip);
       if (successResetTimer) clearTimeout(successResetTimer);
       successResetTimer = setTimeout(() => {
@@ -670,7 +700,8 @@
             if (isAborted()) return;
             updateExportProgress({
               text: getLocaleMessage(statusKey, 'Initializing Drive session...'),
-              indeterminate: true
+              indeterminate: true,
+              target: 'markdown'
             });
           }
         );
@@ -682,7 +713,8 @@
         text: formatDownloadingAssetsText(0, totalTasks, 0),
         done: 0,
         total: totalTasks,
-        indeterminate: false
+        indeterminate: false,
+        target: 'markdown'
       });
       await collector.downloadAll({
         exportId,
@@ -693,7 +725,8 @@
             text: formatDownloadingAssetsText(info.completed, info.total, info.totalBytes),
             done: info.completed,
             total: info.total,
-            indeterminate: false
+            indeterminate: false,
+            target: 'markdown'
           });
           if (onProgress) onProgress(info);
         }
@@ -716,7 +749,8 @@
       // 5. Yield one paint frame before synchronous ZIP assembly so the packing label renders
       updateExportProgress({
         text: getLocaleMessage('exportPackingZip', 'Building ZIP archive…'),
-        indeterminate: true
+        indeterminate: true,
+        target: 'markdown'
       });
       await new Promise((r) => setTimeout(r, 0));
       if (isAborted()) return;
@@ -747,7 +781,7 @@
       }
       if (exportEpoch === runEpoch) {
         activeExport = null;
-        hideExportProgressCard({ clearState: true });
+        hideExportProgressCard({ clearState: true, target: 'markdown' });
         if (!didSucceed) {
           setExportButtonState('idle');
         }
@@ -1140,41 +1174,72 @@
   /**
    * Assemble the complete Markdown document from conversation turns and settings.
    */
+  function formatLocalDate(dateInput) {
+    const d = dateInput instanceof Date && !Number.isNaN(dateInput.getTime()) ? dateInput : new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
   function assembleMarkdown(conversationHistory, promptTitle, settings) {
     const safeSettings = settings || {};
     const includeThoughts = 'includeThoughts' in safeSettings ? Boolean(safeSettings.includeThoughts) : false;
     const includeAccount = 'includeAccount' in safeSettings ? Boolean(safeSettings.includeAccount) : false;
     const includeLink = 'includeLink' in safeSettings ? Boolean(safeSettings.includeLink) : false;
     const includePromptNumber = 'includePromptNumber' in safeSettings ? Boolean(safeSettings.includePromptNumber) : true;
+    const forObsidian = Boolean(safeSettings.forObsidian);
+    const chatId = typeof safeSettings.chatId === 'string' ? safeSettings.chatId.trim() : '';
     const assetCollector = safeSettings.assetCollector || null;
 
     const rounds = groupConversationHistory(conversationHistory);
     const isChinese = detectLanguage(promptTitle, rounds);
 
     const parts = [];
-
-    // 1. Single Root Heading (H1)
+    const Utils = global.__AIStudioEnhancer__.Utils;
     const title = (promptTitle || '').trim() || (chrome.i18n.getMessage('promptTitleDefault') || (isChinese ? '未命名对话' : 'Untitled Conversation'));
-    parts.push(`# ${title}\n`);
+    const accountEmail = includeAccount && Utils && Utils.extractUserAccount ? Utils.extractUserAccount() : '';
+    const currentUrl = typeof window !== 'undefined' && window.location ? window.location.href : '';
 
-    // 2. Metadata (Account and Original Conversation Link based on popup settings)
-    const metaLines = [];
-    if (includeAccount) {
-      const Utils = global.__AIStudioEnhancer__.Utils;
-      const accountEmail = Utils && Utils.extractUserAccount ? Utils.extractUserAccount() : '';
-      if (accountEmail) {
+    if (forObsidian) {
+      // YAML Frontmatter for Obsidian Properties (JSON.stringify prevents breaking on quotes/backslashes/newlines)
+      const fmLines = [
+        '---',
+        `title: ${JSON.stringify(String(title || ''))}`
+      ];
+      if (includeLink && currentUrl) {
+        fmLines.push(`source: ${JSON.stringify(String(currentUrl))}`);
+      }
+      if (includeAccount && accountEmail) {
+        fmLines.push(`account: ${JSON.stringify(String(accountEmail))}`);
+      }
+      if (chatId) {
+        fmLines.push(`chat_id: ${JSON.stringify(String(chatId))}`);
+      }
+      fmLines.push(`exported_at: ${formatLocalDate(safeSettings.exportedAt)}`);
+      fmLines.push('tags:');
+      fmLines.push('  - ai-studio');
+      fmLines.push('---');
+      parts.push(fmLines.join('\n'));
+    } else {
+      // 1. Single Root Heading (H1)
+      parts.push(`# ${title}\n`);
+
+      // 2. Metadata (Account and Original Conversation Link based on popup settings)
+      const metaLines = [];
+      if (includeAccount && accountEmail) {
         const accountText = chrome.i18n.getMessage('accountInfo') || (isChinese ? '账号' : 'Account');
         metaLines.push(`> **${accountText}:** ${accountEmail}`);
       }
-    }
-    if (includeLink) {
-      const originalLinkText = chrome.i18n.getMessage('originalConversation') || (isChinese ? '原始对话链接' : 'Original Conversation');
-      metaLines.push(`> **${originalLinkText}:** [${window.location.href}](${window.location.href})`);
-    }
+      if (includeLink && currentUrl) {
+        const originalLinkText = chrome.i18n.getMessage('originalConversation') || (isChinese ? '原始对话链接' : 'Original Conversation');
+        metaLines.push(`> **${originalLinkText}:** [${currentUrl}](${currentUrl})`);
+      }
 
-    if (metaLines.length > 0) {
-      parts.push(metaLines.join('\n'));
-      parts.push('\n---\n');
+      if (metaLines.length > 0) {
+        parts.push(metaLines.join('\n'));
+        parts.push('\n---\n');
+      }
     }
 
     // 3. Conversation Rounds
@@ -1392,7 +1457,17 @@
     exportToMarkdown,
     downloadMarkdown: exportToMarkdown,
     abortActiveExport,
+    isExporting: () => Boolean(activeExport),
     bindExportButtonInteractions,
+    updateExportProgress,
+    hideExportProgressCard,
+    createCancellableSpinnerNode,
+    createCheckIconNode,
+    formatDownloadingAssetsText,
+    showExportToast,
+    notifySkipped,
+    triggerBlobDownload,
+    warmupDriveSessionIfNeeded,
     groupConversationHistory,
     assembleMarkdown,
     formatUserTurn,
