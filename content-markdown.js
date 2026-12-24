@@ -1216,7 +1216,7 @@
       if (chatId) {
         fmLines.push(`chat_id: ${JSON.stringify(String(chatId))}`);
       }
-      fmLines.push(`exported_at: ${JSON.stringify(formatLocalDate(safeSettings.exportedAt))}`);
+      fmLines.push(`exported_at: ${formatLocalDate(safeSettings.exportedAt)}`);
       fmLines.push('tags:');
       fmLines.push('  - ai-studio');
       fmLines.push('---');

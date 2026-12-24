@@ -713,7 +713,8 @@ body[data-theme="dark"],
   .aise-export-progress-fill {
     background: Highlight;
   }
-  #export-markdown-btn.is-loading:hover {
+  #export-markdown-btn.is-loading:hover,
+  #export-obsidian-btn.is-loading:hover {
     outline: 1px solid Highlight;
   }
 }

@@ -368,11 +368,38 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const STORAGE_KEYS = Object.keys(DEFAULT_SETTINGS);
+  const allControls = [
+    thoughtsToggle,
+    linkToggle,
+    accountToggle,
+    promptNumberToggle,
+    bundleAssetsToggle,
+    notificationsToggle,
+    obsidianPromptFolder,
+    obsidianBundleAssetsToggle,
+    obsidianClearVaultBtn,
+    obsidianRestoreVaultBtn,
+    obsidianFolder,
+    obsidianVault,
+    ...duplicatePolicyBtns
+  ].filter(Boolean);
+  const setControlsBootDisabled = (disabled) => {
+    allControls.forEach((ctrl) => {
+      ctrl.disabled = disabled;
+    });
+  };
+
+  let initialLoadDone = !(typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local);
+  if (!initialLoadDone) {
+    setControlsBootDisabled(true);
+  }
 
   // Load preferences from chrome.storage.local
   if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
     chrome.storage.local.get(STORAGE_KEYS, (result) => {
+      initialLoadDone = true;
       applySettingsToUI(result);
+      setControlsBootDisabled(false);
     });
 
     if (chrome.storage.onChanged && typeof chrome.storage.onChanged.addListener === 'function') {
@@ -422,8 +449,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 1500);
   };
 
-  // Save preferences on change
+  // Save preferences on change (defer until initial storage load completes to prevent overwriting preserved fields)
   const saveSettings = () => {
+    if (!initialLoadDone) return;
     const newSettings = {
       includeThoughts: thoughtsToggle ? thoughtsToggle.checked : DEFAULT_SETTINGS.includeThoughts,
       includeLink: linkToggle ? linkToggle.checked : DEFAULT_SETTINGS.includeLink,
@@ -489,6 +517,7 @@ document.addEventListener('DOMContentLoaded', () => {
       e.preventDefault();
       e.stopPropagation();
       preservedState.obsidianZipFallback = false;
+      preservedState.obsidianVaultDirName = '';
       updateObsidianVaultRowState();
       saveSettings();
     });

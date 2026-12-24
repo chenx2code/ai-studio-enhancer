@@ -235,7 +235,11 @@
   }
 
   function encodeMarkdownPath(filename) {
-    return filename.replace(/[% ()\[\]#?]/g, (ch) => encodeURIComponent(ch));
+    return String(filename || '').replace(/[% ()\[\]#?]/g, (ch) => {
+      if (ch === '(') return '%28';
+      if (ch === ')') return '%29';
+      return encodeURIComponent(ch);
+    });
   }
 
   function normalizeAssetDir(rawDir) {

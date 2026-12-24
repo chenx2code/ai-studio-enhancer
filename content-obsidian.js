@@ -68,7 +68,7 @@
       obsidianFallbackSubMessage: '可改用 Obsidian ZIP 导出，解压到仓库对应文件夹即可获得相同效果。',
       obsidianFallbackZipOnce: '本次下载 ZIP',
       obsidianFallbackAlwaysZip: '以后默认用 ZIP',
-      obsidianFallbackLearnMore: '查看指南',
+      obsidianFallbackLearnMore: '了解更多',
       exportCancelAria: '取消导出',
       exportPackingZip: '正在打包 ZIP…',
       initializingDriveSession: '正在初始化 Drive 会话...',
@@ -142,7 +142,7 @@
       obsidianModalPickFolder: 'フォルダを選択',
       obsidianModalChangeFolder: '変更',
       obsidianModalZipStatus: 'Obsidian ZIP パッケージ',
-      obsidianModalExportZip: 'ZIP をエクスポート',
+      obsidianModalExportZip: 'ZIP を出力',
       obsidianDirectWriteUnsupportedToast: 'このブラウザはローカルフォルダへの直接保存に対応していないため、Obsidian ZIP でエクスポートしました。',
       obsidianSavedToVault: '$1 に保存しました',
       obsidianUpdatedInVault: '$1 を更新しました',
@@ -158,7 +158,7 @@
       obsidianFallbackReasonAbort: 'Vault フォルダが選択されませんでした（iCloud などの保護フォルダは選択できない場合があります）',
       obsidianFallbackReasonUnknown: 'Obsidian Vault に直接保存できませんでした',
       obsidianFallbackSubMessage: '代わりに Obsidian ZIP を使用してください。Vault に展開すると同じ結果になります。',
-      obsidianFallbackZipOnce: '今回のみ ZIP をダウンロード',
+      obsidianFallbackZipOnce: '今回のみ ZIP で保存',
       obsidianFallbackAlwaysZip: '今後は常に ZIP を使用',
       obsidianFallbackLearnMore: 'ガイドを見る',
       exportCancelAria: 'エクスポートをキャンセル',
@@ -616,30 +616,54 @@
     return segments.join('/');
   }
 
-  // Compute collision-safe Obsidian note base name capped at 85 chars so " (N)" suffixes never truncate
+  // Compute collision-safe Obsidian note base name capped at 85 chars (surrogate-pair safe)
   function getObsidianNoteBase(rawTitle) {
     const Markdown = global.__AIStudioEnhancer__.Markdown;
     const Zip = global.__AIStudioEnhancer__.Zip;
+    const fallbackTitle = getLocaleMsg('promptTitleDefault', undefined, 'Conversation') || 'Conversation';
     const baseFromSanitize = (
       Markdown && typeof Markdown.sanitizeFilename === 'function'
         ? Markdown.sanitizeFilename(rawTitle)
-        : String(rawTitle || 'Conversation')
+        : String(rawTitle || fallbackTitle)
     ).replace(/\.md$/i, '');
 
-    const truncated = baseFromSanitize.slice(0, 85).replace(/^[\s.]+|[\s.]+$/g, '');
-    let clean = Zip && typeof Zip.sanitizePathSegment === 'function'
-      ? Zip.sanitizePathSegment(truncated, 85, 'Conversation')
-      : truncated;
-    if (!clean) {
-      clean = getLocaleMsg('promptTitleDefault', undefined, 'Conversation') || 'Conversation';
+    let clean = '';
+    if (Zip && typeof Zip.sanitizePathSegment === 'function') {
+      clean = Zip.sanitizePathSegment(baseFromSanitize, 85, fallbackTitle);
+    } else {
+      let end = Math.min(baseFromSanitize.length, 85);
+      if (end > 0 && end < baseFromSanitize.length) {
+        const lastCode = baseFromSanitize.charCodeAt(end - 1);
+        if (lastCode >= 0xD800 && lastCode <= 0xDBFF) end -= 1;
+      }
+      clean = baseFromSanitize.slice(0, end).replace(/^[\s.]+|[\s.]+$/g, '');
     }
-    return clean;
+    return clean || fallbackTitle;
+  }
+
+  // Read enough leading bytes from a Markdown file to cover full YAML Frontmatter (handles BOM & >2KB headers)
+  async function readFrontmatterHead(file) {
+    if (!file || typeof file.slice !== 'function') return '';
+    const size = typeof file.size === 'number' && Number.isFinite(file.size) ? file.size : 4096;
+    const initialLen = Math.min(size, 4096);
+    let text = (await file.slice(0, initialLen).text()).replace(/^\uFEFF/, '');
+    if (!/^---\r?\n/.test(text)) return text;
+    if (/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.test(text)) return text;
+    if (size > initialLen) {
+      const nextLen = Math.min(size, 32768);
+      text = (await file.slice(0, nextLen).text()).replace(/^\uFEFF/, '');
+      if (/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/.test(text) || size <= nextLen) return text;
+      const maxLen = Math.min(size, 131072);
+      text = (await file.slice(0, maxLen).text()).replace(/^\uFEFF/, '');
+    }
+    return text;
   }
 
   // Extract chat_id (or fallback prompt ID from source URL) strictly from leading YAML Frontmatter
   function parseFrontmatterChatId(headText) {
     if (typeof headText !== 'string' || !headText) return '';
-    const fmMatch = headText.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+    const cleaned = headText.replace(/^\uFEFF/, '');
+    const fmMatch = cleaned.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
     if (!fmMatch) return '';
     const fmBody = fmMatch[1];
 
@@ -703,7 +727,7 @@
 
       if (attempt === 1) hasBaseCollision = true;
       const file = await fileHandle.getFile();
-      const headText = await file.slice(0, 2048).text();
+      const headText = await readFrontmatterHead(file);
       const existingChatId = parseFrontmatterChatId(headText);
       if (chatId && existingChatId && existingChatId === chatId) {
         sameChatBase = candidate;
@@ -757,7 +781,7 @@
       }
 
       const file = await fileHandle.getFile();
-      const headText = await file.slice(0, 2048).text();
+      const headText = await readFrontmatterHead(file);
       const existingChatId = parseFrontmatterChatId(headText);
       if (chatId && existingChatId && existingChatId === chatId) {
         if (duplicatePolicy !== 'copy') {
@@ -768,11 +792,25 @@
     return { finalNoteBase: `${safeNoteBase} (${Date.now()})`, isUpdate: false };
   }
 
-  // Write assets first and the Markdown note last so Obsidian never indexes dangling links mid-write
+  // Write assets first and the Markdown note last so Obsidian never indexes dangling links mid-write.
+  // Best-effort cleans up newly created asset files if aborted or if a write fails before the note completes.
   async function writeObsidianBundleToVault(dirHandle, folder, finalNoteBase, markdown, assetEntries, options = {}) {
     const shouldAbort = options && typeof options.shouldAbort === 'function' ? options.shouldAbort : null;
     const isAborted = () => Boolean(shouldAbort && shouldAbort());
     if (isAborted()) return false;
+
+    const createdFiles = [];
+    const rollbackCreatedFiles = async () => {
+      for (let i = createdFiles.length - 1; i >= 0; i--) {
+        const { parentDir, fileName } = createdFiles[i];
+        try {
+          if (parentDir && typeof parentDir.removeEntry === 'function') {
+            await parentDir.removeEntry(fileName);
+          }
+        } catch (e) {}
+      }
+      createdFiles.length = 0;
+    };
 
     const ensureSubdir = async (root, relPath) => {
       let cur = root;
@@ -784,44 +822,77 @@
       return cur;
     };
 
-    const targetDir = await ensureSubdir(dirHandle, folder);
-    if (!targetDir || isAborted()) return false;
+    const fileExists = async (dir, fileName) => {
+      try {
+        await dir.getFileHandle(fileName, { create: false });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
 
-    if (Array.isArray(assetEntries) && assetEntries.length > 0) {
-      for (const entry of assetEntries) {
-        if (isAborted()) return false;
-        const cleanPath = String(entry.path || '').replace(/^\/+/, '');
-        const slashIdx = cleanPath.lastIndexOf('/');
-        const relDir = slashIdx > 0 ? cleanPath.slice(0, slashIdx) : '';
-        const fileName = slashIdx >= 0 ? cleanPath.slice(slashIdx + 1) : cleanPath;
-        if (!fileName) continue;
-        const parentDir = relDir ? await ensureSubdir(targetDir, relDir) : targetDir;
-        if (!parentDir || isAborted()) return false;
-        const assetHandle = await parentDir.getFileHandle(fileName, { create: true });
-        if (isAborted()) return false;
-        const writable = await assetHandle.createWritable();
-        try {
-          await writable.write(entry.data);
-          await writable.close();
-        } catch (writeErr) {
-          try { await writable.abort(); } catch (e) {}
-          throw writeErr;
+    try {
+      const targetDir = await ensureSubdir(dirHandle, folder);
+      if (!targetDir || isAborted()) return false;
+
+      if (Array.isArray(assetEntries) && assetEntries.length > 0) {
+        for (const entry of assetEntries) {
+          if (isAborted()) {
+            await rollbackCreatedFiles();
+            return false;
+          }
+          const cleanPath = String(entry.path || '').replace(/^\/+/, '');
+          const slashIdx = cleanPath.lastIndexOf('/');
+          const relDir = slashIdx > 0 ? cleanPath.slice(0, slashIdx) : '';
+          const fileName = slashIdx >= 0 ? cleanPath.slice(slashIdx + 1) : cleanPath;
+          if (!fileName) continue;
+          const parentDir = relDir ? await ensureSubdir(targetDir, relDir) : targetDir;
+          if (!parentDir || isAborted()) {
+            await rollbackCreatedFiles();
+            return false;
+          }
+          const existedBefore = await fileExists(parentDir, fileName);
+          const assetHandle = await parentDir.getFileHandle(fileName, { create: true });
+          if (!existedBefore) {
+            createdFiles.push({ parentDir, fileName });
+          }
+          if (isAborted()) {
+            await rollbackCreatedFiles();
+            return false;
+          }
+          const writable = await assetHandle.createWritable();
+          try {
+            await writable.write(entry.data);
+            await writable.close();
+          } catch (writeErr) {
+            try { await writable.abort(); } catch (e) {}
+            throw writeErr;
+          }
         }
       }
-    }
 
-    if (isAborted()) return false;
-    const noteHandle = await targetDir.getFileHandle(`${finalNoteBase}.md`, { create: true });
-    if (isAborted()) return false;
-    const noteWritable = await noteHandle.createWritable();
-    try {
-      await noteWritable.write(markdown);
-      await noteWritable.close();
-    } catch (writeErr) {
-      try { await noteWritable.abort(); } catch (e) {}
-      throw writeErr;
+      if (isAborted()) {
+        await rollbackCreatedFiles();
+        return false;
+      }
+      const noteHandle = await targetDir.getFileHandle(`${finalNoteBase}.md`, { create: true });
+      if (isAborted()) {
+        await rollbackCreatedFiles();
+        return false;
+      }
+      const noteWritable = await noteHandle.createWritable();
+      try {
+        await noteWritable.write(markdown);
+        await noteWritable.close();
+      } catch (writeErr) {
+        try { await noteWritable.abort(); } catch (e) {}
+        throw writeErr;
+      }
+      return true;
+    } catch (err) {
+      await rollbackCreatedFiles();
+      throw err;
     }
-    return true;
   }
 
   // Safely write text to system clipboard with fallback
@@ -1289,13 +1360,13 @@
       vaultName = '',
       bundleAssets = false,
       zipFallback = false,
+      isDirectSupported = true,
       duplicatePolicy = 'overwrite',
       initialHandle = null,
       initialPermState = 'none',
       onProbeConflict,
       onPickVault,
       onRequestPermission,
-      onRestoreDirect,
       onSwitchToZipOnce,
       onSwitchToAlwaysZip,
       onConfirm,
@@ -1314,7 +1385,7 @@
     hideActionToast('aise-obsidian-fallback-toast');
 
     let isBundle = isFallbackMode ? true : !!bundleAssets;
-    let isZip = isFallbackMode ? false : !!zipFallback;
+    let isZip = isFallbackMode ? false : (!!zipFallback || (!isDirectSupported && isBundle));
     let stagedHandle = initialHandle || null;
     let permState = initialPermState || (stagedHandle ? 'prompt' : 'none');
     let isBusy = false;
@@ -1515,9 +1586,11 @@
         vaultBoxValue.textContent = strings.obsidianModalZipStatus;
         vaultBoxValue.title = strings.obsidianModalZipStatus;
         vaultBoxValue.classList.remove('is-hidden', 'is-placeholder');
-        vaultActionBtn.textContent = strings.obsidianVaultRestoreBtn;
-        vaultActionBtn.dataset.action = 'restore';
-        vaultActionBtn.classList.remove('is-hidden');
+        if (isDirectSupported) {
+          vaultActionBtn.textContent = strings.obsidianVaultRestoreBtn;
+          vaultActionBtn.dataset.action = 'restore';
+          vaultActionBtn.classList.remove('is-hidden');
+        }
       } else if (stagedHandle && permState !== 'denied') {
         vaultBox.classList.add('is-bound');
         vaultBoxValue.textContent = stagedHandle.name;
@@ -1819,6 +1892,8 @@
         isBundle = bundleCheckbox.checked;
         if (!isBundle) {
           hideActionToast('aise-obsidian-fallback-toast');
+        } else if (!isDirectSupported) {
+          isZip = true;
         }
         updateVaultFieldUI();
         scheduleConflictProbe(true);
@@ -1843,7 +1918,6 @@
           updateConflictHintUI();
           if (exitZipOnPick) {
             isZip = false;
-            if (onRestoreDirect) onRestoreDirect();
           }
           hideActionToast('aise-obsidian-fallback-toast', true);
         } else {
@@ -1888,7 +1962,6 @@
         if (stagedHandle && permState !== 'denied') {
           isZip = false;
           hideActionToast('aise-obsidian-fallback-toast', true);
-          if (onRestoreDirect) onRestoreDirect();
           updateVaultFieldUI();
           scheduleConflictProbe(true);
           return;
@@ -1974,13 +2047,35 @@
       if (e.key === 'Escape') {
         e.preventDefault();
         handleCancel();
+      } else if (e.key === 'Tab') {
+        const focusables = typeof modalCard.querySelectorAll === 'function'
+          ? Array.from(modalCard.querySelectorAll('button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'))
+              .filter((el) => !el.classList || !el.classList.contains('is-hidden'))
+          : [];
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          const activeEl = document.activeElement;
+          if (e.shiftKey) {
+            if (!modalCard.contains(activeEl) || activeEl === first) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else if (!modalCard.contains(activeEl) || activeEl === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
       } else if (e.key === 'Enter') {
         if (e.isComposing || e.keyCode === 229) return;
+        if (e.target && typeof modalCard.contains === 'function' && !modalCard.contains(e.target)) {
+          return;
+        }
         const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
         const inputType = e.target && typeof e.target.getAttribute === 'function'
           ? (e.target.getAttribute('type') || '').toLowerCase()
           : '';
-        if (tag === 'button' || tag === 'a' || (tag === 'input' && inputType === 'checkbox')) {
+        if (tag === 'button' || tag === 'a' || tag === 'textarea' || (tag === 'input' && inputType === 'checkbox')) {
           return;
         }
         if (confirmBtn.disabled || isBusy) {
@@ -2586,7 +2681,7 @@
         const freshSettings = await loadFreshSettingsAsync();
         if (!isSameRouteContext()) return;
 
-        const cleanFolder = (chosenFolder || freshSettings.obsidianFolder || 'AI Studio').trim() || 'AI Studio';
+        const cleanFolder = sanitizeFolderPath(chosenFolder || freshSettings.obsidianFolder || 'AI Studio') || 'AI Studio';
         let history = Array.isArray(freshSettings.obsidianFolderHistory)
           ? freshSettings.obsidianFolderHistory.slice()
           : ['AI Studio'];
@@ -2657,7 +2752,7 @@
         if (!isSameRouteContext()) return;
         const freshSettings = await loadFreshSettingsAsync();
         if (!isSameRouteContext()) return;
-        const cleanFolder = (liveFolder || freshSettings.obsidianFolder || 'AI Studio').trim() || 'AI Studio';
+        const cleanFolder = sanitizeFolderPath(liveFolder || freshSettings.obsidianFolder || 'AI Studio') || 'AI Studio';
         let history = Array.isArray(freshSettings.obsidianFolderHistory)
           ? freshSettings.obsidianFolderHistory.slice()
           : ['AI Studio'];
@@ -2690,17 +2785,6 @@
           'AI Studio';
         const historyFolders = activeSettings.obsidianFolderHistory || [];
 
-        if (activeSettings.obsidianBundleAssets && !activeSettings.obsidianZipFallback && !isDirectSupported) {
-          exportToObsidian({
-            title,
-            folder: defaultFolder,
-            bundleAssets: true,
-            zipFallback: true,
-            unsupportedDirectWrite: true
-          });
-          return;
-        }
-
         showObsidianModal({
           mode: 'full',
           title,
@@ -2708,7 +2792,8 @@
           historyFolders,
           vaultName: activeSettings.obsidianVault || '',
           bundleAssets: !!activeSettings.obsidianBundleAssets,
-          zipFallback: !!activeSettings.obsidianZipFallback,
+          zipFallback: !!activeSettings.obsidianZipFallback || (!isDirectSupported && !!activeSettings.obsidianBundleAssets),
+          isDirectSupported,
           duplicatePolicy: savedPolicy,
           initialHandle: permState === 'denied' ? null : dirHandle,
           initialPermState: permState === 'denied' ? 'none' : permState,
@@ -2717,9 +2802,6 @@
           },
           onPickVault: pickVaultDirectory,
           onRequestPermission: requestVaultPermission,
-          onRestoreDirect: () => {
-            saveExportSettings({ obsidianZipFallback: false });
-          },
           onSwitchToZipOnce: handleSwitchToZipOnce,
           onSwitchToAlwaysZip: handleSwitchToAlwaysZip,
           onConfirm: persistAndExport
