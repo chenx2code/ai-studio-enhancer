@@ -192,24 +192,19 @@
     "description": "ポップアップ内の Obsidian 設定セクション見出し。"
   },
   "obsidianPromptFolderTitle": {
-    "message": "保存先フォルダを毎回確認",
-    "description": "エクスポート前に保存先フォルダを確認する設定のタイトル。"
+    "message": "エクスポート前に確認"
   },
   "obsidianPromptFolderDesc": {
-    "message": "エクスポート時に保存先を選択",
-    "description": "エクスポート前に保存先フォルダを確認する設定の説明。"
+    "message": "オフ時は下の設定をそのまま使用"
   },
   "obsidianFolderTitle": {
-    "message": "デフォルト保存先フォルダ",
-    "description": "デフォルト保存先フォルダ設定のタイトル。"
+    "message": "ノートフォルダ"
   },
   "obsidianFolderDesc": {
-    "message": "上の設定がオフのときの保存先",
-    "description": "デフォルト保存先フォルダ設定の説明。"
+    "message": "Vault 内のサブフォルダ"
   },
   "obsidianVaultTitle": {
-    "message": "保管庫（Vault）名",
-    "description": "Obsidian 保管庫名設定のタイトル（Obsidian 公式日本語訳に準拠）。"
+    "message": "Obsidian Vault"
   },
   "obsidianVaultDesc": {
     "message": "空欄の場合は現在の保管庫に保存",
@@ -236,8 +231,7 @@
     "description": "最近使用したフォルダ履歴チップのラベル。"
   },
   "obsidianModalSetDefault": {
-    "message": "デフォルトフォルダに設定して次回から確認しない",
-    "description": "デフォルトフォルダを記憶するチェックボックスのラベル。"
+    "message": "設定を記憶して次回から確認しない"
   },
   "obsidianLoading": {
     "message": "Obsidian にエクスポート中…",
@@ -314,5 +308,190 @@
   "exportSuccessDetail": {
     "message": "{count} 件のやり取りを {filename} にダウンロードしました",
     "description": "エクスポート完了後のターン数とファイル名を含むツールチップ。"
+  },
+  "obsidianGuideTooltip": {
+    "message": "Obsidian エクスポートガイド",
+    "description": "拡張設定の Obsidian ガイドヘルプアイコンのツールチップおよびアクセシブルラベル。"
+  },
+  "obsidianBundleAssetsTitle": {
+    "message": "添付ファイル",
+    "description": "Obsidian エクスポート時に添付ファイルも保存する設定タイトル。"
+  },
+  "obsidianBundleAssetsDesc": {
+    "message": "画像・音声・動画・ファイルを保存"
+  },
+  "obsidianVaultUnboundDesc": {
+    "message": "初回エクスポート時に選択・記憶",
+    "description": "添付出力オン・保管庫未選択時の説明。"
+  },
+  "obsidianVaultBoundDesc": {
+    "message": "ノートと添付をここに保存",
+    "description": "Obsidian 保管庫フォルダ紐付け済み時の説明。"
+  },
+  "obsidianVaultBoundPlainDesc": {
+    "message": "ノートはここに直接保存",
+    "description": "テキスト出力時に Obsidian 保管庫フォルダ紐付け済みの場合の説明。"
+  },
+  "obsidianVaultZipDesc": {
+    "message": "Obsidian ZIP で出力",
+    "description": "Obsidian ZIP 出力モード有効時の説明。"
+  },
+  "obsidianVaultUnboundPill": {
+    "message": "未設定",
+    "description": "Obsidian 保管庫フォルダが未設定のときに表示するバッジ。"
+  },
+  "obsidianVaultClearTooltip": {
+    "message": "紐付けを解除し次回再選択",
+    "description": "紐付けられた保管庫フォルダを解除するボタンのツールチップ。"
+  },
+  "obsidianVaultRestoreBtn": {
+    "message": "保管庫を連携",
+    "description": "Obsidian ZIP モードから保管庫フォルダの連携へ切り替えるボタン。"
+  },
+  "obsidianVaultPlaceholder": {
+    "message": "デフォルト",
+    "description": "Obsidian 保管庫名入力欄のプレースホルダー。"
+  },
+  "obsidianDuplicatePolicyTitle": {
+    "message": "既存ノートがある場合",
+    "description": "同一会話の再エクスポート時の方針設定タイトル。"
+  },
+  "obsidianDuplicatePolicyDesc": {
+    "message": "同じフォルダへ再エクスポート時",
+    "description": "重複ノート方針が適用される場面の説明。"
+  },
+  "obsidianPolicyOverwrite": {
+    "message": "更新",
+    "description": "既存ノートを上書き更新するセグメント選択肢。"
+  },
+  "obsidianPolicyCopy": {
+    "message": "コピー",
+    "description": "別名コピーとして保存するセグメント選択肢。"
+  },
+  "obsidianSuccessWithPath": {
+    "message": "Obsidian にエクスポートしました（$PATH$）",
+    "description": "Obsidian エクスポート完了時の保存先パス付きツールチップ。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Gemini/My Note"
+      }
+    }
+  },
+  "obsidianModalTitleForced": {
+    "message": "添付付きで Obsidian へ出力",
+    "description": "保管庫未紐付けまたは再認可が必要な場合に表示する最小ダイアログのタイトル。"
+  },
+  "obsidianModalIncludeAtt": {
+    "message": "添付ファイルを含める",
+    "description": "Obsidian ダイアログ内で添付ファイル出力を切り替えるチェックボックスのラベル。"
+  },
+  "obsidianModalSelectVaultPlaceholder": {
+    "message": "保管庫フォルダを選択",
+    "description": "保管庫フォルダが未選択のときのプレースホルダー。"
+  },
+  "obsidianModalPickFolder": {
+    "message": "フォルダ選択",
+    "description": "保管庫フォルダを選択するボタン文言。"
+  },
+  "obsidianModalChangeFolder": {
+    "message": "変更",
+    "description": "選択済み保管庫フォルダを変更するボタン文言。"
+  },
+  "obsidianModalZipStatus": {
+    "message": "Obsidian ZIP パッケージ",
+    "description": "Obsidian ZIP モード有効時のダイアログ内ステータス表示。"
+  },
+  "obsidianModalExportZip": {
+    "message": "ZIP を出力",
+    "description": "Obsidian ZIP モード時の確定ボタン文言。"
+  },
+  "obsidianConflictSameChatHint": {
+    "message": "この会話は同じタイトルでここに保存済みです",
+    "description": "保存先フォルダに同一会話のノートが存在する場合のヒント文言。"
+  },
+  "obsidianConflictNameCollisionHint": {
+    "message": "同名のノートが既にあります。自動でコピーとして保存されます",
+    "description": "保存先フォルダに別ソースの同名ノートが存在する場合のヒント文言。"
+  },
+  "obsidianModalBtnUpdate": {
+    "message": "ノートを更新",
+    "description": "同一会話の既存ノートを上書き更新するメインボタン文言。"
+  },
+  "obsidianModalBtnUpdateAlt": {
+    "message": "既存を更新",
+    "description": "既定がコピーのときに既存ノートを更新するサブボタン文言。"
+  },
+  "obsidianModalBtnSaveCopy": {
+    "message": "コピーを保存",
+    "description": "連番付きコピーとして保存するボタン文言。"
+  },
+  "obsidianDirectWriteUnsupportedToast": {
+    "message": "このブラウザは保管庫フォルダへの保存に非対応のため、Obsidian ZIP で出力しました。",
+    "description": "File System Access API 非対応ブラウザで自動的に Obsidian ZIP 出力へ切り替えた際の通知。"
+  },
+  "obsidianSavedToVault": {
+    "message": "$PATH$ に保存しました",
+    "description": "Obsidian 保管庫へノートと添付ファイルを保存した際のトースト文言。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/Gemini"
+      }
+    }
+  },
+  "obsidianUpdatedInVault": {
+    "message": "$PATH$ のノートを更新しました",
+    "description": "Obsidian 保管庫内の既存ノートを上書き更新した際のトースト文言。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/Gemini"
+      }
+    }
+  },
+  "obsidianOpenInApp": {
+    "message": "Obsidian で開く",
+    "description": "保存完了トースト内の Obsidian で開くボタン文言。"
+  },
+  "obsidianFallbackReasonSecurity": {
+    "message": "ブラウザがこのフォルダへのアクセスを制限しています（iCloud やシステム領域など）",
+    "description": "ブラウザのセキュリティ制限でフォルダにアクセスできない場合の警告カード見出し。"
+  },
+  "obsidianFallbackReasonNotFound": {
+    "message": "紐付け済みの保管庫フォルダが移動または削除されました",
+    "description": "紐付け済みの保管庫フォルダが見つからない場合の警告カード見出し。"
+  },
+  "obsidianFallbackReasonNotAllowed": {
+    "message": "保管庫フォルダへの保存権限がありません",
+    "description": "保管庫フォルダへの保存権限が拒否された場合の警告カード見出し。"
+  },
+  "obsidianFallbackReasonAbort": {
+    "message": "保管庫が選択されませんでした（iCloud 等の制限フォルダは選択不可の場合があります）",
+    "description": "macOS で未選択のままフォルダ選択をキャンセルした場合の警告カード見出し。"
+  },
+  "obsidianFallbackReasonUnknown": {
+    "message": "Obsidian 保管庫へ保存できませんでした",
+    "description": "Obsidian 保管庫への保存で予期しないエラーが起きた場合の警告カード見出し。"
+  },
+  "obsidianFallbackSubMessage": {
+    "message": "Obsidian 専用 ZIP を使えば、解凍して保管庫に入れるだけで通常の出力と同じ結果になります。",
+    "description": "警告カード上で Obsidian 専用 ZIP の用途を説明する補足文。"
+  },
+  "obsidianFallbackZipOnce": {
+    "message": "今回のみ ZIP で保存",
+    "description": "デフォルト設定を変更せず今回のみ Obsidian ZIP をダウンロードするボタン。"
+  },
+  "obsidianFallbackAlwaysZip": {
+    "message": "今後は常に ZIP を使用",
+    "description": "添付付き Obsidian エクスポートを常に ZIP モードに切り替えるボタン。"
+  },
+  "obsidianFallbackLearnMore": {
+    "message": "詳しく見る",
+    "description": "Obsidian 保存失敗通知からトラブルシューティングガイドを開くリンク文言。"
+  },
+  "closeTitle": {
+    "message": "閉じる",
+    "description": "目次パネルおよびダイアログを閉じるボタンのツールチップとアクセシビリティラベル。"
   }
 }

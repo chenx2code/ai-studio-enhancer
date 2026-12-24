@@ -59,6 +59,27 @@
   }
 
   /**
+   * Extract the unique Google AI Studio prompt/conversation ID from a URL.
+   * Returns '' for new_chat or non-prompt URLs.
+   */
+  function getPromptId(rawUrl) {
+    try {
+      const targetUrl = typeof rawUrl === 'string' && rawUrl.trim()
+        ? rawUrl.trim()
+        : (global.location ? global.location.href : '');
+      if (!targetUrl) return '';
+      const parsed = new URL(targetUrl, 'https://aistudio.google.com');
+      const match = parsed.pathname.match(/\/prompts\/([^/?#]+)/i);
+      if (!match || !match[1]) return '';
+      const id = decodeURIComponent(match[1]).trim();
+      if (!id || id.toLowerCase() === 'new_chat') return '';
+      return id;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /**
    * Detect the active browser/page locale variant ('zh_TW', 'zh', 'ja', 'ko', or 'en') for i18n fallbacks.
    */
   function getLocaleVariant() {
@@ -267,6 +288,7 @@
     SELECTORS,
     CONSTANTS,
     truncateText,
+    getPromptId,
     getLocaleVariant,
     showTooltip,
     hideTooltip,

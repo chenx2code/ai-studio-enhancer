@@ -469,6 +469,163 @@
     }
   }
 
+  // IndexedDB store for persisting FileSystemDirectoryHandle across sessions on AI Studio origin
+  const ObsidianVault = {
+    DB_NAME: 'aise_obsidian_vault',
+    STORE_NAME: 'handles',
+    HANDLE_KEY: 'default_vault',
+    DB_VERSION: 1,
+
+    isSupported: function () {
+      return typeof global !== 'undefined' && typeof global.showDirectoryPicker === 'function';
+    },
+
+    _openDb: function () {
+      return new Promise((resolve) => {
+        if (typeof indexedDB === 'undefined') {
+          resolve(null);
+          return;
+        }
+        try {
+          const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (db && !db.objectStoreNames.contains(this.STORE_NAME)) {
+              db.createObjectStore(this.STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+          req.onblocked = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    },
+
+    getHandle: async function () {
+      const db = await this._openDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(this.STORE_NAME, 'readonly');
+          const store = tx.objectStore(this.STORE_NAME);
+          const req = store.get(this.HANDLE_KEY);
+          req.onsuccess = () => {
+            const handle = req.result;
+            if (
+              handle &&
+              handle.kind === 'directory' &&
+              typeof handle.queryPermission === 'function'
+            ) {
+              resolve(handle);
+            } else {
+              resolve(null);
+            }
+          };
+          req.onerror = () => resolve(null);
+          tx.oncomplete = () => {
+            try { db.close(); } catch (e) {}
+          };
+          tx.onabort = () => {
+            try { db.close(); } catch (e) {}
+            resolve(null);
+          };
+        } catch (e) {
+          try { db.close(); } catch (err) {}
+          resolve(null);
+        }
+      });
+    },
+
+    saveHandle: async function (dirHandle) {
+      if (!dirHandle || dirHandle.kind !== 'directory') return false;
+      const db = await this._openDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(this.STORE_NAME, 'readwrite');
+          const store = tx.objectStore(this.STORE_NAME);
+          store.put(dirHandle, this.HANDLE_KEY);
+          tx.oncomplete = () => {
+            try { db.close(); } catch (e) {}
+            resolve(true);
+          };
+          tx.onerror = () => {
+            try { db.close(); } catch (e) {}
+            resolve(false);
+          };
+          tx.onabort = () => {
+            try { db.close(); } catch (e) {}
+            resolve(false);
+          };
+        } catch (e) {
+          try { db.close(); } catch (err) {}
+          resolve(false);
+        }
+      });
+    },
+
+    clearHandle: async function () {
+      const db = await this._openDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(this.STORE_NAME, 'readwrite');
+          const store = tx.objectStore(this.STORE_NAME);
+          store.delete(this.HANDLE_KEY);
+          tx.oncomplete = () => {
+            try { db.close(); } catch (e) {}
+            resolve(true);
+          };
+          tx.onerror = () => {
+            try { db.close(); } catch (e) {}
+            resolve(false);
+          };
+          tx.onabort = () => {
+            try { db.close(); } catch (e) {}
+            resolve(false);
+          };
+        } catch (e) {
+          try { db.close(); } catch (err) {}
+          resolve(false);
+        }
+      });
+    },
+
+    getPermissionState: async function (dirHandle) {
+      if (!dirHandle || typeof dirHandle.queryPermission !== 'function') {
+        return 'none';
+      }
+      try {
+        const state = await dirHandle.queryPermission({ mode: 'readwrite' });
+        if (state === 'granted' || state === 'prompt' || state === 'denied') {
+          return state;
+        }
+        return 'denied';
+      } catch (e) {
+        return 'denied';
+      }
+    },
+
+    verifyPermission: async function (dirHandle, requestIfNeeded = false) {
+      if (!dirHandle || typeof dirHandle.queryPermission !== 'function') {
+        return false;
+      }
+      try {
+        const current = await dirHandle.queryPermission({ mode: 'readwrite' });
+        if (current === 'granted') return true;
+        if (!requestIfNeeded || typeof dirHandle.requestPermission !== 'function') {
+          return false;
+        }
+        const requested = await dirHandle.requestPermission({ mode: 'readwrite' });
+        return requested === 'granted';
+      } catch (e) {
+        return false;
+      }
+    }
+  };
+
   global.__AIStudioEnhancer__.State = {
     getHistory: () => conversationHistory,
     setHistory: (history) => { conversationHistory = history; },
@@ -487,7 +644,8 @@
     getDriveMetadata,
     setDriveMetadata,
     setDrivePersistenceValidator,
-    clearDriveMetadataCache
+    clearDriveMetadataCache,
+    ObsidianVault
   };
 
 })(window);

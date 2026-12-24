@@ -1,5 +1,8 @@
 // content-obsidian.js
-// Handles full conversation export to Obsidian via official URI scheme and clipboard transit
+// Handles full conversation export to Obsidian:
+// - Direct Vault Write via File System Access API + IndexedDB handle persistence
+// - Full attachment bundling reusing M1 interceptor.js + content-assets.js + Drive warmup
+// - Obsidian ZIP fallback (flat archive) and obsidian://new URI fallback
 
 (function (global) {
   'use strict';
@@ -8,78 +11,7 @@
   const State = global.__AIStudioEnhancer__.State;
   const Utils = global.__AIStudioEnhancer__.Utils;
 
-  const I18N_STRINGS = {
-    zh: {
-      obsidianIdle: '一键导出至 Obsidian',
-      obsidianLoading: '正在准备导出至 Obsidian...',
-      obsidianSuccess: '已导出至 Obsidian！',
-      obsidianModalTitle: '导出至 Obsidian',
-      obsidianModalFolderLabel: '目标文件夹',
-      obsidianModalFolderPlaceholder: '例如: AI Studio 或 Work/AI',
-      obsidianModalTitleLabel: '笔记标题',
-      obsidianModalRecentLabel: '快捷历史标签:',
-      obsidianModalSetDefault: '设为默认文件夹且不再提醒',
-      cancelBtn: '取消',
-      confirmExportBtn: '确认导出',
-      closeTitle: '关闭'
-    },
-    zh_TW: {
-      obsidianIdle: '匯出至 Obsidian',
-      obsidianLoading: '正在匯出至 Obsidian...',
-      obsidianSuccess: '已匯出至 Obsidian！',
-      obsidianModalTitle: '匯出至 Obsidian',
-      obsidianModalFolderLabel: '目標資料夾',
-      obsidianModalFolderPlaceholder: '例如：AI Studio 或 Work/AI',
-      obsidianModalTitleLabel: '筆記標題',
-      obsidianModalRecentLabel: '最近使用的資料夾：',
-      obsidianModalSetDefault: '設為預設資料夾且不再詢問',
-      cancelBtn: '取消',
-      confirmExportBtn: '確認匯出',
-      closeTitle: '關閉'
-    },
-    ja: {
-      obsidianIdle: 'Obsidian にエクスポート',
-      obsidianLoading: 'Obsidian にエクスポート中…',
-      obsidianSuccess: 'Obsidian にエクスポートしました',
-      obsidianModalTitle: 'Obsidian にエクスポート',
-      obsidianModalFolderLabel: '保存先フォルダ',
-      obsidianModalFolderPlaceholder: '例：AI Studio または Work/AI',
-      obsidianModalTitleLabel: 'ノートタイトル',
-      obsidianModalRecentLabel: '最近使ったフォルダ：',
-      obsidianModalSetDefault: 'デフォルトフォルダに設定して次回から確認しない',
-      cancelBtn: 'キャンセル',
-      confirmExportBtn: 'エクスポート',
-      closeTitle: '閉じる'
-    },
-    ko: {
-      obsidianIdle: 'Obsidian으로 내보내기',
-      obsidianLoading: 'Obsidian으로 내보내는 중...',
-      obsidianSuccess: 'Obsidian으로 내보냈습니다',
-      obsidianModalTitle: 'Obsidian으로 내보내기',
-      obsidianModalFolderLabel: '저장 폴더',
-      obsidianModalFolderPlaceholder: '예: AI Studio 또는 Work/AI',
-      obsidianModalTitleLabel: '노트 제목',
-      obsidianModalRecentLabel: '최근 폴더:',
-      obsidianModalSetDefault: '기본 폴더로 설정하고 다시 묻지 않기',
-      cancelBtn: '취소',
-      confirmExportBtn: '내보내기',
-      closeTitle: '닫기'
-    },
-    en: {
-      obsidianIdle: 'Export conversation to Obsidian',
-      obsidianLoading: 'Exporting to Obsidian...',
-      obsidianSuccess: 'Exported to Obsidian!',
-      obsidianModalTitle: 'Export to Obsidian',
-      obsidianModalFolderLabel: 'Target Folder',
-      obsidianModalFolderPlaceholder: 'e.g. AI Studio or Work/AI',
-      obsidianModalTitleLabel: 'Note Title',
-      obsidianModalRecentLabel: 'Recent folders:',
-      obsidianModalSetDefault: 'Set as default folder and do not ask again',
-      cancelBtn: 'Cancel',
-      confirmExportBtn: 'Export',
-      closeTitle: 'Close'
-    }
-  };
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   const DEFAULT_SETTINGS = {
     includeThoughts: false,
@@ -90,45 +22,511 @@
     obsidianVault: '',
     obsidianSilent: true,
     obsidianPromptFolder: true,
-    obsidianFolderHistory: ['AI Studio']
+    obsidianFolderHistory: ['AI Studio'],
+    obsidianBundleAssets: false,
+    obsidianZipFallback: false,
+    obsidianVaultDirName: '',
+    obsidianDuplicatePolicy: 'overwrite'
   };
 
-  let isExporting = false;
+  const I18N_STRINGS = {
+    zh: {
+      obsidianIdle: '导出至 Obsidian',
+      obsidianLoading: '正在导出至 Obsidian...',
+      obsidianSuccess: '已导出至 Obsidian',
+      obsidianSuccessWithPath: '已导出至 Obsidian ($1)',
+      obsidianModalTitle: '导出至 Obsidian',
+      obsidianModalTitleForced: '导出附件至 Obsidian',
+      obsidianModalFolderLabel: '笔记文件夹',
+      obsidianModalFolderPlaceholder: '例如：AI Studio 或 Work/AI',
+      obsidianModalTitleLabel: '标题',
+      obsidianModalRecentLabel: '最近使用：',
+      obsidianModalSetDefault: '记住设置，下次不再询问',
+      obsidianVaultTitle: 'Obsidian 仓库',
+      obsidianVaultDesc: '留空则导出至当前活动仓库',
+      obsidianVaultRestoreBtn: '连接仓库',
+      obsidianModalIncludeAtt: '包含附件',
+      obsidianModalSelectVaultPlaceholder: '选择你的仓库文件夹',
+      obsidianModalPickFolder: '选择目录',
+      obsidianModalChangeFolder: '更换',
+      obsidianModalZipStatus: 'Obsidian ZIP 压缩包',
+      obsidianModalExportZip: '导出 ZIP',
+      obsidianDirectWriteUnsupportedToast: '当前浏览器不支持直接写入本地目录，已改用 Obsidian ZIP 导出。',
+      obsidianSavedToVault: '已保存至 $1',
+      obsidianUpdatedInVault: '已更新至 $1',
+      obsidianConflictSameChatHint: '此文件夹中已存在该对话的同名笔记',
+      obsidianConflictNameCollisionHint: '已存在同名笔记，将自动存为副本',
+      obsidianModalBtnUpdate: '更新笔记',
+      obsidianModalBtnUpdateAlt: '更新已有',
+      obsidianModalBtnSaveCopy: '存为副本',
+      obsidianOpenInApp: '在 Obsidian 中打开',
+      obsidianFallbackReasonSecurity: '浏览器限制访问该目录（如 iCloud 或系统受保护目录）',
+      obsidianFallbackReasonNotFound: '之前绑定的仓库文件夹已被移动或删除',
+      obsidianFallbackReasonNotAllowed: '未授予该仓库文件夹的写入权限',
+      obsidianFallbackReasonAbort: '未选择仓库目录（如使用 iCloud 等受限目录可能无法直接选中）',
+      obsidianFallbackReasonUnknown: '无法直接保存到 Obsidian 仓库',
+      obsidianFallbackSubMessage: '可改用 Obsidian ZIP 导出，解压到仓库对应文件夹即可获得相同效果。',
+      obsidianFallbackZipOnce: '本次下载 ZIP',
+      obsidianFallbackAlwaysZip: '以后默认用 ZIP',
+      obsidianFallbackLearnMore: '查看指南',
+      exportCancelAria: '取消导出',
+      exportPackingZip: '正在打包 ZIP…',
+      initializingDriveSession: '正在初始化 Drive 会话...',
+      cancelBtn: '取消',
+      confirmExportBtn: '导出',
+      closeTitle: '关闭'
+    },
+    zh_TW: {
+      obsidianIdle: '匯出至 Obsidian',
+      obsidianLoading: '正在匯出至 Obsidian...',
+      obsidianSuccess: '已匯出至 Obsidian',
+      obsidianSuccessWithPath: '已匯出至 Obsidian ($1)',
+      obsidianModalTitle: '匯出至 Obsidian',
+      obsidianModalTitleForced: '匯出附件至 Obsidian',
+      obsidianModalFolderLabel: '筆記資料夾',
+      obsidianModalFolderPlaceholder: '例如：AI Studio 或 Work/AI',
+      obsidianModalTitleLabel: '標題',
+      obsidianModalRecentLabel: '最近使用：',
+      obsidianModalSetDefault: '記住設定，下次不再詢問',
+      obsidianVaultTitle: 'Obsidian 保管庫',
+      obsidianVaultDesc: '留空則匯出至目前使用中的保管庫',
+      obsidianVaultRestoreBtn: '連接保管庫',
+      obsidianModalIncludeAtt: '包含附件',
+      obsidianModalSelectVaultPlaceholder: '選擇你的保管庫資料夾',
+      obsidianModalPickFolder: '選擇資料夾',
+      obsidianModalChangeFolder: '更換',
+      obsidianModalZipStatus: 'Obsidian ZIP 壓縮檔',
+      obsidianModalExportZip: '匯出 ZIP',
+      obsidianDirectWriteUnsupportedToast: '目前瀏覽器不支援直接寫入本機資料夾，已改用 Obsidian ZIP 匯出。',
+      obsidianSavedToVault: '已儲存至 $1',
+      obsidianUpdatedInVault: '已更新至 $1',
+      obsidianConflictSameChatHint: '此資料夾中已存在此對話的同名筆記',
+      obsidianConflictNameCollisionHint: '已存在同名筆記，將自動存為副本',
+      obsidianModalBtnUpdate: '更新筆記',
+      obsidianModalBtnUpdateAlt: '更新既有',
+      obsidianModalBtnSaveCopy: '存為副本',
+      obsidianOpenInApp: '在 Obsidian 中開啟',
+      obsidianFallbackReasonSecurity: '瀏覽器限制存取此資料夾（如 iCloud 或系統受保護目錄）',
+      obsidianFallbackReasonNotFound: '先前綁定的保管庫資料夾已被移動或刪除',
+      obsidianFallbackReasonNotAllowed: '未授予此保管庫資料夾的寫入權限',
+      obsidianFallbackReasonAbort: '未選擇保管庫資料夾（如使用 iCloud 等受限目錄可能無法直接選取）',
+      obsidianFallbackReasonUnknown: '無法直接儲存至 Obsidian 保管庫',
+      obsidianFallbackSubMessage: '可改用 Obsidian ZIP 匯出，解壓縮到保管庫對應資料夾即可獲得相同效果。',
+      obsidianFallbackZipOnce: '本次下載 ZIP',
+      obsidianFallbackAlwaysZip: '以後預設用 ZIP',
+      obsidianFallbackLearnMore: '查看指南',
+      exportCancelAria: '取消匯出',
+      exportPackingZip: '正在打包 ZIP…',
+      initializingDriveSession: '正在初始化 Drive 工作階段...',
+      cancelBtn: '取消',
+      confirmExportBtn: '匯出',
+      closeTitle: '關閉'
+    },
+    ja: {
+      obsidianIdle: 'Obsidian にエクスポート',
+      obsidianLoading: 'Obsidian にエクスポート中…',
+      obsidianSuccess: 'Obsidian にエクスポートしました',
+      obsidianSuccessWithPath: 'Obsidian にエクスポートしました ($1)',
+      obsidianModalTitle: 'Obsidian にエクスポート',
+      obsidianModalTitleForced: '添付ファイルを Obsidian にエクスポート',
+      obsidianModalFolderLabel: '保存先フォルダ',
+      obsidianModalFolderPlaceholder: '例：AI Studio または Work/AI',
+      obsidianModalTitleLabel: 'タイトル',
+      obsidianModalRecentLabel: '最近使ったフォルダ：',
+      obsidianModalSetDefault: '設定を記憶して次回から確認しない',
+      obsidianVaultTitle: 'Obsidian Vault',
+      obsidianVaultDesc: '空欄の場合はアクティブな Vault を使用',
+      obsidianVaultRestoreBtn: 'Vault を接続',
+      obsidianModalIncludeAtt: '添付ファイルを含める',
+      obsidianModalSelectVaultPlaceholder: 'Vault フォルダを選択',
+      obsidianModalPickFolder: 'フォルダを選択',
+      obsidianModalChangeFolder: '変更',
+      obsidianModalZipStatus: 'Obsidian ZIP パッケージ',
+      obsidianModalExportZip: 'ZIP をエクスポート',
+      obsidianDirectWriteUnsupportedToast: 'このブラウザはローカルフォルダへの直接保存に対応していないため、Obsidian ZIP でエクスポートしました。',
+      obsidianSavedToVault: '$1 に保存しました',
+      obsidianUpdatedInVault: '$1 を更新しました',
+      obsidianConflictSameChatHint: 'この会話の同名ノートが既に存在します',
+      obsidianConflictNameCollisionHint: '同名のノートが既に存在するためコピーとして保存されます',
+      obsidianModalBtnUpdate: 'ノートを更新',
+      obsidianModalBtnUpdateAlt: '既存を更新',
+      obsidianModalBtnSaveCopy: 'コピーを保存',
+      obsidianOpenInApp: 'Obsidian で開く',
+      obsidianFallbackReasonSecurity: 'ブラウザのセキュリティ制限によりこのフォルダにアクセスできません（iCloud やシステムディレクトリなど）',
+      obsidianFallbackReasonNotFound: '連携済みの Vault フォルダが移動または削除されました',
+      obsidianFallbackReasonNotAllowed: 'Vault フォルダへの書き込み権限が拒否されました',
+      obsidianFallbackReasonAbort: 'Vault フォルダが選択されませんでした（iCloud などの保護フォルダは選択できない場合があります）',
+      obsidianFallbackReasonUnknown: 'Obsidian Vault に直接保存できませんでした',
+      obsidianFallbackSubMessage: '代わりに Obsidian ZIP を使用してください。Vault に展開すると同じ結果になります。',
+      obsidianFallbackZipOnce: '今回のみ ZIP をダウンロード',
+      obsidianFallbackAlwaysZip: '今後は常に ZIP を使用',
+      obsidianFallbackLearnMore: 'ガイドを見る',
+      exportCancelAria: 'エクスポートをキャンセル',
+      exportPackingZip: 'ZIP を作成中…',
+      initializingDriveSession: 'Drive セッションを初期化中...',
+      cancelBtn: 'キャンセル',
+      confirmExportBtn: 'エクスポート',
+      closeTitle: '閉じる'
+    },
+    ko: {
+      obsidianIdle: 'Obsidian으로 내보내기',
+      obsidianLoading: 'Obsidian으로 내보내는 중...',
+      obsidianSuccess: 'Obsidian으로 내보냈습니다',
+      obsidianSuccessWithPath: 'Obsidian으로 내보냈습니다 ($1)',
+      obsidianModalTitle: 'Obsidian으로 내보내기',
+      obsidianModalTitleForced: '첨부 파일을 Obsidian으로 내보내기',
+      obsidianModalFolderLabel: '노트 폴더',
+      obsidianModalFolderPlaceholder: '예: AI Studio 또는 Work/AI',
+      obsidianModalTitleLabel: '제목',
+      obsidianModalRecentLabel: '최근 폴더:',
+      obsidianModalSetDefault: '설정을 기억하고 다시 묻지 않기',
+      obsidianVaultTitle: 'Obsidian Vault',
+      obsidianVaultDesc: '비워 두면 활성 Vault 사용',
+      obsidianVaultRestoreBtn: 'Vault 연결',
+      obsidianModalIncludeAtt: '첨부 파일 포함',
+      obsidianModalSelectVaultPlaceholder: 'Vault 폴더 선택',
+      obsidianModalPickFolder: '폴더 선택',
+      obsidianModalChangeFolder: '변경',
+      obsidianModalZipStatus: 'Obsidian ZIP 패키지',
+      obsidianModalExportZip: 'ZIP 내보내기',
+      obsidianDirectWriteUnsupportedToast: '이 브라우저는 로컬 폴더 직접 저장을 지원하지 않아 Obsidian ZIP으로 내보냈습니다.',
+      obsidianSavedToVault: '$1에 저장됨',
+      obsidianUpdatedInVault: '$1에서 업데이트됨',
+      obsidianConflictSameChatHint: '이 폴더에 같은 제목의 현재 대화 노트가 이미 있습니다',
+      obsidianConflictNameCollisionHint: '같은 이름의 노트가 있어 사본으로 저장됩니다',
+      obsidianModalBtnUpdate: '노트 업데이트',
+      obsidianModalBtnUpdateAlt: '기존 업데이트',
+      obsidianModalBtnSaveCopy: '사본 저장',
+      obsidianOpenInApp: 'Obsidian에서 열기',
+      obsidianFallbackReasonSecurity: '브라우저 보안 정책으로 인해 이 폴더에 접근할 수 없습니다(iCloud 또는 시스템 폴더 등)',
+      obsidianFallbackReasonNotFound: '연결된 Vault 폴더가 이동되거나 삭제되었습니다',
+      obsidianFallbackReasonNotAllowed: 'Vault 폴더에 대한 쓰기 권한이 거부되었습니다',
+      obsidianFallbackReasonAbort: 'Vault 폴더가 선택되지 않았습니다(iCloud 등 보호된 폴더는 선택할 수 없을 수 있습니다)',
+      obsidianFallbackReasonUnknown: 'Obsidian Vault에 직접 저장하지 못했습니다',
+      obsidianFallbackSubMessage: '대신 Obsidian ZIP을 사용하세요. Vault 폴더에 압축을 풀면 동일한 결과를 얻을 수 있습니다.',
+      obsidianFallbackZipOnce: '이번만 ZIP 다운로드',
+      obsidianFallbackAlwaysZip: '항상 ZIP 사용',
+      obsidianFallbackLearnMore: '자세히 알아보기',
+      exportCancelAria: '내보내기 취소',
+      exportPackingZip: 'ZIP 파일 생성 중…',
+      initializingDriveSession: 'Drive 세션 초기화 중...',
+      cancelBtn: '취소',
+      confirmExportBtn: '내보내기',
+      closeTitle: '닫기'
+    },
+    en: {
+      obsidianIdle: 'Export to Obsidian',
+      obsidianLoading: 'Exporting to Obsidian...',
+      obsidianSuccess: 'Exported to Obsidian',
+      obsidianSuccessWithPath: 'Exported to Obsidian ($1)',
+      obsidianModalTitle: 'Export to Obsidian',
+      obsidianModalTitleForced: 'Export Attachments to Obsidian',
+      obsidianModalFolderLabel: 'Note folder',
+      obsidianModalFolderPlaceholder: 'e.g., AI Studio or Work/AI',
+      obsidianModalTitleLabel: 'Title',
+      obsidianModalRecentLabel: 'Recent:',
+      obsidianModalSetDefault: "Remember settings and don't ask again",
+      obsidianVaultTitle: 'Obsidian Vault',
+      obsidianVaultDesc: 'Leave blank for active vault',
+      obsidianVaultRestoreBtn: 'Connect vault',
+      obsidianModalIncludeAtt: 'Include attachments',
+      obsidianModalSelectVaultPlaceholder: 'Select your vault folder',
+      obsidianModalPickFolder: 'Select folder',
+      obsidianModalChangeFolder: 'Change',
+      obsidianModalZipStatus: 'Obsidian ZIP package',
+      obsidianModalExportZip: 'Export ZIP',
+      obsidianDirectWriteUnsupportedToast: "Direct folder save isn't supported in this browser — exported as Obsidian ZIP.",
+      obsidianSavedToVault: 'Saved to $1',
+      obsidianUpdatedInVault: 'Updated in $1',
+      obsidianConflictSameChatHint: 'This chat is already saved here with this title',
+      obsidianConflictNameCollisionHint: 'A note with this name exists — will save as a copy',
+      obsidianModalBtnUpdate: 'Update note',
+      obsidianModalBtnUpdateAlt: 'Update existing',
+      obsidianModalBtnSaveCopy: 'Save copy',
+      obsidianOpenInApp: 'Open in Obsidian',
+      obsidianFallbackReasonSecurity: 'Browser blocked access to this folder (e.g. iCloud or system directory)',
+      obsidianFallbackReasonNotFound: 'The bound Vault folder was moved or deleted',
+      obsidianFallbackReasonNotAllowed: 'Permission to save to this Vault folder was denied',
+      obsidianFallbackReasonAbort: 'No Vault selected (restricted folders like iCloud may be unavailable)',
+      obsidianFallbackReasonUnknown: "Couldn't save to your Obsidian Vault",
+      obsidianFallbackSubMessage: 'Use Obsidian ZIP instead — extract into your Vault for the exact same result.',
+      obsidianFallbackZipOnce: 'Download ZIP once',
+      obsidianFallbackAlwaysZip: 'Always use ZIP',
+      obsidianFallbackLearnMore: 'Learn more',
+      exportCancelAria: 'Cancel export',
+      exportPackingZip: 'Building ZIP archive…',
+      initializingDriveSession: 'Initializing Drive session...',
+      cancelBtn: 'Cancel',
+      confirmExportBtn: 'Export',
+      closeTitle: 'Close'
+    }
+  };
 
-  // Read a localized string from chrome.i18n first, falling back to the provided value
-  function getLocaleMsg(key, fallback) {
+  let activeExport = null;
+  let isPreparingExport = false;
+  let activeModalCloser = null;
+  let exportSeq = 0;
+  let exportEpoch = 0;
+  let successResetTimer = null;
+  const actionToasts = new Map();
+
+  // Read a localized string from chrome.i18n first, falling back to the provided template
+  function getLocaleMsg(key, substitutions, fallback) {
+    let msg = '';
     try {
       if (typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getMessage === 'function') {
-        const msg = chrome.i18n.getMessage(key);
-        if (msg) return msg;
+        msg = chrome.i18n.getMessage(key, substitutions) || '';
       }
     } catch (e) {
       // Ignore chrome.i18n lookup errors and use fallback
     }
-    return fallback;
+    if (msg) return msg;
+    let out = String(fallback || '');
+    if (Array.isArray(substitutions)) {
+      substitutions.forEach((val, idx) => {
+        out = out.replace(new RegExp(`\\$${idx + 1}`, 'g'), String(val));
+      });
+    } else if (substitutions !== undefined && substitutions !== null) {
+      out = out.replace(/\$1/g, String(substitutions));
+    }
+    return out;
   }
 
-  // Retrieve current active localization strings (preferring chrome.i18n.getMessage)
   function getStrings() {
     const localeKey = Utils && typeof Utils.getLocaleVariant === 'function' ? Utils.getLocaleVariant() : 'en';
-    const fallback = I18N_STRINGS[localeKey] || I18N_STRINGS.en;
+    const fb = I18N_STRINGS[localeKey] || I18N_STRINGS.en;
+    const t = (key, fallbackKey) => getLocaleMsg(key, undefined, fb[fallbackKey || key] || I18N_STRINGS.en[fallbackKey || key] || '');
     return {
-      obsidianIdle: getLocaleMsg('tooltipObsidian', fallback.obsidianIdle),
-      obsidianLoading: getLocaleMsg('obsidianLoading', fallback.obsidianLoading),
-      obsidianSuccess: getLocaleMsg('obsidianSuccess', fallback.obsidianSuccess),
-      obsidianModalTitle: getLocaleMsg('obsidianModalTitle', fallback.obsidianModalTitle),
-      obsidianModalFolderLabel: getLocaleMsg('obsidianModalFolderLabel', fallback.obsidianModalFolderLabel),
-      obsidianModalFolderPlaceholder: getLocaleMsg('obsidianModalFolderPlaceholder', fallback.obsidianModalFolderPlaceholder),
-      obsidianModalTitleLabel: getLocaleMsg('obsidianModalTitleLabel', fallback.obsidianModalTitleLabel),
-      obsidianModalRecentLabel: getLocaleMsg('obsidianModalRecentLabel', fallback.obsidianModalRecentLabel),
-      obsidianModalSetDefault: getLocaleMsg('obsidianModalSetDefault', fallback.obsidianModalSetDefault),
-      cancelBtn: getLocaleMsg('cancelBtn', fallback.cancelBtn),
-      confirmExportBtn: getLocaleMsg('confirmExportBtn', fallback.confirmExportBtn),
-      closeTitle: fallback.closeTitle
+      obsidianIdle: getLocaleMsg('tooltipObsidian', undefined, fb.obsidianIdle),
+      obsidianLoading: t('obsidianLoading'),
+      obsidianSuccess: t('obsidianSuccess'),
+      obsidianSuccessWithPath: (path) => getLocaleMsg('obsidianSuccessWithPath', [String(path || '')], fb.obsidianSuccessWithPath),
+      obsidianModalTitle: t('obsidianModalTitle'),
+      obsidianModalTitleForced: t('obsidianModalTitleForced'),
+      obsidianModalFolderLabel: t('obsidianModalFolderLabel'),
+      obsidianModalFolderPlaceholder: t('obsidianModalFolderPlaceholder'),
+      obsidianModalTitleLabel: t('obsidianModalTitleLabel'),
+      obsidianModalRecentLabel: t('obsidianModalRecentLabel'),
+      obsidianModalSetDefault: t('obsidianModalSetDefault'),
+      obsidianVaultTitle: t('obsidianVaultTitle'),
+      obsidianVaultDesc: t('obsidianVaultDesc'),
+      obsidianVaultRestoreBtn: t('obsidianVaultRestoreBtn'),
+      obsidianModalIncludeAtt: t('obsidianModalIncludeAtt'),
+      obsidianModalSelectVaultPlaceholder: t('obsidianModalSelectVaultPlaceholder'),
+      obsidianModalPickFolder: t('obsidianModalPickFolder'),
+      obsidianModalChangeFolder: t('obsidianModalChangeFolder'),
+      obsidianModalZipStatus: t('obsidianModalZipStatus'),
+      obsidianModalExportZip: t('obsidianModalExportZip'),
+      obsidianDirectWriteUnsupportedToast: t('obsidianDirectWriteUnsupportedToast'),
+      obsidianSavedToVault: (path) => getLocaleMsg('obsidianSavedToVault', [String(path || '')], fb.obsidianSavedToVault),
+      obsidianUpdatedInVault: (path) => getLocaleMsg('obsidianUpdatedInVault', [String(path || '')], fb.obsidianUpdatedInVault),
+      obsidianConflictSameChatHint: t('obsidianConflictSameChatHint'),
+      obsidianConflictNameCollisionHint: t('obsidianConflictNameCollisionHint'),
+      obsidianModalBtnUpdate: t('obsidianModalBtnUpdate'),
+      obsidianModalBtnUpdateAlt: t('obsidianModalBtnUpdateAlt'),
+      obsidianModalBtnSaveCopy: t('obsidianModalBtnSaveCopy'),
+      obsidianOpenInApp: t('obsidianOpenInApp'),
+      obsidianFallbackReasonSecurity: t('obsidianFallbackReasonSecurity'),
+      obsidianFallbackReasonNotFound: t('obsidianFallbackReasonNotFound'),
+      obsidianFallbackReasonNotAllowed: t('obsidianFallbackReasonNotAllowed'),
+      obsidianFallbackReasonAbort: t('obsidianFallbackReasonAbort'),
+      obsidianFallbackReasonUnknown: t('obsidianFallbackReasonUnknown'),
+      obsidianFallbackSubMessage: t('obsidianFallbackSubMessage'),
+      obsidianFallbackZipOnce: t('obsidianFallbackZipOnce'),
+      obsidianFallbackAlwaysZip: t('obsidianFallbackAlwaysZip'),
+      obsidianFallbackLearnMore: t('obsidianFallbackLearnMore'),
+      exportCancelAria: t('exportCancelAria'),
+      exportPackingZip: t('exportPackingZip'),
+      initializingDriveSession: t('initializingDriveSession'),
+      cancelBtn: t('cancelBtn'),
+      confirmExportBtn: t('confirmExportBtn'),
+      closeTitle: t('closeTitle')
     };
   }
 
-  // Get official Obsidian gemstone logo SVG markup
+  // Safe DOM element builder (strictly zero innerHTML)
+  function createEl(tag, options = {}, children = null) {
+    const el = document.createElement(tag);
+    if (options.id) el.id = options.id;
+    if (options.className) el.className = options.className;
+    if (options.text !== undefined) el.textContent = String(options.text);
+    if (options.style) {
+      Object.assign(el.style, options.style);
+    }
+    if (options.dataset) {
+      Object.keys(options.dataset).forEach((k) => {
+        el.dataset[k] = String(options.dataset[k]);
+      });
+    }
+    if (options.attrs) {
+      Object.keys(options.attrs).forEach((k) => {
+        const v = options.attrs[k];
+        if (v !== undefined && v !== null) {
+          el.setAttribute(k, String(v));
+        }
+      });
+    }
+    if (children !== null && children !== undefined) {
+      const list = Array.isArray(children) ? children : [children];
+      for (let i = 0; i < list.length; i++) {
+        const child = list[i];
+        if (child === null || child === undefined) continue;
+        if (typeof child === 'string') {
+          el.appendChild(document.createTextNode(child));
+        } else {
+          el.appendChild(child);
+        }
+      }
+    }
+    return el;
+  }
+
+  function createSvgIcon(name, attrs = {}) {
+    const specs = {
+      obsidian: {
+        viewBox: '0 0 24 24',
+        width: '16',
+        height: '16',
+        fill: 'currentColor',
+        shapes: [
+          { d: 'M9.643 14.012c.615-.183 1.605-.465 2.745-.534-.684-1.725-.849-3.235-.716-4.579.153-1.552.7-2.847 1.234-3.95.114-.235.223-.454.328-.664.149-.297.289-.577.42-.86.217-.47.378-.885.46-1.27.08-.38.08-.719-.014-1.044-.095-.325-.297-.675-.681-1.06a1.6 1.6 0 00-1.475.36l-4.95 4.453a1.602 1.602 0 00-.512.952l-.427 2.83c.67.592 2.327 2.317 3.335 4.71.09.213.174.432.253.656zM5.855 9.937c-.024.1-.057.197-.099.29L3.14 16.058a1.602 1.602 0 00.313 1.772l4.117 4.24c2.102-3.102 1.795-6.02.835-8.3-.728-1.73-1.832-3.083-2.55-3.833z' },
+          { d: 'M8.52 22.57c.073.01.146.018.22.02.781.023 2.095.091 3.16.288.87.16 2.593.642 4.011 1.056 1.082.316 2.197-.548 2.354-1.664.115-.814.33-1.735.725-2.58l-.009.004c-.67-1.87-1.523-3.077-2.417-3.847a5.294 5.294 0 00-2.777-1.258c-1.541-.216-2.952.189-3.841.45.532 2.218.368 4.828-1.425 7.53z' },
+          { d: 'M19.676 18.538a69.072 69.072 0 001.858-2.952.811.811 0 00-.061-.901c-.516-.684-1.504-2.075-2.042-3.362-.554-1.323-.636-3.378-.64-4.378a1.708 1.708 0 00-.359-1.051L15.235 1.83a3.757 3.757 0 01-.076.545c-.107.503-.307 1.004-.536 1.498-.135.29-.29.601-.446.915-.105.21-.21.42-.31.626-.517 1.068-.998 2.227-1.132 3.59-.125 1.262.046 2.73.814 4.484.128.01.257.025.386.043a6.364 6.364 0 013.327 1.506c.916.79 1.743 1.921 2.414 3.5z' }
+        ]
+      },
+      close: {
+        viewBox: '0 0 24 24',
+        width: '18',
+        height: '18',
+        fill: 'currentColor',
+        shapes: [
+          { d: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z' }
+        ]
+      },
+      check: {
+        viewBox: '0 0 24 24',
+        width: '16',
+        height: '16',
+        fill: 'currentColor',
+        shapes: [
+          { d: 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z' }
+        ]
+      },
+      modalFile: {
+        viewBox: '0 0 24 24',
+        width: '16',
+        height: '16',
+        fill: 'currentColor',
+        shapes: [
+          { d: 'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z' }
+        ]
+      },
+      modalFolder: {
+        viewBox: '0 0 24 24',
+        width: '16',
+        height: '16',
+        fill: 'currentColor',
+        shapes: [
+          { d: 'M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z' }
+        ]
+      },
+      vaultDoor: {
+        viewBox: '0 0 20 20',
+        width: '16',
+        height: '16',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.5',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        shapes: [
+          { d: 'M6.5 4.2H4a1 1 0 00-1 1v9.6a1 1 0 001 1h2.5' },
+          { d: 'M7.6 2.6l7.5 1.9a1.1 1.1 0 01.85 1.07v8.86a1.1 1.1 0 01-.85 1.07l-7.5 1.9a.75.75 0 01-.95-.73V3.33a.75.75 0 01.95-.73z' },
+          { tag: 'circle', cx: '11.3', cy: '9.2', r: '1.0' },
+          { d: 'M11.3 10.5v2.1' }
+        ]
+      },
+      infoCircle: {
+        viewBox: '0 0 24 24',
+        width: '14',
+        height: '14',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.9',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        shapes: [
+          { tag: 'circle', cx: '12', cy: '12', r: '9.5' },
+          { d: 'M12 11v5' },
+          { tag: 'circle', cx: '12', cy: '7.8', r: '0.9', fill: 'currentColor', stroke: 'none' }
+        ]
+      },
+      warningTriangle: {
+        viewBox: '0 0 24 24',
+        width: '16',
+        height: '16',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '1.9',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        shapes: [
+          { d: 'M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z' },
+          { d: 'M12 9v4' },
+          { tag: 'circle', cx: '12', cy: '17', r: '0.9', fill: 'currentColor', stroke: 'none' }
+        ]
+      },
+      externalLink: {
+        viewBox: '0 0 24 24',
+        width: '11',
+        height: '11',
+        fill: 'none',
+        stroke: 'currentColor',
+        'stroke-width': '2',
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        shapes: [
+          { d: 'M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6' },
+          { d: 'M15 3h6v6' },
+          { d: 'M10 14L21 3' }
+        ]
+      }
+    };
+
+    const spec = specs[name] || specs.obsidian;
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    const mergedAttrs = {
+      viewBox: spec.viewBox,
+      width: spec.width,
+      height: spec.height,
+      fill: spec.fill,
+      'aria-hidden': 'true',
+      ...attrs
+    };
+    if (spec.stroke) mergedAttrs.stroke = spec.stroke;
+    if (spec['stroke-width']) mergedAttrs['stroke-width'] = spec['stroke-width'];
+    if (spec['stroke-linecap']) mergedAttrs['stroke-linecap'] = spec['stroke-linecap'];
+    if (spec['stroke-linejoin']) mergedAttrs['stroke-linejoin'] = spec['stroke-linejoin'];
+
+    Object.keys(mergedAttrs).forEach((k) => {
+      if (mergedAttrs[k] !== undefined && mergedAttrs[k] !== null) {
+        svg.setAttribute(k, String(mergedAttrs[k]));
+      }
+    });
+
+    for (let i = 0; i < spec.shapes.length; i++) {
+      const shape = spec.shapes[i];
+      const node = document.createElementNS(SVG_NS, shape.tag || 'path');
+      Object.keys(shape).forEach((k) => {
+        if (k === 'tag') return;
+        node.setAttribute(k, String(shape[k]));
+      });
+      svg.appendChild(node);
+    }
+    return svg;
+  }
+
+  // Get official Obsidian gemstone logo SVG markup (used by content.js toolbar button injection)
   function getObsidianIconSvg() {
     return `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
       <path d="M9.643 14.012c.615-.183 1.605-.465 2.745-.534-.684-1.725-.849-3.235-.716-4.579.153-1.552.7-2.847 1.234-3.95.114-.235.223-.454.328-.664.149-.297.289-.577.42-.86.217-.47.378-.885.46-1.27.08-.38.08-.719-.014-1.044-.095-.325-.297-.675-.681-1.06a1.6 1.6 0 00-1.475.36l-4.95 4.453a1.602 1.602 0 00-.512.952l-.427 2.83c.67.592 2.327 2.317 3.335 4.71.09.213.174.432.253.656zM5.855 9.937c-.024.1-.057.197-.099.29L3.14 16.058a1.602 1.602 0 00.313 1.772l4.117 4.24c2.102-3.102 1.795-6.02.835-8.3-.728-1.73-1.832-3.083-2.55-3.833z"/>
@@ -137,49 +535,51 @@
     </svg>`;
   }
 
-  // Load Obsidian export preferences from storage
+  // Load Obsidian export preferences from chrome.storage.local
   function loadExportSettings(callback) {
-    const keys = [
-      'includeThoughts',
-      'includeLink',
-      'includeAccount',
-      'includePromptNumber',
-      'obsidianFolder',
-      'obsidianVault',
-      'obsidianSilent',
-      'obsidianPromptFolder',
-      'obsidianFolderHistory'
-    ];
+    const keys = Object.keys(DEFAULT_SETTINGS);
 
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.get(keys, (res) => {
-        if (!res) return callback(DEFAULT_SETTINGS);
-        callback({
-          includeThoughts: res.includeThoughts !== undefined ? !!res.includeThoughts : false,
-          includeLink: res.includeLink !== undefined ? !!res.includeLink : false,
-          includeAccount: res.includeAccount !== undefined ? !!res.includeAccount : false,
-          includePromptNumber: res.includePromptNumber !== undefined ? !!res.includePromptNumber : true,
-          obsidianFolder: res.obsidianFolder !== undefined ? String(res.obsidianFolder) : DEFAULT_SETTINGS.obsidianFolder,
-          obsidianVault: res.obsidianVault !== undefined ? String(res.obsidianVault) : DEFAULT_SETTINGS.obsidianVault,
-          obsidianSilent: res.obsidianSilent !== undefined ? !!res.obsidianSilent : DEFAULT_SETTINGS.obsidianSilent,
-          obsidianPromptFolder: res.obsidianPromptFolder !== undefined ? !!res.obsidianPromptFolder : DEFAULT_SETTINGS.obsidianPromptFolder,
-          obsidianFolderHistory: Array.isArray(res.obsidianFolderHistory) ? res.obsidianFolderHistory : DEFAULT_SETTINGS.obsidianFolderHistory
+      try {
+        chrome.storage.local.get(keys, (res) => {
+          if (!res) return callback({ ...DEFAULT_SETTINGS });
+          callback({
+            includeThoughts: res.includeThoughts !== undefined ? !!res.includeThoughts : DEFAULT_SETTINGS.includeThoughts,
+            includeLink: res.includeLink !== undefined ? !!res.includeLink : DEFAULT_SETTINGS.includeLink,
+            includeAccount: res.includeAccount !== undefined ? !!res.includeAccount : DEFAULT_SETTINGS.includeAccount,
+            includePromptNumber: res.includePromptNumber !== undefined ? !!res.includePromptNumber : DEFAULT_SETTINGS.includePromptNumber,
+            obsidianFolder: res.obsidianFolder !== undefined ? String(res.obsidianFolder) : DEFAULT_SETTINGS.obsidianFolder,
+            obsidianVault: res.obsidianVault !== undefined ? String(res.obsidianVault) : DEFAULT_SETTINGS.obsidianVault,
+            obsidianSilent: res.obsidianSilent !== undefined ? !!res.obsidianSilent : DEFAULT_SETTINGS.obsidianSilent,
+            obsidianPromptFolder: res.obsidianPromptFolder !== undefined ? !!res.obsidianPromptFolder : DEFAULT_SETTINGS.obsidianPromptFolder,
+            obsidianFolderHistory: Array.isArray(res.obsidianFolderHistory) ? res.obsidianFolderHistory.slice() : DEFAULT_SETTINGS.obsidianFolderHistory.slice(),
+            obsidianBundleAssets: res.obsidianBundleAssets !== undefined ? !!res.obsidianBundleAssets : DEFAULT_SETTINGS.obsidianBundleAssets,
+            obsidianZipFallback: res.obsidianZipFallback !== undefined ? !!res.obsidianZipFallback : DEFAULT_SETTINGS.obsidianZipFallback,
+            obsidianVaultDirName: typeof res.obsidianVaultDirName === 'string' ? res.obsidianVaultDirName : DEFAULT_SETTINGS.obsidianVaultDirName,
+            obsidianDuplicatePolicy: res.obsidianDuplicatePolicy === 'copy' ? 'copy' : 'overwrite'
+          });
         });
-      });
-    } else {
-      callback(DEFAULT_SETTINGS);
+        return;
+      } catch (e) {
+        // Fall through to defaults
+      }
     }
+    callback({ ...DEFAULT_SETTINGS });
   }
 
   // Save Obsidian export preferences
   function saveExportSettings(settings, callback) {
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-      chrome.storage.local.set(settings, () => {
-        if (callback) callback();
-      });
-    } else {
-      if (callback) callback();
+      try {
+        chrome.storage.local.set(settings, () => {
+          if (callback) callback();
+        });
+        return;
+      } catch (e) {
+        // Ignore storage errors
+      }
     }
+    if (callback) callback();
   }
 
   // Record folder to recent history (up to 5 folders, deduplicated)
@@ -188,7 +588,7 @@
       if (callback) callback();
       return;
     }
-    const cleanFolder = folder.trim().replace(/^[\/\\\\]+|[\/\\\\]+$/g, '');
+    const cleanFolder = sanitizeFolderPath(folder);
     if (!cleanFolder) {
       if (callback) callback();
       return;
@@ -197,9 +597,231 @@
     loadExportSettings((settings) => {
       let history = Array.isArray(settings.obsidianFolderHistory) ? settings.obsidianFolderHistory.slice() : ['AI Studio'];
       history = [cleanFolder, ...history.filter((f) => f.toLowerCase() !== cleanFolder.toLowerCase())].slice(0, 5);
-      settings.obsidianFolderHistory = history;
-      saveExportSettings(settings, callback);
+      saveExportSettings({ obsidianFolderHistory: history }, callback);
     });
+  }
+
+  // Sanitize Obsidian folder path per segment while preserving nested slashes and spaces
+  function sanitizeFolderPath(rawFolder) {
+    if (typeof rawFolder !== 'string') return '';
+    const normalized = rawFolder.replace(/\\/g, '/');
+    const segments = normalized
+      .split('/')
+      .map((seg) =>
+        seg
+          .replace(/[:*?"<>|\x00-\x1f\x7f]/g, '_')
+          .replace(/^[\s.]+|[\s.]+$/g, '')
+      )
+      .filter((seg) => seg && seg !== '.' && seg !== '..');
+    return segments.join('/');
+  }
+
+  // Compute collision-safe Obsidian note base name capped at 85 chars so " (N)" suffixes never truncate
+  function getObsidianNoteBase(rawTitle) {
+    const Markdown = global.__AIStudioEnhancer__.Markdown;
+    const Zip = global.__AIStudioEnhancer__.Zip;
+    const baseFromSanitize = (
+      Markdown && typeof Markdown.sanitizeFilename === 'function'
+        ? Markdown.sanitizeFilename(rawTitle)
+        : String(rawTitle || 'Conversation')
+    ).replace(/\.md$/i, '');
+
+    const truncated = baseFromSanitize.slice(0, 85).replace(/^[\s.]+|[\s.]+$/g, '');
+    let clean = Zip && typeof Zip.sanitizePathSegment === 'function'
+      ? Zip.sanitizePathSegment(truncated, 85, 'Conversation')
+      : truncated;
+    if (!clean) {
+      clean = getLocaleMsg('promptTitleDefault', undefined, 'Conversation') || 'Conversation';
+    }
+    return clean;
+  }
+
+  // Extract chat_id (or fallback prompt ID from source URL) strictly from leading YAML Frontmatter
+  function parseFrontmatterChatId(headText) {
+    if (typeof headText !== 'string' || !headText) return '';
+    const fmMatch = headText.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+    if (!fmMatch) return '';
+    const fmBody = fmMatch[1];
+
+    const parseYamlScalar = (raw) => {
+      const trimmed = raw.trim();
+      if (trimmed.startsWith('"') && trimmed.endsWith('"')) {
+        try {
+          return String(JSON.parse(trimmed)).trim();
+        } catch (e) {}
+      }
+      return trimmed.replace(/^['"]|['"]$/g, '').trim();
+    };
+
+    const chatIdMatch = fmBody.match(/^chat_id:[ \t]*(.+)$/m);
+    if (chatIdMatch) {
+      return parseYamlScalar(chatIdMatch[1]);
+    }
+    const sourceMatch = fmBody.match(/^source:[ \t]*(.+)$/m);
+    if (sourceMatch && Utils && typeof Utils.getPromptId === 'function') {
+      const src = parseYamlScalar(sourceMatch[1]);
+      return Utils.getPromptId(src) || '';
+    }
+    return '';
+  }
+
+  // Read-only probe for modal preview: never creates folders or writes files
+  async function probeObsidianNoteConflict(dirHandle, folder, rawTitle, chatId) {
+    if (!dirHandle) return { status: 'none' };
+    const cleanFolder = sanitizeFolderPath(folder);
+    const safeNoteBase = getObsidianNoteBase(rawTitle);
+
+    let targetDir = dirHandle;
+    const segments = String(cleanFolder || '').split('/').filter(Boolean);
+    for (const seg of segments) {
+      try {
+        targetDir = await targetDir.getDirectoryHandle(seg, { create: false });
+      } catch (err) {
+        if (err && err.name === 'NotFoundError') {
+          return { status: 'none', safeNoteBase };
+        }
+        throw err;
+      }
+    }
+
+    let hasBaseCollision = false;
+    let sameChatBase = null;
+    let firstFreeBase = null;
+
+    for (let attempt = 1; attempt <= 999; attempt++) {
+      const candidate = attempt === 1 ? safeNoteBase : `${safeNoteBase} (${attempt})`;
+      let fileHandle = null;
+      try {
+        fileHandle = await targetDir.getFileHandle(`${candidate}.md`, { create: false });
+      } catch (err) {
+        if (err && err.name === 'NotFoundError') {
+          firstFreeBase = candidate;
+          break;
+        }
+        throw err;
+      }
+
+      if (attempt === 1) hasBaseCollision = true;
+      const file = await fileHandle.getFile();
+      const headText = await file.slice(0, 2048).text();
+      const existingChatId = parseFrontmatterChatId(headText);
+      if (chatId && existingChatId && existingChatId === chatId) {
+        sameChatBase = candidate;
+        break;
+      }
+    }
+
+    if (sameChatBase) {
+      return {
+        status: 'same_chat',
+        matchedFilename: `${sameChatBase}.md`,
+        safeNoteBase
+      };
+    }
+    if (hasBaseCollision) {
+      return {
+        status: 'name_collision',
+        existingFilename: `${safeNoteBase}.md`,
+        copyFilename: `${firstFreeBase || `${safeNoteBase} (${Date.now()})`}.md`,
+        safeNoteBase
+      };
+    }
+    return { status: 'none', safeNoteBase };
+  }
+
+  // Probe vault folder before resolving assets so finalNoteBase matches both <Note>.md and assets/<Note>/
+  async function resolveUniqueObsidianNoteBase(dirHandle, folder, safeNoteBase, chatId, duplicatePolicy = 'overwrite') {
+    let targetDir = dirHandle;
+    const segments = String(folder || '').split('/').filter(Boolean);
+    for (const seg of segments) {
+      try {
+        targetDir = await targetDir.getDirectoryHandle(seg, { create: false });
+      } catch (err) {
+        if (err && err.name === 'NotFoundError') {
+          return { finalNoteBase: safeNoteBase, isUpdate: false };
+        }
+        throw err;
+      }
+    }
+
+    for (let attempt = 1; attempt <= 999; attempt++) {
+      const candidate = attempt === 1 ? safeNoteBase : `${safeNoteBase} (${attempt})`;
+      let fileHandle = null;
+      try {
+        fileHandle = await targetDir.getFileHandle(`${candidate}.md`, { create: false });
+      } catch (err) {
+        if (err && err.name === 'NotFoundError') {
+          return { finalNoteBase: candidate, isUpdate: false };
+        }
+        throw err;
+      }
+
+      const file = await fileHandle.getFile();
+      const headText = await file.slice(0, 2048).text();
+      const existingChatId = parseFrontmatterChatId(headText);
+      if (chatId && existingChatId && existingChatId === chatId) {
+        if (duplicatePolicy !== 'copy') {
+          return { finalNoteBase: candidate, isUpdate: true };
+        }
+      }
+    }
+    return { finalNoteBase: `${safeNoteBase} (${Date.now()})`, isUpdate: false };
+  }
+
+  // Write assets first and the Markdown note last so Obsidian never indexes dangling links mid-write
+  async function writeObsidianBundleToVault(dirHandle, folder, finalNoteBase, markdown, assetEntries, options = {}) {
+    const shouldAbort = options && typeof options.shouldAbort === 'function' ? options.shouldAbort : null;
+    const isAborted = () => Boolean(shouldAbort && shouldAbort());
+    if (isAborted()) return false;
+
+    const ensureSubdir = async (root, relPath) => {
+      let cur = root;
+      const parts = String(relPath || '').split('/').filter(Boolean);
+      for (const seg of parts) {
+        if (isAborted()) return null;
+        cur = await cur.getDirectoryHandle(seg, { create: true });
+      }
+      return cur;
+    };
+
+    const targetDir = await ensureSubdir(dirHandle, folder);
+    if (!targetDir || isAborted()) return false;
+
+    if (Array.isArray(assetEntries) && assetEntries.length > 0) {
+      for (const entry of assetEntries) {
+        if (isAborted()) return false;
+        const cleanPath = String(entry.path || '').replace(/^\/+/, '');
+        const slashIdx = cleanPath.lastIndexOf('/');
+        const relDir = slashIdx > 0 ? cleanPath.slice(0, slashIdx) : '';
+        const fileName = slashIdx >= 0 ? cleanPath.slice(slashIdx + 1) : cleanPath;
+        if (!fileName) continue;
+        const parentDir = relDir ? await ensureSubdir(targetDir, relDir) : targetDir;
+        if (!parentDir || isAborted()) return false;
+        const assetHandle = await parentDir.getFileHandle(fileName, { create: true });
+        if (isAborted()) return false;
+        const writable = await assetHandle.createWritable();
+        try {
+          await writable.write(entry.data);
+          await writable.close();
+        } catch (writeErr) {
+          try { await writable.abort(); } catch (e) {}
+          throw writeErr;
+        }
+      }
+    }
+
+    if (isAborted()) return false;
+    const noteHandle = await targetDir.getFileHandle(`${finalNoteBase}.md`, { create: true });
+    if (isAborted()) return false;
+    const noteWritable = await noteHandle.createWritable();
+    try {
+      await noteWritable.write(markdown);
+      await noteWritable.close();
+    } catch (writeErr) {
+      try { await noteWritable.abort(); } catch (e) {}
+      throw writeErr;
+    }
+    return true;
   }
 
   // Safely write text to system clipboard with fallback
@@ -230,16 +852,24 @@
     }
   }
 
-  // Build official Obsidian URI using percent-encoding (%20 for spaces instead of application/x-www-form-urlencoded +)
-  function buildObsidianUri(params = {}) {
-    const queryParts = [];
-    Object.keys(params).forEach((key) => {
-      const value = params[key];
-      if (value !== undefined && value !== null && value !== '') {
-        queryParts.push(`${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`);
-      }
-    });
-    return `obsidian://new?${queryParts.join('&')}`;
+  // Build official Obsidian URI using RFC 3986 percent-encoding (%20 for spaces)
+  // Supports both buildObsidianUri('open', [['vault', v], ['file', f]]) and legacy buildObsidianUri({ file, ... })
+  function buildObsidianUri(actionOrParams, paramEntries) {
+    let action = 'new';
+    let entries = [];
+    if (typeof actionOrParams === 'string') {
+      action = actionOrParams || 'new';
+      entries = Array.isArray(paramEntries) ? paramEntries : [];
+    } else if (actionOrParams && typeof actionOrParams === 'object') {
+      action = 'new';
+      entries = Object.keys(actionOrParams).map((k) => [k, actionOrParams[k]]);
+    }
+
+    const query = entries
+      .filter((entry) => Array.isArray(entry) && entry.length === 2 && entry[1] !== undefined && entry[1] !== null && entry[1] !== '')
+      .map(([key, val]) => `${encodeURIComponent(String(key))}=${encodeURIComponent(String(val))}`)
+      .join('&');
+    return query ? `obsidian://${action}?${query}` : `obsidian://${action}`;
   }
 
   // Trigger Obsidian URI dispatch via hidden link click
@@ -256,163 +886,886 @@
     }, 150);
   }
 
-  // Update Obsidian export button state in top toolbar
+  function replaceButtonContent(btn, node) {
+    if (!btn || !node) return;
+    if (typeof btn.replaceChildren === 'function') {
+      btn.replaceChildren(node);
+    } else {
+      while (btn.firstChild) btn.removeChild(btn.firstChild);
+      btn.appendChild(node);
+    }
+  }
+
+  // Update Obsidian export button three-state UI (idle / spin-to-cancel / success) without innerHTML
   function setObsidianButtonState(state, tooltip) {
     const btn = document.getElementById(Utils.SELECTORS.id.obsidianButton);
     if (!btn) return;
 
     const strings = getStrings();
-    const defaultTooltip =
-      state === 'loading'
-        ? strings.obsidianLoading
-        : state === 'success'
-        ? strings.obsidianSuccess
-        : strings.obsidianIdle;
-
-    const tip = tooltip || defaultTooltip;
+    const Markdown = global.__AIStudioEnhancer__.Markdown;
+    const nextGroup = state === 'success' ? 'success' : state === 'loading' ? 'spin' : 'idle';
+    const prevGroup = (btn.dataset && btn.dataset.aiseVisualGroup) || 'idle';
 
     btn.dataset.state = state;
-    btn.title = tip;
-    btn.setAttribute('aria-label', tip);
 
-    if (state === 'loading') {
+    if (nextGroup === 'spin') {
+      if (successResetTimer) {
+        clearTimeout(successResetTimer);
+        successResetTimer = null;
+      }
+      if (Utils && typeof Utils.hideTooltip === 'function') Utils.hideTooltip();
+      if (Markdown && typeof Markdown.bindExportButtonInteractions === 'function') {
+        Markdown.bindExportButtonInteractions(btn);
+      }
       btn.classList.remove('is-success');
       btn.classList.add('is-loading');
-      btn.innerHTML = `
-        <span class="enhancer-spinner-composited">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <circle cx="12" cy="12" r="9.5" stroke-opacity="0.25"></circle>
-            <path d="M12 2.5 A 9.5 9.5 0 0 1 21.5 12"></path>
-          </svg>
-        </span>
-      `;
-    } else if (state === 'success') {
+      // Remove native title so the browser tooltip never overlaps the purple progress card
+      if (typeof btn.removeAttribute === 'function') btn.removeAttribute('title');
+      btn.setAttribute('aria-label', strings.exportCancelAria);
+      btn.setAttribute('aria-busy', 'true');
+      if (prevGroup !== 'spin') {
+        const spinnerNode = Markdown && typeof Markdown.createCancellableSpinnerNode === 'function'
+          ? Markdown.createCancellableSpinnerNode()
+          : createSvgIcon('obsidian');
+        replaceButtonContent(btn, spinnerNode);
+        if (btn.dataset) btn.dataset.aiseVisualGroup = 'spin';
+      }
+      return;
+    }
+
+    if (nextGroup === 'success') {
       btn.classList.remove('is-loading');
       btn.classList.add('is-success');
-      btn.innerHTML = `
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-        </svg>
-      `;
-    } else {
-      btn.classList.remove('is-loading', 'is-success');
-      btn.innerHTML = getObsidianIconSvg();
+      const tip = tooltip || strings.obsidianSuccess;
+      if (typeof btn.removeAttribute === 'function') btn.removeAttribute('title');
+      if (btn.dataset) btn.dataset.tooltip = tip;
+      btn.setAttribute('aria-label', tip);
+      btn.setAttribute('aria-busy', 'false');
+      if (prevGroup !== 'success') {
+        const checkNode = Markdown && typeof Markdown.createCheckIconNode === 'function'
+          ? Markdown.createCheckIconNode()
+          : createSvgIcon('check');
+        replaceButtonContent(btn, checkNode);
+        if (btn.dataset) btn.dataset.aiseVisualGroup = 'success';
+      }
+      return;
+    }
+
+    // Idle state
+    btn.classList.remove('is-loading', 'is-success');
+    const tip = tooltip || strings.obsidianIdle;
+    if (typeof btn.removeAttribute === 'function') btn.removeAttribute('title');
+    if (btn.dataset) btn.dataset.tooltip = tip;
+    btn.setAttribute('aria-label', tip);
+    btn.setAttribute('aria-busy', 'false');
+    if (prevGroup !== 'idle') {
+      replaceButtonContent(btn, createSvgIcon('obsidian'));
+      if (btn.dataset) btn.dataset.aiseVisualGroup = 'idle';
     }
   }
 
-  // Show interactive Obsidian folder and title confirmation modal
-  function showObsidianModal(options = {}) {
-    const { title = '', defaultFolder = 'AI Studio', historyFolders = [], onConfirm, onCancel } = options;
-    const strings = getStrings();
+  // Dismiss an active action toast cleanly
+  function hideActionToast(id = 'aise-obsidian-action-toast', immediate = false) {
+    const existingEntry = actionToasts.get(id);
+    if (existingEntry && existingEntry.timer) {
+      clearTimeout(existingEntry.timer);
+    }
+    actionToasts.delete(id);
+    const el = document.getElementById(id);
+    if (!el || !el.parentNode) return;
+    if (immediate) {
+      el.parentNode.removeChild(el);
+      return;
+    }
+    el.classList.add('is-closing');
+    setTimeout(() => {
+      if (el.parentNode) {
+        el.parentNode.removeChild(el);
+      }
+    }, 180);
+  }
 
+  // Show a non-blocking high-z-index action toast above overlays and modals
+  function showActionToast(options = {}) {
+    const {
+      id = 'aise-obsidian-action-toast',
+      tone = 'neutral',
+      iconName = '',
+      message = '',
+      subMessage = '',
+      linkText = '',
+      onLinkClick = null,
+      actions = [],
+      durationMs = 0
+    } = options;
+    if (!document.body || !message) return null;
+
+    const strings = getStrings();
+    const prevEntry = actionToasts.get(id);
+    if (prevEntry && prevEntry.timer) {
+      clearTimeout(prevEntry.timer);
+    }
+    const prevEl = document.getElementById(id);
+    if (prevEl && prevEl.parentNode) {
+      prevEl.parentNode.removeChild(prevEl);
+    }
+
+    const normalizedActions = Array.isArray(actions) ? actions : [];
+    const hasLinkClick = Boolean(linkText && typeof onLinkClick === 'function');
+    const isCapsule = !subMessage && !hasLinkClick && normalizedActions.length <= 1;
+
+    const iconEl = iconName
+      ? createEl(
+          'span',
+          { className: 'aise-action-toast-icon', attrs: { 'aria-hidden': 'true' } },
+          createSvgIcon(iconName, { width: '16', height: '16' })
+        )
+      : null;
+
+    const closeBtn = createEl(
+      'button',
+      {
+        className: 'aise-action-toast-close',
+        attrs: {
+          type: 'button',
+          title: strings.closeTitle,
+          'aria-label': strings.closeTitle
+        }
+      },
+      createSvgIcon('close', { width: '13', height: '13' })
+    );
+    closeBtn.addEventListener('click', () => hideActionToast(id));
+
+    const toastClasses = ['aise-action-toast', `is-tone-${tone}`];
+    const rootChildren = [];
+
+    if (isCapsule) {
+      toastClasses.push('is-capsule');
+      if (normalizedActions.length === 1) {
+        toastClasses.push('has-action');
+      }
+      if (iconEl) rootChildren.push(iconEl);
+      rootChildren.push(
+        createEl('span', {
+          className: 'aise-action-toast-title',
+          text: message,
+          attrs: { title: message }
+        })
+      );
+      if (normalizedActions.length === 1) {
+        const act = normalizedActions[0];
+        rootChildren.push(
+          createEl('span', {
+            className: 'aise-action-toast-sep',
+            attrs: { 'aria-hidden': 'true' }
+          })
+        );
+        const capsuleBtn = createEl('button', {
+          className: 'aise-action-toast-capsule-btn',
+          text: act.label || '',
+          attrs: { type: 'button' }
+        });
+        capsuleBtn.addEventListener('click', () => {
+          if (typeof act.onClick === 'function') {
+            act.onClick(() => hideActionToast(id));
+          } else {
+            hideActionToast(id);
+          }
+        });
+        rootChildren.push(capsuleBtn);
+      }
+      rootChildren.push(closeBtn);
+    } else {
+      const bodyChildren = [
+        createEl('div', { className: 'aise-action-toast-title', text: message })
+      ];
+      if (subMessage) {
+        bodyChildren.push(createEl('div', { className: 'aise-action-toast-sub', text: subMessage }));
+      }
+      rootChildren.push(
+        createEl('div', { className: 'aise-action-toast-top' }, [
+          iconEl,
+          createEl('div', { className: 'aise-action-toast-body' }, bodyChildren),
+          closeBtn
+        ])
+      );
+
+      if (hasLinkClick || normalizedActions.length > 0) {
+        const footerChildren = [];
+        if (hasLinkClick) {
+          const linkBtn = createEl(
+            'button',
+            {
+              className: 'aise-action-toast-link',
+              attrs: { type: 'button' }
+            },
+            [
+              createEl('span', { text: linkText }),
+              createSvgIcon('externalLink', { width: '11', height: '11' })
+            ]
+          );
+          linkBtn.addEventListener('click', () => onLinkClick());
+          footerChildren.push(linkBtn);
+        } else {
+          footerChildren.push(createEl('span'));
+        }
+
+        if (normalizedActions.length > 0) {
+          const actionButtons = normalizedActions.map((act) => {
+            const btnClass =
+              act.variant === 'primary'
+                ? 'aise-action-toast-btn is-primary'
+                : 'aise-action-toast-btn is-secondary';
+            const btn = createEl('button', {
+              className: btnClass,
+              text: act.label || '',
+              attrs: { type: 'button' }
+            });
+            btn.addEventListener('click', () => {
+              if (typeof act.onClick === 'function') {
+                act.onClick(() => hideActionToast(id));
+              } else {
+                hideActionToast(id);
+              }
+            });
+            return btn;
+          });
+          footerChildren.push(createEl('div', { className: 'aise-action-toast-actions' }, actionButtons));
+        }
+
+        rootChildren.push(createEl('div', { className: 'aise-action-toast-footer' }, footerChildren));
+      }
+    }
+
+    const toastEl = createEl(
+      'div',
+      {
+        id,
+        className: toastClasses.join(' '),
+        attrs: { role: 'status', 'aria-live': 'polite' }
+      },
+      rootChildren
+    );
+
+    const entry = { timer: null };
+    const clearTimer = () => {
+      if (entry.timer) {
+        clearTimeout(entry.timer);
+        entry.timer = null;
+      }
+    };
+    const startTimer = () => {
+      clearTimer();
+      if (durationMs > 0) {
+        entry.timer = setTimeout(() => {
+          hideActionToast(id);
+        }, durationMs);
+      }
+    };
+
+    if (durationMs > 0) {
+      toastEl.addEventListener('mouseenter', clearTimer);
+      toastEl.addEventListener('mouseleave', startTimer);
+      toastEl.addEventListener('focusin', clearTimer);
+      toastEl.addEventListener('focusout', (e) => {
+        if (!toastEl.contains(e.relatedTarget)) {
+          startTimer();
+        }
+      });
+    }
+
+    actionToasts.set(id, entry);
+    document.body.appendChild(toastEl);
+    startTimer();
+    return toastEl;
+  }
+
+  function showObsidianSavedToast({ pathLabel = '', isUpdate = false, onOpen } = {}) {
+    hideActionToast('aise-obsidian-fallback-toast', true);
+    hideActionToast('aise-obsidian-unsupported-toast', true);
+    const strings = getStrings();
+    return showActionToast({
+      id: 'aise-obsidian-saved-toast',
+      tone: 'success',
+      iconName: 'check',
+      message: isUpdate
+        ? strings.obsidianUpdatedInVault(pathLabel)
+        : strings.obsidianSavedToVault(pathLabel),
+      durationMs: 6000,
+      actions: typeof onOpen === 'function'
+        ? [
+            {
+              label: strings.obsidianOpenInApp,
+              variant: 'primary',
+              onClick: (dismiss) => {
+                dismiss();
+                onOpen();
+              }
+            }
+          ]
+        : []
+    });
+  }
+
+  function showObsidianFallbackToast({ reason = 'unknown', onZipOnce, onAlwaysZip } = {}) {
+    hideActionToast('aise-obsidian-saved-toast', true);
+    hideActionToast('aise-obsidian-unsupported-toast', true);
+    const strings = getStrings();
+    const reasonMap = {
+      security: strings.obsidianFallbackReasonSecurity,
+      not_found: strings.obsidianFallbackReasonNotFound,
+      not_allowed: strings.obsidianFallbackReasonNotAllowed,
+      abort: strings.obsidianFallbackReasonAbort,
+      unknown: strings.obsidianFallbackReasonUnknown
+    };
+    const titleMessage = reasonMap[reason] || strings.obsidianFallbackReasonUnknown;
+
+    return showActionToast({
+      id: 'aise-obsidian-fallback-toast',
+      iconName: 'warningTriangle',
+      tone: 'warning',
+      message: titleMessage,
+      subMessage: strings.obsidianFallbackSubMessage,
+      linkText: strings.obsidianFallbackLearnMore,
+      onLinkClick: () => {
+        try {
+          if (typeof chrome !== 'undefined' && chrome.runtime && chrome.runtime.id && typeof chrome.runtime.sendMessage === 'function') {
+            chrome.runtime.sendMessage({ type: 'OPEN_OBSIDIAN_GUIDE', reason }, () => {
+              void chrome.runtime.lastError;
+            });
+          }
+        } catch (e) {}
+      },
+      durationMs: 0,
+      actions: [
+        ...(typeof onAlwaysZip === 'function'
+          ? [
+              {
+                label: strings.obsidianFallbackAlwaysZip,
+                variant: 'secondary',
+                onClick: (dismiss) => {
+                  dismiss();
+                  onAlwaysZip();
+                }
+              }
+            ]
+          : []),
+        ...(typeof onZipOnce === 'function'
+          ? [
+              {
+                label: strings.obsidianFallbackZipOnce,
+                variant: 'primary',
+                onClick: (dismiss) => {
+                  dismiss();
+                  onZipOnce();
+                }
+              }
+            ]
+          : [])
+      ]
+    });
+  }
+
+  function showObsidianUnsupportedZipToast() {
+    hideActionToast('aise-obsidian-saved-toast', true);
+    hideActionToast('aise-obsidian-fallback-toast', true);
+    const strings = getStrings();
+    return showActionToast({
+      id: 'aise-obsidian-unsupported-toast',
+      tone: 'neutral',
+      iconName: 'vaultDoor',
+      message: strings.obsidianDirectWriteUnsupportedToast,
+      durationMs: 7000
+    });
+  }
+
+  // Show Material Design 3 interactive modal for Obsidian export (full or 3-layer forced fallback)
+  function showObsidianModal(options = {}) {
+    const {
+      mode = 'full',
+      title = '',
+      defaultFolder = 'AI Studio',
+      historyFolders = [],
+      vaultName = '',
+      bundleAssets = false,
+      zipFallback = false,
+      duplicatePolicy = 'overwrite',
+      initialHandle = null,
+      initialPermState = 'none',
+      onProbeConflict,
+      onPickVault,
+      onRequestPermission,
+      onRestoreDirect,
+      onSwitchToZipOnce,
+      onSwitchToAlwaysZip,
+      onConfirm,
+      onCancel
+    } = options;
+    const strings = getStrings();
+    const isFallbackMode = mode === 'fallback';
+
+    if (typeof activeModalCloser === 'function') {
+      activeModalCloser();
+    }
     const existing = document.getElementById('enhancer-obsidian-modal');
     if (existing && existing.parentNode) {
       existing.parentNode.removeChild(existing);
     }
+    hideActionToast('aise-obsidian-fallback-toast');
 
-    const overlay = document.createElement('div');
-    overlay.id = 'enhancer-obsidian-modal';
-    overlay.className = 'enhancer-modal-overlay';
+    let isBundle = isFallbackMode ? true : !!bundleAssets;
+    let isZip = isFallbackMode ? false : !!zipFallback;
+    let stagedHandle = initialHandle || null;
+    let permState = initialPermState || (stagedHandle ? 'prompt' : 'none');
+    let isBusy = false;
 
-    // Build history chips HTML
-    const foldersToDisplay = Array.from(new Set([defaultFolder, ...(Array.isArray(historyFolders) ? historyFolders : [])]))
-      .filter(Boolean)
-      .slice(0, 5);
+    const defaultPolicy = duplicatePolicy === 'copy' ? 'copy' : 'overwrite';
+    let primaryPolicy = defaultPolicy;
+    let altPolicy = defaultPolicy === 'copy' ? 'overwrite' : 'copy';
+    let conflictState = { status: 'none' };
+    let probeSeq = 0;
+    let probeTimer = null;
 
-    let chipsHtml = '';
-    if (foldersToDisplay.length > 0) {
-      const chipButtons = foldersToDisplay
-        .map(
-          (f) =>
-            `<button type="button" class="enhancer-modal-chip" data-folder="${f}">📁 ${f}</button>`
-        )
-        .join('');
-      chipsHtml = `
-        <div class="enhancer-modal-chips-row">
-          <span class="enhancer-modal-chips-label">${strings.obsidianModalRecentLabel}</span>
-          <div class="enhancer-modal-chips-list">${chipButtons}</div>
-        </div>
-      `;
-    }
+    let titleInput = null;
+    let folderInput = null;
+    let vaultInput = null;
+    let bundleCheckbox = null;
+    let setDefaultCheckbox = null;
 
-    overlay.innerHTML = `
-      <div class="enhancer-modal-card" role="dialog" aria-modal="true" aria-labelledby="enhancer-modal-title">
-        <div class="enhancer-modal-header">
-          <div class="enhancer-modal-brand">
-            <span class="enhancer-modal-icon">
-              ${getObsidianIconSvg()}
-            </span>
-            <span id="enhancer-modal-title" class="enhancer-modal-title">${strings.obsidianModalTitle}</span>
-          </div>
-          <button type="button" class="enhancer-modal-close" aria-label="${strings.closeTitle}">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/>
-            </svg>
-          </button>
-        </div>
+    if (!isFallbackMode) {
+      titleInput = createEl('input', {
+        id: 'enhancer-input-title',
+        className: 'enhancer-modal-input',
+        attrs: { type: 'text', spellcheck: 'false', autocomplete: 'off' }
+      });
+      titleInput.value = title || '';
 
-        <div class="enhancer-modal-body">
-          <!-- 1. Note Title input -->
-          <div class="enhancer-modal-field">
-            <label for="enhancer-input-title" class="enhancer-modal-label">${strings.obsidianModalTitleLabel}</label>
-            <div class="enhancer-modal-input-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
-              </svg>
-              <input type="text" id="enhancer-input-title" class="enhancer-modal-input" value="${title || ''}" spellcheck="false" autocomplete="off">
-            </div>
-          </div>
-
-          <!-- 2. Target Folder input -->
-          <div class="enhancer-modal-field" style="margin-top: 14px;">
-            <label for="enhancer-input-folder" class="enhancer-modal-label">${strings.obsidianModalFolderLabel}</label>
-            <div class="enhancer-modal-input-box">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
-              </svg>
-              <input type="text" id="enhancer-input-folder" class="enhancer-modal-input" placeholder="${strings.obsidianModalFolderPlaceholder}" value="${defaultFolder || 'AI Studio'}" spellcheck="false" autocomplete="off">
-            </div>
-          </div>
-
-          <!-- 3. History chips for folder -->
-          ${chipsHtml}
-
-          <!-- 4. Remember folder as default & don't ask again checkbox -->
-          <label class="enhancer-modal-checkbox-row">
-            <input type="checkbox" id="enhancer-input-setdefault" class="enhancer-modal-checkbox">
-            <span class="enhancer-modal-checkbox-label">${strings.obsidianModalSetDefault}</span>
-          </label>
-        </div>
-
-        <div class="enhancer-modal-footer">
-          <button type="button" class="enhancer-modal-btn enhancer-modal-btn-cancel">${strings.cancelBtn}</button>
-          <button type="button" class="enhancer-modal-btn enhancer-modal-btn-confirm">${strings.confirmExportBtn}</button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(overlay);
-
-    const folderInput = overlay.querySelector('#enhancer-input-folder');
-    const titleInput = overlay.querySelector('#enhancer-input-title');
-    const setDefaultCheckbox = overlay.querySelector('#enhancer-input-setdefault');
-    const cancelBtn = overlay.querySelector('.enhancer-modal-btn-cancel');
-    const confirmBtn = overlay.querySelector('.enhancer-modal-btn-confirm');
-    const closeBtn = overlay.querySelector('.enhancer-modal-close');
-
-    // Click history chips to quickly fill folder
-    const chips = overlay.querySelectorAll('.enhancer-modal-chip');
-    chips.forEach((ch) => {
-      ch.addEventListener('click', () => {
-        const target = ch.getAttribute('data-folder');
-        if (target && folderInput) {
-          folderInput.value = target;
-          folderInput.focus();
+      folderInput = createEl('input', {
+        id: 'enhancer-input-folder',
+        className: 'enhancer-modal-input',
+        attrs: {
+          type: 'text',
+          placeholder: strings.obsidianModalFolderPlaceholder,
+          spellcheck: 'false',
+          autocomplete: 'off'
         }
       });
+      folderInput.value = defaultFolder || 'AI Studio';
+
+      vaultInput = createEl('input', {
+        id: 'enhancer-input-vault',
+        className: 'enhancer-modal-input',
+        attrs: {
+          type: 'text',
+          placeholder: strings.obsidianVaultDesc,
+          spellcheck: 'false',
+          autocomplete: 'off'
+        }
+      });
+      vaultInput.value = vaultName || '';
+
+      bundleCheckbox = createEl('input', {
+        id: 'enhancer-input-bundle',
+        className: 'enhancer-modal-checkbox',
+        attrs: { type: 'checkbox' }
+      });
+      bundleCheckbox.checked = isBundle;
+
+      setDefaultCheckbox = createEl('input', {
+        id: 'enhancer-input-setdefault',
+        className: 'enhancer-modal-checkbox',
+        attrs: { type: 'checkbox' }
+      });
+    }
+
+    const vaultBoxValue = createEl('span', { className: 'enhancer-modal-vault-text' });
+    const vaultActionBtn = createEl('button', {
+      className: 'enhancer-modal-vault-action-btn',
+      attrs: { type: 'button' }
+    });
+    const vaultBox = createEl('div', { className: 'enhancer-modal-input-box enhancer-modal-vault-box' }, [
+      createSvgIcon('vaultDoor', { width: '16', height: '16' }),
+      vaultInput,
+      vaultBoxValue,
+      vaultActionBtn
+    ]);
+
+    const conflictHintText = createEl('span', { className: 'enhancer-modal-conflict-text' });
+    const conflictHint = createEl('div', { className: 'enhancer-modal-conflict-hint is-hidden' }, [
+      createSvgIcon('infoCircle', { width: '14', height: '14' }),
+      conflictHintText
+    ]);
+
+    const closeBtn = createEl(
+      'button',
+      {
+        className: 'enhancer-modal-close',
+        attrs: { type: 'button', 'aria-label': strings.closeTitle }
+      },
+      createSvgIcon('close')
+    );
+
+    const altActionBtn = createEl('button', {
+      className: 'enhancer-modal-btn enhancer-modal-btn-secondary is-hidden',
+      attrs: { type: 'button' }
     });
 
+    const cancelBtn = createEl('button', {
+      className: 'enhancer-modal-btn enhancer-modal-btn-secondary',
+      text: strings.cancelBtn,
+      attrs: { type: 'button' }
+    });
+
+    const confirmBtn = createEl('button', {
+      className: 'enhancer-modal-btn enhancer-modal-btn-confirm',
+      text: strings.confirmExportBtn,
+      attrs: { type: 'button' }
+    });
+
+    const getLiveValues = () => {
+      if (isFallbackMode) {
+        return {
+          title: title || '',
+          folder: defaultFolder || 'AI Studio',
+          vaultName: vaultName || ''
+        };
+      }
+      return {
+        title: titleInput ? titleInput.value.trim() || title : title,
+        folder: folderInput ? folderInput.value.trim() || 'AI Studio' : 'AI Studio',
+        vaultName: vaultInput ? vaultInput.value.trim() : ''
+      };
+    };
+
+    const updateConflictHintUI = () => {
+      if (conflictState.status === 'same_chat') {
+        conflictHintText.textContent = strings.obsidianConflictSameChatHint;
+        conflictHint.title = conflictState.matchedFilename || '';
+        conflictHint.classList.remove('is-hidden');
+      } else if (conflictState.status === 'name_collision') {
+        conflictHintText.textContent = strings.obsidianConflictNameCollisionHint;
+        conflictHint.title = conflictState.copyFilename || '';
+        conflictHint.classList.remove('is-hidden');
+      } else {
+        conflictHintText.textContent = '';
+        conflictHint.title = '';
+        conflictHint.classList.add('is-hidden');
+      }
+    };
+
+    const footerRight = createEl('div', { className: 'enhancer-modal-footer-right' }, [cancelBtn, confirmBtn]);
+    const modalFooter = createEl('div', { className: 'enhancer-modal-footer' }, [altActionBtn, footerRight]);
+
+    const updateFooterButtons = () => {
+      if (isBundle && isZip) {
+        altActionBtn.classList.add('is-hidden');
+        modalFooter.classList.remove('has-alt-action');
+        primaryPolicy = defaultPolicy;
+        altPolicy = defaultPolicy === 'copy' ? 'overwrite' : 'copy';
+        confirmBtn.textContent = strings.obsidianModalExportZip;
+        return;
+      }
+
+      if (conflictState.status === 'same_chat') {
+        if (defaultPolicy === 'copy') {
+          primaryPolicy = 'copy';
+          altPolicy = 'overwrite';
+          confirmBtn.textContent = strings.obsidianModalBtnSaveCopy;
+          altActionBtn.textContent = strings.obsidianModalBtnUpdateAlt;
+        } else {
+          primaryPolicy = 'overwrite';
+          altPolicy = 'copy';
+          confirmBtn.textContent = strings.obsidianModalBtnUpdate;
+          altActionBtn.textContent = strings.obsidianModalBtnSaveCopy;
+        }
+        altActionBtn.classList.remove('is-hidden');
+        modalFooter.classList.add('has-alt-action');
+        return;
+      }
+
+      altActionBtn.classList.add('is-hidden');
+      modalFooter.classList.remove('has-alt-action');
+      primaryPolicy = defaultPolicy;
+      altPolicy = defaultPolicy === 'copy' ? 'overwrite' : 'copy';
+      confirmBtn.textContent = strings.confirmExportBtn;
+    };
+
+    let vaultLabelEl = null;
+
+    const updateVaultFieldUI = () => {
+      vaultBox.classList.remove('is-bound');
+      if (vaultInput) vaultInput.classList.add('is-hidden');
+      vaultBoxValue.classList.add('is-hidden');
+      vaultActionBtn.classList.add('is-hidden');
+
+      if (!isBundle) {
+        if (!isZip && stagedHandle && permState !== 'denied') {
+          vaultBox.classList.add('is-bound');
+          vaultBoxValue.textContent = stagedHandle.name;
+          vaultBoxValue.title = stagedHandle.name;
+          vaultBoxValue.classList.remove('is-hidden', 'is-placeholder');
+          vaultActionBtn.textContent = strings.obsidianModalChangeFolder;
+          vaultActionBtn.dataset.action = 'pick';
+          vaultActionBtn.classList.remove('is-hidden');
+        } else if (vaultInput) {
+          vaultInput.classList.remove('is-hidden');
+        }
+      } else if (isZip) {
+        vaultBox.classList.add('is-bound');
+        vaultBoxValue.textContent = strings.obsidianModalZipStatus;
+        vaultBoxValue.title = strings.obsidianModalZipStatus;
+        vaultBoxValue.classList.remove('is-hidden', 'is-placeholder');
+        vaultActionBtn.textContent = strings.obsidianVaultRestoreBtn;
+        vaultActionBtn.dataset.action = 'restore';
+        vaultActionBtn.classList.remove('is-hidden');
+      } else if (stagedHandle && permState !== 'denied') {
+        vaultBox.classList.add('is-bound');
+        vaultBoxValue.textContent = stagedHandle.name;
+        vaultBoxValue.title = stagedHandle.name;
+        vaultBoxValue.classList.remove('is-hidden', 'is-placeholder');
+        vaultActionBtn.textContent = strings.obsidianModalChangeFolder;
+        vaultActionBtn.dataset.action = 'pick';
+        vaultActionBtn.classList.remove('is-hidden');
+      } else {
+        vaultBoxValue.textContent = strings.obsidianModalSelectVaultPlaceholder;
+        vaultBoxValue.title = '';
+        vaultBoxValue.classList.remove('is-hidden');
+        vaultBoxValue.classList.add('is-placeholder');
+        vaultActionBtn.textContent = strings.obsidianModalPickFolder;
+        vaultActionBtn.dataset.action = 'pick';
+        vaultActionBtn.classList.remove('is-hidden');
+      }
+
+      if (vaultLabelEl) {
+        const showingVaultInput = !isBundle && !(!isZip && stagedHandle && permState !== 'denied');
+        if (showingVaultInput) {
+          vaultLabelEl.setAttribute('for', 'enhancer-input-vault');
+        } else {
+          vaultLabelEl.removeAttribute('for');
+        }
+      }
+
+      const missingDirectHandle = isBundle && !isZip && (!stagedHandle || permState === 'denied');
+      confirmBtn.disabled = isBusy || missingDirectHandle;
+      altActionBtn.disabled = isBusy || missingDirectHandle;
+      updateFooterButtons();
+    };
+
+    const modalHeader = createEl('div', { className: 'enhancer-modal-header' }, [
+      createEl('div', { className: 'enhancer-modal-brand' }, [
+        createEl('span', { className: 'enhancer-modal-icon' }, createSvgIcon('obsidian', { width: '18', height: '18' })),
+        createEl('span', {
+          id: 'enhancer-modal-title',
+          className: 'enhancer-modal-title',
+          text: isFallbackMode ? strings.obsidianModalTitleForced : strings.obsidianModalTitle
+        })
+      ]),
+      closeBtn
+    ]);
+
+    let closed = false;
+    let chipButtons = [];
+
+    const syncActiveFolderChip = () => {
+      if (!folderInput || chipButtons.length === 0) return;
+      const current = folderInput.value.trim().toLowerCase();
+      chipButtons.forEach((chip) => {
+        const target = (chip.dataset.folder || '').trim().toLowerCase();
+        chip.classList.toggle('is-active', Boolean(current && target === current));
+      });
+    };
+
+    const runConflictProbeNow = async () => {
+      if (closed) return;
+      if (
+        isFallbackMode ||
+        isZip ||
+        !stagedHandle ||
+        permState !== 'granted' ||
+        typeof onProbeConflict !== 'function'
+      ) {
+        ++probeSeq;
+        conflictState = { status: 'none' };
+        updateConflictHintUI();
+        updateFooterButtons();
+        return;
+      }
+
+      const seq = ++probeSeq;
+      const live = getLiveValues();
+      try {
+        const res = await onProbeConflict({
+          dirHandle: stagedHandle,
+          folder: live.folder,
+          title: live.title
+        });
+        if (closed || seq !== probeSeq) return;
+        conflictState = res && res.status ? res : { status: 'none' };
+      } catch (err) {
+        if (closed || seq !== probeSeq) return;
+        conflictState = { status: 'none' };
+      }
+      updateConflictHintUI();
+      updateFooterButtons();
+    };
+
+    const scheduleConflictProbe = (immediate = false) => {
+      if (probeTimer) {
+        clearTimeout(probeTimer);
+        probeTimer = null;
+      }
+      if (immediate) {
+        runConflictProbeNow();
+        return;
+      }
+      probeTimer = setTimeout(() => {
+        probeTimer = null;
+        runConflictProbeNow();
+      }, 180);
+    };
+
+    const bodyChildren = [];
+    if (!isFallbackMode) {
+      const seenFolders = new Set();
+      const foldersToDisplay = [defaultFolder, ...(Array.isArray(historyFolders) ? historyFolders : [])]
+        .map((f) => (typeof f === 'string' ? f.trim() : ''))
+        .filter((f) => {
+          if (!f) return false;
+          const key = f.toLowerCase();
+          if (seenFolders.has(key)) return false;
+          seenFolders.add(key);
+          return true;
+        })
+        .slice(0, 5);
+
+      let chipsRow = null;
+      if (foldersToDisplay.length > 1) {
+        chipButtons = foldersToDisplay.map((f) => {
+          const chip = createEl('button', {
+            className: 'enhancer-modal-chip',
+            text: f,
+            attrs: { type: 'button', title: f },
+            dataset: { folder: f }
+          });
+          chip.addEventListener('click', () => {
+            const target = chip.dataset.folder;
+            if (target && folderInput) {
+              folderInput.value = target;
+              syncActiveFolderChip();
+              scheduleConflictProbe(true);
+              folderInput.focus();
+            }
+          });
+          return chip;
+        });
+
+        chipsRow = createEl('div', { className: 'enhancer-modal-chips-row' }, [
+          createEl('div', { className: 'enhancer-modal-chips-list' }, chipButtons)
+        ]);
+      }
+
+      bodyChildren.push(
+        createEl('div', { className: 'enhancer-modal-field' }, [
+          createEl('label', {
+            className: 'enhancer-modal-label',
+            text: strings.obsidianModalTitleLabel,
+            attrs: { for: 'enhancer-input-title' }
+          }),
+          createEl('div', { className: 'enhancer-modal-input-box' }, [
+            createSvgIcon('modalFile', { width: '16', height: '16' }),
+            titleInput
+          ])
+        ]),
+        createEl('div', { className: 'enhancer-modal-field', style: { marginTop: '14px' } }, [
+          createEl('label', {
+            className: 'enhancer-modal-label',
+            text: strings.obsidianModalFolderLabel,
+            attrs: { for: 'enhancer-input-folder' }
+          }),
+          createEl('div', { className: 'enhancer-modal-input-box' }, [
+            createSvgIcon('modalFolder', { width: '16', height: '16' }),
+            folderInput
+          ])
+        ]),
+        chipsRow
+      );
+    }
+
+    if (!isFallbackMode) {
+      vaultLabelEl = createEl('label', {
+        className: 'enhancer-modal-label',
+        text: strings.obsidianVaultTitle,
+        attrs: { for: isBundle ? undefined : 'enhancer-input-vault' }
+      });
+    }
+
+    const vaultLabelRow = isFallbackMode
+      ? createEl('div', { className: 'enhancer-modal-label-row' }, [
+          createEl('span', { className: 'enhancer-modal-label', text: strings.obsidianVaultTitle })
+        ])
+      : createEl('div', { className: 'enhancer-modal-label-row' }, [
+          vaultLabelEl,
+          createEl('label', { className: 'enhancer-modal-inline-check' }, [
+            bundleCheckbox,
+            createEl('span', { text: strings.obsidianModalIncludeAtt })
+          ])
+        ]);
+
+    bodyChildren.push(
+      createEl(
+        'div',
+        {
+          className: 'enhancer-modal-field',
+          style: isFallbackMode ? undefined : { marginTop: '14px' }
+        },
+        [vaultLabelRow, vaultBox]
+      ),
+      conflictHint
+    );
+
+    if (!isFallbackMode && setDefaultCheckbox) {
+      bodyChildren.push(
+        createEl('label', { className: 'enhancer-modal-checkbox-row' }, [
+          setDefaultCheckbox,
+          createEl('span', { className: 'enhancer-modal-checkbox-label', text: strings.obsidianModalSetDefault })
+        ])
+      );
+    }
+
+    const modalBody = createEl('div', { className: 'enhancer-modal-body' }, bodyChildren);
+
+    const modalCard = createEl(
+      'div',
+      {
+        className: 'enhancer-modal-card',
+        attrs: {
+          role: 'dialog',
+          'aria-modal': 'true',
+          'aria-labelledby': 'enhancer-modal-title',
+          tabindex: '-1'
+        }
+      },
+      [modalHeader, modalBody, modalFooter]
+    );
+
+    const overlay = createEl('div', { id: 'enhancer-obsidian-modal', className: 'enhancer-modal-overlay' }, modalCard);
+    document.body.appendChild(overlay);
+    syncActiveFolderChip();
+    updateVaultFieldUI();
+    updateConflictHintUI();
+    scheduleConflictProbe(true);
+
     const closeModal = () => {
+      if (closed) return;
+      closed = true;
+      if (activeModalCloser === closeModal) {
+        activeModalCloser = null;
+      }
+      if (probeTimer) {
+        clearTimeout(probeTimer);
+        probeTimer = null;
+      }
+      probeSeq++;
       document.removeEventListener('keydown', handleKeyDown);
       overlay.classList.add('is-closing');
       setTimeout(() => {
@@ -421,18 +1774,198 @@
         }
       }, 180);
     };
+    activeModalCloser = closeModal;
 
-    const handleConfirm = () => {
-      const chosenFolder = folderInput ? folderInput.value.trim() || 'AI Studio' : 'AI Studio';
-      const chosenTitle = titleInput ? titleInput.value.trim() || title : title;
-      const setAsDefault = setDefaultCheckbox ? setDefaultCheckbox.checked : false;
+    const isMacPlatform = () => {
+      if (typeof navigator === 'undefined') return false;
+      const uaPlatform = navigator.userAgentData && navigator.userAgentData.platform;
+      if (typeof uaPlatform === 'string' && uaPlatform) {
+        return uaPlatform.toLowerCase().includes('mac');
+      }
+      return /mac/i.test(navigator.platform || navigator.userAgent || '');
+    };
+
+    const showFallbackToastFromModal = (reason = 'unknown') => {
+      showObsidianFallbackToast({
+        reason,
+        onZipOnce: () => {
+          const live = getLiveValues();
+          closeModal();
+          if (onSwitchToZipOnce) onSwitchToZipOnce(live);
+        },
+        onAlwaysZip: () => {
+          const live = getLiveValues();
+          closeModal();
+          if (onSwitchToAlwaysZip) onSwitchToAlwaysZip(live);
+        }
+      });
+    };
+
+    if (titleInput) {
+      titleInput.addEventListener('input', () => {
+        scheduleConflictProbe(false);
+      });
+    }
+
+    if (folderInput) {
+      folderInput.addEventListener('input', () => {
+        syncActiveFolderChip();
+        scheduleConflictProbe(false);
+      });
+    }
+
+    if (bundleCheckbox) {
+      bundleCheckbox.addEventListener('change', () => {
+        isBundle = bundleCheckbox.checked;
+        if (!isBundle) {
+          hideActionToast('aise-obsidian-fallback-toast');
+        }
+        updateVaultFieldUI();
+        scheduleConflictProbe(true);
+      });
+    }
+
+    const runVaultPicker = async ({ exitZipOnPick = false } = {}) => {
+      if (typeof onPickVault !== 'function') return;
+      const hadValidBoundVault = Boolean(stagedHandle && permState !== 'denied');
+      let pickedNewVault = false;
+      isBusy = true;
+      updateVaultFieldUI();
+      try {
+        const result = await onPickVault();
+        if (closed) return;
+        const pickedHandle = result && result.kind === 'directory' ? result : (result && result.handle) || null;
+        if (pickedHandle) {
+          stagedHandle = pickedHandle;
+          permState = 'granted';
+          pickedNewVault = true;
+          conflictState = { status: 'none' };
+          updateConflictHintUI();
+          if (exitZipOnPick) {
+            isZip = false;
+            if (onRestoreDirect) onRestoreDirect();
+          }
+          hideActionToast('aise-obsidian-fallback-toast', true);
+        } else {
+          const reason = (result && result.reason) || 'unknown';
+          if (reason === 'abort') {
+            if (!hadValidBoundVault && isMacPlatform()) {
+              showFallbackToastFromModal('abort');
+            }
+          } else {
+            showFallbackToastFromModal(reason);
+          }
+        }
+      } catch (err) {
+        if (!closed) {
+          const name = err && err.name;
+          if (name === 'AbortError') {
+            if (!hadValidBoundVault && isMacPlatform()) {
+              showFallbackToastFromModal('abort');
+            }
+          } else {
+            const reason =
+              name === 'SecurityError' ? 'security' :
+              name === 'NotAllowedError' ? 'not_allowed' :
+              'unknown';
+            showFallbackToastFromModal(reason);
+          }
+        }
+      } finally {
+        isBusy = false;
+        if (!closed) {
+          updateVaultFieldUI();
+          if (pickedNewVault) {
+            scheduleConflictProbe(true);
+          }
+        }
+      }
+    };
+
+    vaultActionBtn.addEventListener('click', async () => {
+      if (isBusy) return;
+      if (vaultActionBtn.dataset.action === 'restore') {
+        if (stagedHandle && permState !== 'denied') {
+          isZip = false;
+          hideActionToast('aise-obsidian-fallback-toast', true);
+          if (onRestoreDirect) onRestoreDirect();
+          updateVaultFieldUI();
+          scheduleConflictProbe(true);
+          return;
+        }
+        await runVaultPicker({ exitZipOnPick: true });
+        return;
+      }
+      await runVaultPicker();
+    });
+
+    const handleConfirm = async (chosenPolicy = primaryPolicy) => {
+      if (confirmBtn.disabled || isBusy) return;
+      const effectivePolicy = chosenPolicy === 'copy' ? 'copy' : 'overwrite';
+      let effectiveHandle = !isZip ? stagedHandle : null;
+
+      if (!isZip && stagedHandle && permState !== 'granted') {
+        if (typeof onRequestPermission === 'function') {
+          isBusy = true;
+          updateVaultFieldUI();
+          try {
+            const granted = await onRequestPermission(stagedHandle);
+            if (closed) return;
+            if (!granted) {
+              const vaultStore = State && State.ObsidianVault;
+              const nextState = vaultStore && typeof vaultStore.getPermissionState === 'function'
+                ? await vaultStore.getPermissionState(stagedHandle)
+                : 'denied';
+              if (closed) return;
+              permState = nextState === 'prompt' ? 'prompt' : 'denied';
+              isBusy = false;
+              if (isBundle) {
+                updateVaultFieldUI();
+                showFallbackToastFromModal('not_allowed');
+                return;
+              }
+              effectiveHandle = null;
+            } else {
+              permState = 'granted';
+              effectiveHandle = stagedHandle;
+            }
+          } catch (err) {
+            isBusy = false;
+            if (closed) return;
+            if (isBundle) {
+              updateVaultFieldUI();
+              showFallbackToastFromModal('not_allowed');
+              return;
+            }
+            effectiveHandle = null;
+          }
+          isBusy = false;
+        } else if (!isBundle) {
+          effectiveHandle = null;
+        }
+      }
+
+      const live = getLiveValues();
+      const dontAskAgain = setDefaultCheckbox ? setDefaultCheckbox.checked : false;
+      hideActionToast('aise-obsidian-fallback-toast');
       closeModal();
       if (onConfirm) {
-        onConfirm({ folder: chosenFolder, title: chosenTitle, setAsDefault });
+        onConfirm({
+          folder: live.folder,
+          title: live.title,
+          vaultName: live.vaultName,
+          bundleAssets: isBundle,
+          zipFallback: isZip,
+          duplicatePolicy: effectivePolicy,
+          dontAskAgain,
+          setAsDefault: dontAskAgain,
+          dirHandle: effectiveHandle
+        });
       }
     };
 
     const handleCancel = () => {
+      hideActionToast('aise-obsidian-fallback-toast');
       closeModal();
       if (onCancel) onCancel();
     };
@@ -442,8 +1975,19 @@
         e.preventDefault();
         handleCancel();
       } else if (e.key === 'Enter') {
+        if (e.isComposing || e.keyCode === 229) return;
+        const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+        const inputType = e.target && typeof e.target.getAttribute === 'function'
+          ? (e.target.getAttribute('type') || '').toLowerCase()
+          : '';
+        if (tag === 'button' || tag === 'a' || (tag === 'input' && inputType === 'checkbox')) {
+          return;
+        }
+        if (confirmBtn.disabled || isBusy) {
+          return;
+        }
         e.preventDefault();
-        handleConfirm();
+        handleConfirm(primaryPolicy);
       }
     };
 
@@ -453,133 +1997,814 @@
       }
     });
 
-    if (closeBtn) closeBtn.addEventListener('click', handleCancel);
-    if (cancelBtn) cancelBtn.addEventListener('click', handleCancel);
-    if (confirmBtn) confirmBtn.addEventListener('click', handleConfirm);
+    closeBtn.addEventListener('click', handleCancel);
+    cancelBtn.addEventListener('click', handleCancel);
+    confirmBtn.addEventListener('click', () => handleConfirm(primaryPolicy));
+    altActionBtn.addEventListener('click', () => handleConfirm(altPolicy));
 
     document.addEventListener('keydown', handleKeyDown);
 
-    // Auto-focus folder input
     setTimeout(() => {
+      if (closed) return;
       if (folderInput) {
         folderInput.focus();
         folderInput.select();
+      } else {
+        modalCard.focus();
       }
     }, 60);
   }
 
-  // Export conversation directly to Obsidian via official transit protocol
+  // Immediately abort any running Obsidian export and dismiss open Obsidian modal/toast
+  function abortActiveExport() {
+    exportEpoch += 1;
+    if (successResetTimer) {
+      clearTimeout(successResetTimer);
+      successResetTimer = null;
+    }
+    if (typeof activeModalCloser === 'function') {
+      activeModalCloser();
+    }
+    hideActionToast('aise-obsidian-fallback-toast', true);
+    const hadActive = Boolean(activeExport);
+    if (activeExport) {
+      const current = activeExport;
+      activeExport = null;
+      try {
+        current.abortController.abort();
+      } catch (err) {
+        // Ignore abort errors
+      }
+    }
+    const Markdown = global.__AIStudioEnhancer__.Markdown;
+    if (Markdown && typeof Markdown.hideExportProgressCard === 'function') {
+      Markdown.hideExportProgressCard({ clearState: true, target: 'obsidian' });
+    }
+    setObsidianButtonState('idle');
+    return hadActive;
+  }
+
+  function isCurrentlyExporting() {
+    return Boolean(activeExport);
+  }
+
+  // Handle vault write failure: clear handle/dir name only when binding is genuinely invalid, then offer ZIP fallback
+  async function handleVaultWriteFailure(settings, exportContext = {}, { reason = 'unknown', clearBinding = false } = {}) {
+    const isIncognito = typeof chrome !== 'undefined' && Boolean(chrome.extension && chrome.extension.inIncognitoContext);
+    const vaultStore = State && State.ObsidianVault;
+    if (clearBinding) {
+      try {
+        if (vaultStore && typeof vaultStore.clearHandle === 'function') {
+          await vaultStore.clearHandle();
+        }
+      } catch (e) {}
+      if (!isIncognito) {
+        await new Promise((resolve) => {
+          saveExportSettings({ obsidianVaultDirName: '' }, resolve);
+        });
+      }
+    }
+
+    showObsidianFallbackToast({
+      reason,
+      onZipOnce: () => {
+        exportToObsidian({
+          title: exportContext.title,
+          folder: exportContext.folder,
+          bundleAssets: true,
+          zipFallback: true,
+          forceZipOnce: true
+        });
+      },
+      onAlwaysZip: async () => {
+        const nextUpdate = {
+          obsidianBundleAssets: true,
+          obsidianZipFallback: true
+        };
+        if (clearBinding && !isIncognito) {
+          nextUpdate.obsidianVaultDirName = '';
+        }
+        await new Promise((resolve) => saveExportSettings(nextUpdate, resolve));
+        exportToObsidian({
+          title: exportContext.title,
+          folder: exportContext.folder,
+          bundleAssets: true,
+          zipFallback: true
+        });
+      }
+    });
+  }
+
+  // Export conversation to Obsidian (Direct Vault Write, Obsidian ZIP fallback, or obsidian://new URI)
   async function exportToObsidian(options = {}) {
-    if (isExporting) return;
+    if (activeExport) {
+      abortActiveExport();
+      return;
+    }
+
+    const Markdown = global.__AIStudioEnhancer__.Markdown;
+    if (Markdown && typeof Markdown.isExporting === 'function' && Markdown.isExporting()) {
+      return;
+    }
 
     const conversationHistory = State.getHistory();
     const promptTitle = State.getTitle();
 
     if (!conversationHistory || conversationHistory.length === 0) {
-      alert(chrome.i18n.getMessage('errorNoDataSource') || 'No conversation history available to export.');
+      alert(getLocaleMsg('errorNoDataSource', undefined, 'No conversation history available to export.'));
       return;
     }
 
-    isExporting = true;
+    const Assets = global.__AIStudioEnhancer__.Assets;
+    const Zip = global.__AIStudioEnhancer__.Zip;
+
+    const exportId = `aise_obs_${Date.now()}_${++exportSeq}`;
+    const runEpoch = ++exportEpoch;
+    const abortController = new AbortController();
+    const startUrl = typeof window !== 'undefined' && window.location ? window.location.href : '';
+    const isAborted = () =>
+      abortController.signal.aborted ||
+      exportEpoch !== runEpoch ||
+      (typeof window !== 'undefined' && window.location && window.location.href !== startUrl);
+    activeExport = { abortController, exportId };
+
     const uiStrings = getStrings();
-    const loadingMsg = uiStrings ? uiStrings.obsidianLoading : '正在准备导出至 Obsidian...';
-    setObsidianButtonState('loading', loadingMsg);
+    // Enter loading state without popping the progress card on fast plain-text exports
+    setObsidianButtonState('loading', uiStrings.obsidianLoading);
+
+    let collector = null;
+    let sessionStarted = false;
+    let didSucceed = false;
+
+    const markSuccess = (pathOrFilename) => {
+      didSucceed = true;
+      if (Markdown && typeof Markdown.hideExportProgressCard === 'function') {
+        Markdown.hideExportProgressCard({ clearState: true, target: 'obsidian' });
+      }
+      setObsidianButtonState('success', uiStrings.obsidianSuccessWithPath(pathOrFilename));
+      if (successResetTimer) clearTimeout(successResetTimer);
+      successResetTimer = setTimeout(() => {
+        successResetTimer = null;
+        if (exportEpoch === runEpoch) {
+          setObsidianButtonState('idle');
+        }
+      }, 1500);
+    };
 
     try {
-      // 1. Load user export preferences
       const settings = await new Promise((resolve) => loadExportSettings(resolve));
+      if (isAborted()) return;
 
-      // 2. Assemble Markdown document (reusing Markdown module)
-      const markdown = global.__AIStudioEnhancer__.Markdown.assembleMarkdown(conversationHistory, promptTitle, {
+      const chatId = Utils && typeof Utils.getPromptId === 'function' ? Utils.getPromptId(startUrl) : '';
+      const useBundleAssets = options.forceZipOnce
+        ? true
+        : (options.bundleAssets !== undefined ? !!options.bundleAssets : !!settings.obsidianBundleAssets);
+      let useZipFallback = options.forceZipOnce || options.unsupportedDirectWrite
+        ? true
+        : (options.zipFallback !== undefined ? !!options.zipFallback : !!settings.obsidianZipFallback);
+      let vaultHandle = !useZipFallback ? (options.vaultHandle || null) : null;
+      if (useBundleAssets && !vaultHandle) {
+        useZipFallback = true;
+      }
+
+      const clearInvalidVaultBindingIfNeeded = async (errName) => {
+        if (errName !== 'NotFoundError' && errName !== 'NotAllowedError') return;
+        const isIncognito = typeof chrome !== 'undefined' && Boolean(chrome.extension && chrome.extension.inIncognitoContext);
+        try {
+          if (State && State.ObsidianVault && typeof State.ObsidianVault.clearHandle === 'function') {
+            await State.ObsidianVault.clearHandle();
+          }
+        } catch (e) {}
+        if (!isIncognito) {
+          await new Promise((resolve) => {
+            saveExportSettings({ obsidianVaultDirName: '' }, resolve);
+          });
+        }
+      };
+
+      const rawTitle = options.title !== undefined && String(options.title).trim()
+        ? String(options.title).trim()
+        : promptTitle;
+      const rawFolder = options.folder !== undefined
+        ? String(options.folder)
+        : (typeof settings.obsidianFolder === 'string' ? settings.obsidianFolder : 'AI Studio');
+      const folder = sanitizeFolderPath(rawFolder);
+      const safeNoteBase = getObsidianNoteBase(rawTitle);
+
+      const duplicatePolicy =
+        options.duplicatePolicy === 'copy'
+          ? 'copy'
+          : options.duplicatePolicy === 'overwrite'
+            ? 'overwrite'
+            : (settings.obsidianDuplicatePolicy === 'copy' ? 'copy' : 'overwrite');
+
+      // 1. Pre-resolve unique note base in Vault so <Note>.md and assets/<Note>/ stay 1-to-1 aligned
+      let finalNoteBase = safeNoteBase;
+      let isUpdate = false;
+      if (vaultHandle) {
+        try {
+          const resolved = await resolveUniqueObsidianNoteBase(
+            vaultHandle,
+            folder,
+            safeNoteBase,
+            chatId,
+            duplicatePolicy
+          );
+          finalNoteBase = resolved.finalNoteBase;
+          isUpdate = !!resolved.isUpdate;
+        } catch (fsErr) {
+          if (isAborted()) return;
+          const name = fsErr && fsErr.name;
+          if (!useBundleAssets) {
+            // Plain-text mode: never trigger ZIP fallback; clear invalid binding and fall back to URI
+            await clearInvalidVaultBindingIfNeeded(name);
+            vaultHandle = null;
+            finalNoteBase = safeNoteBase;
+            isUpdate = false;
+          } else {
+            if (name === 'NotFoundError') {
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'not_found', clearBinding: true });
+            } else if (name === 'NotAllowedError') {
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'not_allowed', clearBinding: true });
+            } else if (name === 'SecurityError') {
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'security', clearBinding: false });
+            } else {
+              console.error('[AI Studio Enhancer] Obsidian vault write error:', fsErr);
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'unknown', clearBinding: false });
+            }
+            return;
+          }
+        }
+        if (isAborted()) return;
+      }
+
+      // 2. Assemble Markdown with YAML Frontmatter and optional AssetCollector
+      const shouldCollectAssets = Boolean(useBundleAssets && Assets && Zip && typeof Assets.AssetCollector === 'function');
+      collector = shouldCollectAssets ? new Assets.AssetCollector() : null;
+
+      if (collector && typeof Assets.beginExportSession === 'function') {
+        Assets.beginExportSession(exportId);
+        sessionStarted = true;
+      }
+
+      const rawMarkdown = Markdown.assembleMarkdown(conversationHistory, rawTitle, {
         includeThoughts: settings.includeThoughts,
         includeLink: settings.includeLink,
         includeAccount: settings.includeAccount,
-        includePromptNumber: settings.includePromptNumber
+        includePromptNumber: settings.includePromptNumber,
+        forObsidian: true,
+        chatId,
+        assetCollector: collector
       });
 
-      // 3. Sanitize title and compute note path inside Obsidian
-      const rawTitle = options.title !== undefined && options.title.trim() ? options.title : promptTitle;
-      const cleanTitle = (global.__AIStudioEnhancer__.Markdown.sanitizeFilename
-        ? global.__AIStudioEnhancer__.Markdown.sanitizeFilename(rawTitle)
-        : rawTitle
-      ).replace(/\.md$/i, '');
+      let markdown = rawMarkdown;
+      let assetEntries = [];
+      let skippedTotal = 0;
+      let successCount = 0;
+      let reasonCounts = {};
 
-      const rawFolder = options.folder !== undefined ? String(options.folder) : (typeof settings.obsidianFolder === 'string' ? settings.obsidianFolder : 'AI Studio');
-      const folder = rawFolder.trim().replace(/^[\/\\\\]+|[\/\\\\]+$/g, '');
-      const notePath = folder ? `${folder}/${cleanTitle}` : cleanTitle;
+      // 3. Download collected assets (reusing Drive warmup + concurrent download pool)
+      if (collector && collector.tasks.length > 0) {
+        const totalTasks = collector.tasks.length;
+        const hasDriveTasks = collector.tasks.some((t) => t.sourceType === 'drive');
 
-      // 4. Copy Markdown to clipboard (Obsidian clipboard-transit pattern)
+        if (hasDriveTasks && typeof Markdown.warmupDriveSessionIfNeeded === 'function') {
+          await Markdown.warmupDriveSessionIfNeeded(
+            collector,
+            conversationHistory.length,
+            abortController.signal,
+            (statusKey) => {
+              if (isAborted()) return;
+              Markdown.updateExportProgress?.({
+                text: getLocaleMsg(statusKey, undefined, uiStrings.initializingDriveSession),
+                indeterminate: true,
+                target: 'obsidian'
+              });
+            }
+          );
+          if (isAborted()) return;
+        }
+
+        const formatProgressText = (done, total, bytes) =>
+          typeof Markdown.formatDownloadingAssetsText === 'function'
+            ? Markdown.formatDownloadingAssetsText(done, total, bytes)
+            : `Downloading assets (${done}/${total})...`;
+
+        Markdown.updateExportProgress?.({
+          text: formatProgressText(0, totalTasks, 0),
+          done: 0,
+          total: totalTasks,
+          indeterminate: false,
+          target: 'obsidian'
+        });
+
+        await collector.downloadAll({
+          exportId,
+          signal: abortController.signal,
+          onProgress: (info) => {
+            if (isAborted()) return;
+            Markdown.updateExportProgress?.({
+              text: formatProgressText(info.completed, info.total, info.totalBytes),
+              done: info.completed,
+              total: info.total,
+              indeterminate: false,
+              target: 'obsidian'
+            });
+          }
+        });
+
+        if (isAborted()) return;
+
+        const finalized = collector.finalizeMarkdown(rawMarkdown, {
+          assetDir: `assets/${finalNoteBase}`,
+          profile: 'obsidian'
+        });
+        markdown = finalized.markdown;
+        assetEntries = Array.isArray(finalized.assetEntries) ? finalized.assetEntries : [];
+        successCount = finalized.successCount || 0;
+        skippedTotal = (finalized.skippedCount || 0) + (finalized.failedCount || 0);
+        reasonCounts = finalized.reasonCounts || {};
+      }
+
+      if (isAborted()) return;
+
+      const mdFilename = `${finalNoteBase}.md`;
+      const notePath = folder ? `${folder}/${finalNoteBase}` : finalNoteBase;
+
+      const allAssetsFailed = Boolean(useBundleAssets && successCount === 0 && skippedTotal > 0);
+
+      // 4A. Direct Vault Write mode
+      if (vaultHandle) {
+        try {
+          if (assetEntries.length > 0) {
+            Markdown.updateExportProgress?.({
+              text: uiStrings.obsidianLoading,
+              indeterminate: true,
+              target: 'obsidian'
+            });
+          }
+          const wrote = await writeObsidianBundleToVault(
+            vaultHandle,
+            folder,
+            finalNoteBase,
+            markdown,
+            assetEntries,
+            { shouldAbort: isAborted }
+          );
+          if (!wrote || isAborted()) return;
+
+          if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
+            Markdown.notifySkipped(successCount, skippedTotal, reasonCounts);
+          }
+
+          if (exportEpoch === runEpoch) {
+            const pathLabel = folder ? `${vaultHandle.name}/${folder}` : vaultHandle.name;
+            const openUri = buildObsidianUri('open', [
+              ['vault', vaultHandle.name],
+              ['file', notePath]
+            ]);
+            showObsidianSavedToast({
+              pathLabel,
+              isUpdate,
+              onOpen: () => triggerObsidianUri(openUri)
+            });
+            if (!allAssetsFailed) {
+              markSuccess(notePath);
+            } else {
+              didSucceed = false;
+            }
+          }
+          return;
+        } catch (writeErr) {
+          if (isAborted()) return;
+          const name = writeErr && writeErr.name;
+          if (!useBundleAssets) {
+            await clearInvalidVaultBindingIfNeeded(name);
+            vaultHandle = null;
+          } else {
+            if (name === 'NotFoundError') {
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'not_found', clearBinding: true });
+            } else if (name === 'NotAllowedError') {
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'not_allowed', clearBinding: true });
+            } else if (name === 'SecurityError') {
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'security', clearBinding: false });
+            } else {
+              console.error('[AI Studio Enhancer] Obsidian vault write error:', writeErr);
+              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'unknown', clearBinding: false });
+            }
+            return;
+          }
+        }
+      }
+
+      // 4B. Obsidian ZIP fallback mode (flat structure without outer wrapper folder) when attachments exist
+      if (useBundleAssets && useZipFallback && assetEntries.length > 0) {
+        Markdown.updateExportProgress?.({
+          text: uiStrings.exportPackingZip,
+          indeterminate: true,
+          target: 'obsidian'
+        });
+        await new Promise((r) => setTimeout(r, 0));
+        if (isAborted()) return;
+
+        const builder = Zip.createZipBuilder();
+        builder.addFile(mdFilename, markdown);
+        for (let i = 0; i < assetEntries.length; i++) {
+          builder.addFile(assetEntries[i].path, assetEntries[i].data);
+        }
+        const zipFilename = `${finalNoteBase}.zip`;
+        const zipBlob = builder.buildBlob();
+        if (isAborted()) return;
+
+        Markdown.triggerBlobDownload(zipBlob, zipFilename);
+
+        if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
+          Markdown.notifySkipped(successCount, skippedTotal, reasonCounts);
+        }
+        if (options.unsupportedDirectWrite) {
+          showObsidianUnsupportedZipToast();
+        }
+        markSuccess(zipFilename);
+        return;
+      }
+
+      // 4C. Plain-text Obsidian URI mode (also used when attachment mode has 0 downloadable assets)
+      if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
+        Markdown.notifySkipped(successCount, skippedTotal, reasonCounts);
+      }
+
       await writeToClipboard(markdown);
+      if (isAborted()) return;
 
-      // 5. Build official Obsidian URI scheme parameters (avoid URLSearchParams which encodes spaces as +)
+      const paramEntries = [
+        ['file', notePath],
+        ['clipboard', 'true']
+      ];
       const targetVault = options.vault !== undefined ? options.vault : settings.obsidianVault;
-      const obsidianUri = buildObsidianUri({
-        file: notePath,
-        clipboard: 'true',
-        vault: targetVault && targetVault.trim() ? targetVault.trim() : '',
-        silent: settings.obsidianSilent !== false ? 'true' : ''
-      });
+      if (targetVault && String(targetVault).trim()) {
+        paramEntries.push(['vault', String(targetVault).trim()]);
+      }
+      if (settings.obsidianSilent !== false) {
+        paramEntries.push(['silent', 'true']);
+      }
 
-      // 6. Trigger native URI dispatch
+      const obsidianUri = buildObsidianUri('new', paramEntries);
+      if (isAborted()) return;
       triggerObsidianUri(obsidianUri);
 
-      // 7. Update UI state with success feedback
-      const successPrefix = uiStrings ? uiStrings.obsidianSuccess.replace(/[！!]$/, '') : '已导出至 Obsidian';
-      setObsidianButtonState('success', `${successPrefix} (${notePath})`);
-      setTimeout(() => {
-        setObsidianButtonState('idle');
-      }, 1500);
+      if (!allAssetsFailed) {
+        markSuccess(notePath);
+      } else {
+        didSucceed = false;
+      }
     } catch (err) {
-      console.error('[AI Studio Enhancer] Error during Obsidian export:', err);
-      setObsidianButtonState('idle');
+      if (exportEpoch === runEpoch) {
+        console.error('[AI Studio Enhancer] Error during Obsidian export:', err);
+        setObsidianButtonState('idle');
+      }
     } finally {
-      isExporting = false;
+      if (collector && typeof collector.release === 'function') {
+        collector.release();
+      }
+      if (sessionStarted && Assets && typeof Assets.endExportSession === 'function') {
+        Assets.endExportSession(exportId);
+      }
+      if (exportEpoch === runEpoch) {
+        activeExport = null;
+        if (Markdown && typeof Markdown.hideExportProgressCard === 'function') {
+          Markdown.hideExportProgressCard({ clearState: true, target: 'obsidian' });
+        }
+        if (!didSucceed) {
+          setObsidianButtonState('idle');
+        }
+      }
     }
   }
 
-  // Trigger conversation export flow (checking promptFolder setting)
+  // Trigger conversation export flow (full decision matrix with Vault binding, modal, and fallbacks)
   function handleObsidianExport() {
-    loadExportSettings((settings) => {
-      if (settings && settings.obsidianPromptFolder) {
-        const title = State.getTitle() || '';
-        const defaultFolder = (settings.obsidianFolderHistory && settings.obsidianFolderHistory[0]) || settings.obsidianFolder || 'AI Studio';
-        const historyFolders = settings.obsidianFolderHistory || [];
+    if (activeExport) {
+      abortActiveExport();
+      return;
+    }
+    if (isPreparingExport) return;
+
+    const Markdown = global.__AIStudioEnhancer__.Markdown;
+    if (Markdown && typeof Markdown.isExporting === 'function' && Markdown.isExporting()) {
+      return;
+    }
+
+    const conversationHistory = State.getHistory();
+    if (!conversationHistory || conversationHistory.length === 0) {
+      alert(getLocaleMsg('errorNoDataSource', undefined, 'No conversation history available to export.'));
+      return;
+    }
+
+    const startUrl = typeof window !== 'undefined' && window.location ? window.location.href : '';
+    const requestChatId = Utils && typeof Utils.getPromptId === 'function' ? Utils.getPromptId(startUrl) : '';
+    const isSameRouteContext = () =>
+      typeof window === 'undefined' || !window.location || window.location.href === startUrl;
+
+    isPreparingExport = true;
+    loadExportSettings(async (settings) => {
+      try {
+      if (!isSameRouteContext()) return;
+
+      const vaultStore = State && State.ObsidianVault;
+      const isDirectSupported = Boolean(vaultStore && vaultStore.isSupported());
+      const isIncognito = typeof chrome !== 'undefined' && Boolean(chrome.extension && chrome.extension.inIncognitoContext);
+
+      let activeSettings = settings || { ...DEFAULT_SETTINGS };
+      let dirHandle = null;
+      let permState = 'none';
+
+      const shouldProbeVault =
+        isDirectSupported &&
+        vaultStore &&
+        (!activeSettings.obsidianZipFallback || activeSettings.obsidianPromptFolder);
+
+      if (shouldProbeVault) {
+        if (!activeSettings.obsidianVaultDirName) {
+          await vaultStore.clearHandle();
+          dirHandle = null;
+          permState = 'none';
+        } else {
+          dirHandle = await vaultStore.getHandle();
+          if (!dirHandle) {
+            if (!isIncognito) {
+              activeSettings = { ...activeSettings, obsidianVaultDirName: '' };
+              await new Promise((resolve) => saveExportSettings({ obsidianVaultDirName: '' }, resolve));
+            }
+            permState = 'none';
+          } else {
+            permState = await vaultStore.getPermissionState(dirHandle);
+          }
+        }
+      }
+
+      if (!isSameRouteContext()) return;
+
+      const saveSettingsAsync = (nextObj) =>
+        new Promise((resolve) => saveExportSettings(nextObj, resolve));
+
+      const loadFreshSettingsAsync = () =>
+        new Promise((resolve) => loadExportSettings((fresh) => resolve(fresh || activeSettings)));
+
+      const pickVaultDirectory = async () => {
+        if (!vaultStore || !vaultStore.isSupported()) {
+          return { handle: null, reason: 'unknown' };
+        }
+        try {
+          const handle = await window.showDirectoryPicker({ mode: 'readwrite' });
+          return { handle, reason: null };
+        } catch (err) {
+          const name = err && err.name;
+          let reason = 'unknown';
+          if (name === 'SecurityError') reason = 'security';
+          else if (name === 'NotAllowedError') reason = 'not_allowed';
+          else if (name === 'AbortError') reason = 'abort';
+          return { handle: null, reason };
+        }
+      };
+
+      const requestVaultPermission = async (handle) => {
+        if (!vaultStore || !handle) return false;
+        return vaultStore.verifyPermission(handle, true);
+      };
+
+      const persistAndExport = async ({
+        title: chosenTitle,
+        folder: chosenFolder,
+        vaultName: chosenVault,
+        bundleAssets,
+        zipFallback,
+        duplicatePolicy: chosenPolicy,
+        dontAskAgain,
+        dirHandle: confirmedHandle
+      }) => {
+        if (!isSameRouteContext()) return;
+        const freshSettings = await loadFreshSettingsAsync();
+        if (!isSameRouteContext()) return;
+
+        const cleanFolder = (chosenFolder || freshSettings.obsidianFolder || 'AI Studio').trim() || 'AI Studio';
+        let history = Array.isArray(freshSettings.obsidianFolderHistory)
+          ? freshSettings.obsidianFolderHistory.slice()
+          : ['AI Studio'];
+        history = [cleanFolder, ...history.filter((f) => f.toLowerCase() !== cleanFolder.toLowerCase())].slice(0, 5);
+
+        let nextVaultDirName = typeof freshSettings.obsidianVaultDirName === 'string'
+          ? freshSettings.obsidianVaultDirName
+          : '';
+
+        if (!zipFallback && confirmedHandle && vaultStore) {
+          const saved = await vaultStore.saveHandle(confirmedHandle);
+          if (saved) {
+            nextVaultDirName = confirmedHandle.name || nextVaultDirName;
+          }
+        } else if (bundleAssets && !zipFallback && !confirmedHandle) {
+          if (vaultStore) {
+            await vaultStore.clearHandle();
+          }
+          nextVaultDirName = '';
+        }
+
+        const existingSavedPolicy = freshSettings.obsidianDuplicatePolicy === 'copy' ? 'copy' : 'overwrite';
+        const effectivePolicy =
+          chosenPolicy === 'copy' || chosenPolicy === 'overwrite'
+            ? chosenPolicy
+            : existingSavedPolicy;
+        const nextSavedPolicy = dontAskAgain ? effectivePolicy : existingSavedPolicy;
+
+        const updatedSettings = {
+          obsidianBundleAssets: !!bundleAssets,
+          obsidianZipFallback: !!zipFallback,
+          obsidianFolder: cleanFolder,
+          obsidianFolderHistory: history,
+          obsidianVault: chosenVault !== undefined ? String(chosenVault) : (freshSettings.obsidianVault || ''),
+          obsidianDuplicatePolicy: nextSavedPolicy,
+          obsidianPromptFolder: dontAskAgain ? false : freshSettings.obsidianPromptFolder
+        };
+        if (!isIncognito) {
+          updatedSettings.obsidianVaultDirName = nextVaultDirName;
+        }
+
+        await saveSettingsAsync(updatedSettings);
+        if (!isSameRouteContext()) return;
+
+        exportToObsidian({
+          title: chosenTitle,
+          folder: cleanFolder,
+          vault: updatedSettings.obsidianVault,
+          bundleAssets: !!bundleAssets,
+          zipFallback: !!zipFallback,
+          duplicatePolicy: effectivePolicy,
+          vaultHandle: !zipFallback && confirmedHandle ? confirmedHandle : null
+        });
+      };
+
+      const handleSwitchToZipOnce = ({ title: liveTitle, folder: liveFolder }) => {
+        if (!isSameRouteContext()) return;
+        exportToObsidian({
+          title: liveTitle,
+          folder: liveFolder,
+          bundleAssets: true,
+          zipFallback: true,
+          forceZipOnce: true
+        });
+      };
+
+      const handleSwitchToAlwaysZip = async ({ title: liveTitle, folder: liveFolder }) => {
+        if (!isSameRouteContext()) return;
+        const freshSettings = await loadFreshSettingsAsync();
+        if (!isSameRouteContext()) return;
+        const cleanFolder = (liveFolder || freshSettings.obsidianFolder || 'AI Studio').trim() || 'AI Studio';
+        let history = Array.isArray(freshSettings.obsidianFolderHistory)
+          ? freshSettings.obsidianFolderHistory.slice()
+          : ['AI Studio'];
+        history = [cleanFolder, ...history.filter((f) => f.toLowerCase() !== cleanFolder.toLowerCase())].slice(0, 5);
+
+        await saveSettingsAsync({
+          obsidianBundleAssets: true,
+          obsidianZipFallback: true,
+          obsidianFolder: cleanFolder,
+          obsidianFolderHistory: history
+        });
+        if (!isSameRouteContext()) return;
+
+        exportToObsidian({
+          title: liveTitle,
+          folder: cleanFolder,
+          bundleAssets: true,
+          zipFallback: true
+        });
+      };
+
+      const title = State.getTitle() || '';
+      const savedPolicy = activeSettings.obsidianDuplicatePolicy === 'copy' ? 'copy' : 'overwrite';
+
+      // 1. Prompt mode enabled -> open full modal
+      if (activeSettings.obsidianPromptFolder) {
+        const defaultFolder =
+          activeSettings.obsidianFolder ||
+          (activeSettings.obsidianFolderHistory && activeSettings.obsidianFolderHistory[0]) ||
+          'AI Studio';
+        const historyFolders = activeSettings.obsidianFolderHistory || [];
+
+        if (activeSettings.obsidianBundleAssets && !activeSettings.obsidianZipFallback && !isDirectSupported) {
+          exportToObsidian({
+            title,
+            folder: defaultFolder,
+            bundleAssets: true,
+            zipFallback: true,
+            unsupportedDirectWrite: true
+          });
+          return;
+        }
 
         showObsidianModal({
+          mode: 'full',
           title,
           defaultFolder,
           historyFolders,
-          onConfirm: ({ folder, title: chosenTitle, setAsDefault }) => {
-            if (setAsDefault) {
-              const updatedSettings = {
-                ...settings,
-                obsidianFolder: folder,
-                obsidianPromptFolder: false
-              };
-              let history = Array.isArray(settings.obsidianFolderHistory) ? settings.obsidianFolderHistory.slice() : ['AI Studio'];
-              history = [folder, ...history.filter((f) => f.toLowerCase() !== folder.toLowerCase())].slice(0, 5);
-              updatedSettings.obsidianFolderHistory = history;
-
-              saveExportSettings(updatedSettings, () => {
-                exportToObsidian({ folder, title: chosenTitle });
-              });
-            } else {
-              addObsidianFolderHistory(folder);
-              exportToObsidian({ folder, title: chosenTitle });
-            }
-          }
+          vaultName: activeSettings.obsidianVault || '',
+          bundleAssets: !!activeSettings.obsidianBundleAssets,
+          zipFallback: !!activeSettings.obsidianZipFallback,
+          duplicatePolicy: savedPolicy,
+          initialHandle: permState === 'denied' ? null : dirHandle,
+          initialPermState: permState === 'denied' ? 'none' : permState,
+          onProbeConflict: async ({ dirHandle: probeHandle, folder: probeFolder, title: probeTitle }) => {
+            return probeObsidianNoteConflict(probeHandle, probeFolder, probeTitle, requestChatId);
+          },
+          onPickVault: pickVaultDirectory,
+          onRequestPermission: requestVaultPermission,
+          onRestoreDirect: () => {
+            saveExportSettings({ obsidianZipFallback: false });
+          },
+          onSwitchToZipOnce: handleSwitchToZipOnce,
+          onSwitchToAlwaysZip: handleSwitchToAlwaysZip,
+          onConfirm: persistAndExport
         });
-      } else {
-        exportToObsidian();
+        return;
+      }
+
+      // 2. Prompt mode disabled -> decision matrix
+      if (!activeSettings.obsidianBundleAssets) {
+        if (isDirectSupported && !activeSettings.obsidianZipFallback && dirHandle && permState === 'granted') {
+          exportToObsidian({
+            bundleAssets: false,
+            zipFallback: false,
+            duplicatePolicy: savedPolicy,
+            vaultHandle: dirHandle
+          });
+        } else {
+          exportToObsidian({ bundleAssets: false });
+        }
+        return;
+      }
+
+      if (activeSettings.obsidianZipFallback) {
+        exportToObsidian({ bundleAssets: true, zipFallback: true });
+        return;
+      }
+
+      if (!isDirectSupported) {
+        exportToObsidian({
+          bundleAssets: true,
+          zipFallback: true,
+          unsupportedDirectWrite: true
+        });
+        return;
+      }
+
+      if (dirHandle && permState === 'granted') {
+        exportToObsidian({
+          bundleAssets: true,
+          zipFallback: false,
+          duplicatePolicy: savedPolicy,
+          vaultHandle: dirHandle
+        });
+        return;
+      }
+
+      // 3. Forced 3-layer fallback modal when attachment export is enabled without granted handle
+      showObsidianModal({
+        mode: 'fallback',
+        title,
+        defaultFolder: activeSettings.obsidianFolder || 'AI Studio',
+        bundleAssets: true,
+        zipFallback: false,
+        duplicatePolicy: savedPolicy,
+        initialHandle: permState === 'denied' ? null : dirHandle,
+        initialPermState: permState === 'denied' ? 'none' : permState,
+        onPickVault: pickVaultDirectory,
+        onRequestPermission: requestVaultPermission,
+        onSwitchToZipOnce: handleSwitchToZipOnce,
+        onSwitchToAlwaysZip: handleSwitchToAlwaysZip,
+        onConfirm: persistAndExport
+      });
+      } finally {
+        isPreparingExport = false;
       }
     });
   }
 
   global.__AIStudioEnhancer__.Obsidian = {
     buildObsidianUri,
+    sanitizeFolderPath,
+    getObsidianNoteBase,
+    parseFrontmatterChatId,
+    probeObsidianNoteConflict,
+    resolveUniqueObsidianNoteBase,
+    writeObsidianBundleToVault,
     exportToObsidian,
+    abortActiveExport,
+    isCurrentlyExporting,
     handleObsidianExport,
     showObsidianModal,
+    showObsidianSavedToast,
+    showObsidianFallbackToast,
+    showObsidianUnsupportedZipToast,
+    hideActionToast,
     setObsidianButtonState,
     getObsidianIconSvg,
     loadExportSettings,

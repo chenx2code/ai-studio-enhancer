@@ -192,24 +192,19 @@
     "description": "弹窗中 Obsidian 设置区域的标题。"
   },
   "obsidianPromptFolderTitle": {
-    "message": "导出前询问目标文件夹",
-    "description": "是否每次导出前询问目标文件夹的选项标题。"
+    "message": "每次导出前询问"
   },
   "obsidianPromptFolderDesc": {
-    "message": "每次导出时弹窗选择目标文件夹",
-    "description": "是否每次导出前询问目标文件夹的选项描述。"
+    "message": "关闭时直接使用下方配置"
   },
   "obsidianFolderTitle": {
-    "message": "默认目标文件夹",
-    "description": "默认目标文件夹选项标题。"
+    "message": "笔记文件夹"
   },
   "obsidianFolderDesc": {
-    "message": "关闭上方开关时直接导出到此文件夹",
-    "description": "默认目标文件夹选项描述。"
+    "message": "仓库内的子文件夹路径"
   },
   "obsidianVaultTitle": {
-    "message": "Vault 仓库名称",
-    "description": "Obsidian Vault 仓库名称选项标题。"
+    "message": "Obsidian 仓库"
   },
   "obsidianVaultDesc": {
     "message": "留空则在当前活动的 Vault 中创建",
@@ -236,8 +231,7 @@
     "description": "弹窗中最近使用文件夹历史标签前缀。"
   },
   "obsidianModalSetDefault": {
-    "message": "设为默认文件夹且不再提醒",
-    "description": "弹窗中记住默认文件夹的复选框文本。"
+    "message": "记住设置，下次不再询问"
   },
   "obsidianLoading": {
     "message": "正在准备导出至 Obsidian...",
@@ -314,5 +308,190 @@
   "exportSuccessDetail": {
     "message": "已下载 {count} 轮对话至 {filename}",
     "description": "导出成功后包含轮数和文件名的按钮提示。"
+  },
+  "obsidianGuideTooltip": {
+    "message": "Obsidian 导出指南",
+    "description": "扩展设置中 Obsidian 指南问号图标按钮的悬停提示及无障碍标签。"
+  },
+  "obsidianBundleAssetsTitle": {
+    "message": "导出附件",
+    "description": "导出至 Obsidian 时同步保存附件的开关标题。"
+  },
+  "obsidianBundleAssetsDesc": {
+    "message": "保存图片、音视频与文件"
+  },
+  "obsidianVaultUnboundDesc": {
+    "message": "首次导出时选择并记住",
+    "description": "开启导出附件且尚未绑定本地仓库目录时的副标题。"
+  },
+  "obsidianVaultBoundDesc": {
+    "message": "笔记与附件将保存到此",
+    "description": "已绑定 Obsidian 仓库目录时的副标题。"
+  },
+  "obsidianVaultBoundPlainDesc": {
+    "message": "笔记将直接保存至此目录",
+    "description": "纯文本模式下已绑定 Obsidian 仓库目录时的副标题。"
+  },
+  "obsidianVaultZipDesc": {
+    "message": "Obsidian ZIP 打包导出",
+    "description": "启用 Obsidian ZIP 导出模式时的副标题。"
+  },
+  "obsidianVaultUnboundPill": {
+    "message": "未设置",
+    "description": "尚未绑定仓库目录时显示的状态胶囊文案。"
+  },
+  "obsidianVaultClearTooltip": {
+    "message": "清除绑定，下次导出时重新选择",
+    "description": "清除已绑定 Obsidian 仓库目录按钮的提示文案。"
+  },
+  "obsidianVaultRestoreBtn": {
+    "message": "关联仓库",
+    "description": "从 Obsidian ZIP 模式切换回关联仓库文件夹的按钮文案。"
+  },
+  "obsidianVaultPlaceholder": {
+    "message": "默认",
+    "description": "可选 Obsidian Vault 库名输入框占位提示。"
+  },
+  "obsidianDuplicatePolicyTitle": {
+    "message": "已有笔记时",
+    "description": "Obsidian 重复对话导出策略设置标题。"
+  },
+  "obsidianDuplicatePolicyDesc": {
+    "message": "同目录再次导出当前对话",
+    "description": "Obsidian 重复对话导出策略适用范围说明。"
+  },
+  "obsidianPolicyOverwrite": {
+    "message": "更新",
+    "description": "原地更新已有对话笔记的分段选项文案。"
+  },
+  "obsidianPolicyCopy": {
+    "message": "副本",
+    "description": "另存为编号副本的分段选项文案。"
+  },
+  "obsidianSuccessWithPath": {
+    "message": "已导出至 Obsidian ($PATH$)",
+    "description": "导出至 Obsidian 成功后附带笔记路径的提示。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Gemini/My Note"
+      }
+    }
+  },
+  "obsidianModalTitleForced": {
+    "message": "导出附件到 Obsidian",
+    "description": "未绑定仓库或需重新授权时弹出的极简强制兜底弹窗标题。"
+  },
+  "obsidianModalIncludeAtt": {
+    "message": "包含附件",
+    "description": "Obsidian 弹窗内联包含附件复选框文案。"
+  },
+  "obsidianModalSelectVaultPlaceholder": {
+    "message": "请选择仓库文件夹",
+    "description": "未绑定仓库目录时弹窗输入框占位提示。"
+  },
+  "obsidianModalPickFolder": {
+    "message": "选择目录",
+    "description": "选择 Obsidian 仓库目录的按钮文案。"
+  },
+  "obsidianModalChangeFolder": {
+    "message": "更换",
+    "description": "更换已选 Obsidian 仓库目录的按钮文案。"
+  },
+  "obsidianModalZipStatus": {
+    "message": "Obsidian ZIP 打包",
+    "description": "弹窗内启用 Obsidian ZIP 打包模式时的状态提示。"
+  },
+  "obsidianModalExportZip": {
+    "message": "导出 ZIP",
+    "description": "Obsidian ZIP 模式下弹窗主确认按钮文案。"
+  },
+  "obsidianConflictSameChatHint": {
+    "message": "此对话已以该标题保存在该目录",
+    "description": "目标目录已存在当前对话笔记时的轻提示。"
+  },
+  "obsidianConflictNameCollisionHint": {
+    "message": "该目录已有同名笔记，将自动另存为副本",
+    "description": "目标目录存在异对话同名笔记时的提示。"
+  },
+  "obsidianModalBtnUpdate": {
+    "message": "更新笔记",
+    "description": "同对话重复导出且默认策略为更新时的主确认按钮文案。"
+  },
+  "obsidianModalBtnUpdateAlt": {
+    "message": "更新已有",
+    "description": "同对话重复导出且默认策略为副本时的左下角次级按钮文案。"
+  },
+  "obsidianModalBtnSaveCopy": {
+    "message": "另存副本",
+    "description": "同对话重复导出时另存为新副本的按钮文案。"
+  },
+  "obsidianDirectWriteUnsupportedToast": {
+    "message": "当前浏览器不支持写入仓库文件夹，已自动改用 Obsidian ZIP 导出。",
+    "description": "浏览器不支持目录选择 API 时自动改用 Obsidian ZIP 导出的轻提示。"
+  },
+  "obsidianSavedToVault": {
+    "message": "已保存到 $PATH$",
+    "description": "笔记和附件成功保存到 Obsidian 仓库后的 Toast 提示。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/Gemini"
+      }
+    }
+  },
+  "obsidianUpdatedInVault": {
+    "message": "已更新至 $PATH$",
+    "description": "在已绑定的 Obsidian 仓库中原地更新已有笔记后的 Toast 提示。",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/Gemini"
+      }
+    }
+  },
+  "obsidianOpenInApp": {
+    "message": "在 Obsidian 中打开",
+    "description": "保存成功 Toast 上用于在 Obsidian 中打开笔记的按钮文案。"
+  },
+  "obsidianFallbackReasonSecurity": {
+    "message": "浏览器禁止访问该目录（如 iCloud 或系统受限目录）",
+    "description": "目录因浏览器安全策略被禁止访问时的顶部警告卡片标题。"
+  },
+  "obsidianFallbackReasonNotFound": {
+    "message": "已绑定的仓库文件夹已被移动或删除",
+    "description": "已绑定的仓库文件夹在磁盘上不存在时的顶部警告卡片标题。"
+  },
+  "obsidianFallbackReasonNotAllowed": {
+    "message": "未获得该仓库文件夹的保存权限",
+    "description": "仓库文件夹保存权限被拒绝时的顶部警告卡片标题。"
+  },
+  "obsidianFallbackReasonAbort": {
+    "message": "未选择仓库（如使用 iCloud 目录可能受浏览器限制）",
+    "description": "macOS 未绑定状态下取消选择仓库时的顶部警告卡片标题。"
+  },
+  "obsidianFallbackReasonUnknown": {
+    "message": "无法保存到 Obsidian 仓库",
+    "description": "保存到 Obsidian 仓库发生其他异常时的顶部警告卡片标题。"
+  },
+  "obsidianFallbackSubMessage": {
+    "message": "可改用 Obsidian 专用 ZIP，解压拖入仓库，效果与正常导出一致。",
+    "description": "顶部警告卡片副文，说明 Obsidian 专用 ZIP 打包效果。"
+  },
+  "obsidianFallbackZipOnce": {
+    "message": "本次下载 ZIP",
+    "description": "仅本次下载 Obsidian ZIP 安装包而不修改默认设置的按钮文案。"
+  },
+  "obsidianFallbackAlwaysZip": {
+    "message": "以后默认用 ZIP",
+    "description": "将 Obsidian 附件导出默认模式切换为 ZIP 保底模式的按钮文案。"
+  },
+  "obsidianFallbackLearnMore": {
+    "message": "了解更多",
+    "description": "Obsidian 写入失败提示条中打开排查指南的链接文案。"
+  },
+  "closeTitle": {
+    "message": "关闭",
+    "description": "侧边栏抽屉与弹窗关闭按钮的提示及无障碍标签。"
   }
 }

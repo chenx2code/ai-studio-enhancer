@@ -159,7 +159,7 @@
       </div>
 
       <div class="settings-card">
-        <!-- Option 5: Desktop notifications -->
+        <!-- Option: Desktop notifications -->
         <label class="setting-row" for="enableNotifications">
           <div class="setting-leading-icon">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -184,29 +184,42 @@
       </div>
 
       <!-- Section 3: Obsidian Settings -->
-      <div class="section-header section-header-secondary">
+      <div class="section-header section-header-secondary section-header-with-help">
         <span class="section-title" id="obsidianSectionTitle">Obsidian Settings</span>
+        <button
+          type="button"
+          class="section-help-btn"
+          id="obsidianGuideBtn"
+          title="Obsidian export guide"
+          aria-label="Obsidian export guide"
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path d="M9.5 9.2a2.6 2.6 0 0 1 5 1c0 1.6-2.5 2-2.5 3.3"/>
+            <circle cx="12" cy="17.2" r="1.05" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
       </div>
 
       <div class="settings-card">
-        <!-- Option: Always ask folder before export -->
+        <!-- Row 1: Always ask before each export -->
         <label class="setting-row" for="obsidianPromptFolder">
           <div class="setting-leading-icon obsidian-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
               <path d="M9.643 14.012c.615-.183 1.605-.465 2.745-.534-.684-1.725-.849-3.235-.716-4.579.153-1.552.7-2.847 1.234-3.95.114-.235.223-.454.328-.664.149-.297.289-.577.42-.86.217-.47.378-.885.46-1.27.08-.38.08-.719-.014-1.044-.095-.325-.297-.675-.681-1.06a1.6 1.6 0 00-1.475.36l-4.95 4.453a1.602 1.602 0 00-.512.952l-.427 2.83c.67.592 2.327 2.317 3.335 4.71.09.213.174.432.253.656zM5.855 9.937c-.024.1-.057.197-.099.29L3.14 16.058a1.602 1.602 0 00.313 1.772l4.117 4.24c2.102-3.102 1.795-6.02.835-8.3-.728-1.73-1.832-3.083-2.55-3.833z"/>
               <path d="M8.52 22.57c.073.01.146.018.22.02.781.023 2.095.091 3.16.288.87.16 2.593.642 4.011 1.056 1.082.316 2.197-.548 2.354-1.664.115-.814.33-1.735.725-2.58l-.009.004c-.67-1.87-1.523-3.077-2.417-3.847a5.294 5.294 0 00-2.777-1.258c-1.541-.216-2.952.189-3.841.45.532 2.218.368 4.828-1.425 7.53z"/>
               <path d="M19.676 18.538a69.072 69.072 0 001.858-2.952.811.811 0 00-.061-.901c-.516-.684-1.504-2.075-2.042-3.362-.554-1.323-.636-3.378-.64-4.378a1.708 1.708 0 00-.359-1.051L15.235 1.83a3.757 3.757 0 01-.076.545c-.107.503-.307 1.004-.536 1.498-.135.29-.29.601-.446.915-.105.21-.21.42-.31.626-.517 1.068-.998 2.227-1.132 3.59-.125 1.262.046 2.73.814 4.484.128.01.257.025.386.043a6.364 6.364 0 013.327 1.506c.916.79 1.743 1.921 2.414 3.5z"/>
             </svg>
           </div>
           <div class="setting-info">
-            <span class="setting-title" id="obsidianPromptFolderTitle">Ask folder before export</span>
-            <span class="setting-desc" id="obsidianPromptFolderDesc">Prompt to choose a destination folder on each export</span>
+            <span class="setting-title" id="obsidianPromptFolderTitle">Ask before each export</span>
+            <span class="setting-desc" id="obsidianPromptFolderDesc">Use settings below when off</span>
           </div>
           <div class="switch-container">
             <input type="checkbox" id="obsidianPromptFolder" class="m3-switch-input">
             <div class="m3-switch-track">
               <div class="m3-switch-thumb">
-                <svg class="m3-switch-check" viewBox="0 0 24 24" width="11" height="11">
+                <svg class="m3-switch-check" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">
                   <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
                 </svg>
               </div>
@@ -216,16 +229,84 @@
 
         <div class="row-divider"></div>
 
-        <!-- Default Obsidian Folder (Disabled when prompt mode is active) -->
-        <div class="setting-field-row" id="obsidianFolderRow">
+        <!-- Row 2: Obsidian Attachments -->
+        <label class="setting-row" for="obsidianBundleAssets">
           <div class="setting-leading-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5a2.5 2.5 0 015 0v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5a2.5 2.5 0 005 0V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z"/>
             </svg>
           </div>
           <div class="setting-info">
-            <span class="setting-title" id="obsidianFolderTitle">Default target folder</span>
-            <span class="setting-desc" id="obsidianFolderDesc">Used when the switch above is disabled</span>
+            <span class="setting-title" id="obsidianBundleAssetsTitle">Attachments</span>
+            <span class="setting-desc" id="obsidianBundleAssetsDesc">Save images, audio, videos &amp; files</span>
+          </div>
+          <div class="switch-container">
+            <input type="checkbox" id="obsidianBundleAssets" class="m3-switch-input">
+            <div class="m3-switch-track">
+              <div class="m3-switch-thumb">
+                <svg class="m3-switch-check" viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">
+                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </label>
+
+        <div class="row-divider"></div>
+
+        <!-- Row 3: Unified Obsidian Vault (4-state dynamic control) -->
+        <div class="setting-field-row" id="obsidianVaultRow">
+          <div class="setting-leading-icon">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 4.2H4a1 1 0 00-1 1v9.6a1 1 0 001 1h2.5"/>
+              <path d="M7.6 2.6l7.5 1.9a1.1 1.1 0 01.85 1.07v8.86a1.1 1.1 0 01-.85 1.07l-7.5 1.9a.75.75 0 01-.95-.73V3.33a.75.75 0 01.95-.73z"/>
+              <circle cx="11.3" cy="9.2" r="1.0"/>
+              <path d="M11.3 10.5v2.1"/>
+            </svg>
+          </div>
+          <div class="setting-info">
+            <span class="setting-title" id="obsidianVaultTitle">Obsidian Vault</span>
+            <span class="setting-desc" id="obsidianVaultDesc">Leave blank for active vault</span>
+          </div>
+          <div class="obsidian-vault-control">
+            <div class="input-container" id="obsidianVaultInputWrap">
+              <input type="text" id="obsidianVault" class="m3-text-input" placeholder="Default" spellcheck="false">
+            </div>
+            <span class="obsidian-vault-pill is-hidden" id="obsidianVaultUnboundPill">Not set</span>
+            <div class="obsidian-vault-chip is-hidden" id="obsidianVaultBoundChip">
+              <span class="obsidian-vault-chip-name" id="obsidianVaultDirName"></span>
+              <button
+                type="button"
+                class="obsidian-vault-clear-btn"
+                id="obsidianClearVaultBtn"
+                title="Clear binding to re-pick on next export"
+                aria-label="Clear binding to re-pick on next export"
+              >
+                <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+                  <path d="M3 3l6 6M9 3l-6 6"/>
+                </svg>
+              </button>
+            </div>
+            <button
+              type="button"
+              class="obsidian-vault-restore-btn is-hidden"
+              id="obsidianRestoreVaultBtn"
+            >Connect vault</button>
+          </div>
+        </div>
+
+        <div class="row-divider"></div>
+
+        <!-- Row 4: Note folder inside vault (Always editable) -->
+        <div class="setting-field-row" id="obsidianFolderRow">
+          <div class="setting-leading-icon">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 5.5A1.5 1.5 0 0 1 4 4h3.6l1.7 1.8H16a1.5 1.5 0 0 1 1.5 1.5v7.2A1.5 1.5 0 0 1 16 16H4a1.5 1.5 0 0 1-1.5-1.5V5.5z"/>
+            </svg>
+          </div>
+          <div class="setting-info">
+            <span class="setting-title" id="obsidianFolderTitle">Note folder</span>
+            <span class="setting-desc" id="obsidianFolderDesc">Subfolder inside your vault</span>
           </div>
           <div class="input-container">
             <input type="text" id="obsidianFolder" class="m3-text-input" placeholder="AI Studio" spellcheck="false">
@@ -234,19 +315,21 @@
 
         <div class="row-divider"></div>
 
-        <!-- Obsidian Vault Name (Optional) -->
-        <div class="setting-field-row">
+        <!-- Row 5: Duplicate note policy -->
+        <div class="setting-field-row" id="obsidianDuplicatePolicyRow">
           <div class="setting-leading-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              <path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z"/>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="8" width="12" height="12" rx="2"/>
+              <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
             </svg>
           </div>
           <div class="setting-info">
-            <span class="setting-title" id="obsidianVaultTitle">Vault name</span>
-            <span class="setting-desc" id="obsidianVaultDesc">Leave blank for active vault</span>
+            <span class="setting-title" id="obsidianDuplicatePolicyTitle">When note exists</span>
+            <span class="setting-desc" id="obsidianDuplicatePolicyDesc">Same conversation in folder</span>
           </div>
-          <div class="input-container">
-            <input type="text" id="obsidianVault" class="m3-text-input" placeholder="Default" spellcheck="false">
+          <div class="m3-segmented" id="obsidianDuplicatePolicyGroup" role="radiogroup" aria-labelledby="obsidianDuplicatePolicyTitle">
+            <button type="button" class="m3-segmented-btn" data-policy="overwrite" role="radio" aria-checked="true">Update</button>
+            <button type="button" class="m3-segmented-btn" data-policy="copy" role="radio" aria-checked="false">Copy</button>
           </div>
         </div>
       </div>

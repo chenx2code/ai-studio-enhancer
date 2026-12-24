@@ -192,24 +192,19 @@
     "description": "Section header for Obsidian preferences in popup."
   },
   "obsidianPromptFolderTitle": {
-    "message": "Ask folder before export",
-    "description": "Setting title for prompting destination folder before export."
+    "message": "Ask before each export"
   },
   "obsidianPromptFolderDesc": {
-    "message": "Prompt to choose a destination folder on each export",
-    "description": "Setting description for prompting destination folder."
+    "message": "Use settings below when off"
   },
   "obsidianFolderTitle": {
-    "message": "Default target folder",
-    "description": "Setting title for default Obsidian folder."
+    "message": "Note folder"
   },
   "obsidianFolderDesc": {
-    "message": "Used when the switch above is disabled",
-    "description": "Setting description for default Obsidian folder."
+    "message": "Subfolder inside your vault"
   },
   "obsidianVaultTitle": {
-    "message": "Vault name",
-    "description": "Setting title for Obsidian vault name."
+    "message": "Obsidian Vault"
   },
   "obsidianVaultDesc": {
     "message": "Leave blank for active vault",
@@ -236,8 +231,7 @@
     "description": "Label prefix for recent folder history chips."
   },
   "obsidianModalSetDefault": {
-    "message": "Set as default folder and do not ask again",
-    "description": "Checkbox label to save default folder."
+    "message": "Remember settings and don't ask again"
   },
   "obsidianLoading": {
     "message": "Exporting to Obsidian...",
@@ -314,5 +308,190 @@
   "exportSuccessDetail": {
     "message": "Downloaded {count} turns to {filename}",
     "description": "Tooltip shown after a successful export with turn count and filename."
+  },
+  "obsidianGuideTooltip": {
+    "message": "Obsidian export guide",
+    "description": "Tooltip and accessible label for the Obsidian guide help icon button in settings."
+  },
+  "obsidianBundleAssetsTitle": {
+    "message": "Attachments",
+    "description": "Setting title for exporting attachments alongside Obsidian notes."
+  },
+  "obsidianBundleAssetsDesc": {
+    "message": "Save images, audio, videos & files"
+  },
+  "obsidianVaultUnboundDesc": {
+    "message": "Chosen on first export",
+    "description": "Setting description for Obsidian Vault row when attachments are enabled and no directory is bound."
+  },
+  "obsidianVaultBoundDesc": {
+    "message": "Notes & attachments save here",
+    "description": "Setting description for Obsidian Vault row when a vault directory is bound."
+  },
+  "obsidianVaultBoundPlainDesc": {
+    "message": "Notes save directly here",
+    "description": "Setting description for Obsidian Vault row in plain-text mode when a vault directory is bound."
+  },
+  "obsidianVaultZipDesc": {
+    "message": "Exporting as Obsidian ZIP",
+    "description": "Setting description for Obsidian Vault row when Obsidian ZIP mode is active."
+  },
+  "obsidianVaultUnboundPill": {
+    "message": "Not set",
+    "description": "Status pill shown when Obsidian attachment export has no bound vault folder yet."
+  },
+  "obsidianVaultClearTooltip": {
+    "message": "Clear binding to re-pick on next export",
+    "description": "Tooltip and accessible label for the button that clears the bound Obsidian vault folder."
+  },
+  "obsidianVaultRestoreBtn": {
+    "message": "Connect vault",
+    "description": "Button label to switch from Obsidian ZIP mode to connecting a vault folder."
+  },
+  "obsidianVaultPlaceholder": {
+    "message": "Default",
+    "description": "Placeholder text for optional Obsidian vault name input."
+  },
+  "obsidianDuplicatePolicyTitle": {
+    "message": "When note exists",
+    "description": "Setting title for duplicate conversation export policy in Obsidian."
+  },
+  "obsidianDuplicatePolicyDesc": {
+    "message": "Same conversation in folder",
+    "description": "Setting description explaining when the duplicate policy applies."
+  },
+  "obsidianPolicyOverwrite": {
+    "message": "Update",
+    "description": "Segmented option to update the existing note for the same conversation."
+  },
+  "obsidianPolicyCopy": {
+    "message": "Copy",
+    "description": "Segmented option to save a numbered copy when exporting the same conversation again."
+  },
+  "obsidianSuccessWithPath": {
+    "message": "Exported to Obsidian ($PATH$)",
+    "description": "Success tooltip displaying the exported note path in Obsidian.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "Gemini/My Note"
+      }
+    }
+  },
+  "obsidianModalTitleForced": {
+    "message": "Export Attachments to Obsidian",
+    "description": "Heading of the minimal forced fallback modal when vault binding or permission is required."
+  },
+  "obsidianModalIncludeAtt": {
+    "message": "Include attachments",
+    "description": "Checkbox label in the Obsidian modal header to toggle exporting attachments."
+  },
+  "obsidianModalSelectVaultPlaceholder": {
+    "message": "Select your vault folder",
+    "description": "Placeholder shown in the Obsidian modal when no vault folder is bound."
+  },
+  "obsidianModalPickFolder": {
+    "message": "Select folder",
+    "description": "Button label to pick an Obsidian vault directory."
+  },
+  "obsidianModalChangeFolder": {
+    "message": "Change",
+    "description": "Button label to change the bound Obsidian vault directory."
+  },
+  "obsidianModalZipStatus": {
+    "message": "Obsidian ZIP package",
+    "description": "Status text in the Obsidian modal when Obsidian ZIP mode is active."
+  },
+  "obsidianModalExportZip": {
+    "message": "Export ZIP",
+    "description": "Confirm button label in the Obsidian modal when exporting as an Obsidian ZIP package."
+  },
+  "obsidianConflictSameChatHint": {
+    "message": "This chat is already saved here with this title",
+    "description": "Subtle hint below the vault field when the target folder already contains a note for this conversation."
+  },
+  "obsidianConflictNameCollisionHint": {
+    "message": "A note with this name exists — will save as a copy",
+    "description": "Subtle hint below the vault field when a note from a different source already uses the target filename."
+  },
+  "obsidianModalBtnUpdate": {
+    "message": "Update note",
+    "description": "Primary confirm button label when updating an existing note for the same conversation."
+  },
+  "obsidianModalBtnUpdateAlt": {
+    "message": "Update existing",
+    "description": "Secondary action button label to update the existing note when default policy is Copy."
+  },
+  "obsidianModalBtnSaveCopy": {
+    "message": "Save copy",
+    "description": "Action button label to save a new numbered copy of the note."
+  },
+  "obsidianDirectWriteUnsupportedToast": {
+    "message": "Direct folder save isn't supported in this browser — exported as Obsidian ZIP.",
+    "description": "Toast notice shown when File System Access API is unavailable and export exports as Obsidian ZIP."
+  },
+  "obsidianSavedToVault": {
+    "message": "Saved to $PATH$",
+    "description": "Toast title shown after directly saving note and attachments to the bound Obsidian vault.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/Gemini"
+      }
+    }
+  },
+  "obsidianUpdatedInVault": {
+    "message": "Updated in $PATH$",
+    "description": "Toast title shown after updating an existing note in place in the bound Obsidian vault.",
+    "placeholders": {
+      "path": {
+        "content": "$1",
+        "example": "MyKnowledge/Gemini"
+      }
+    }
+  },
+  "obsidianOpenInApp": {
+    "message": "Open in Obsidian",
+    "description": "Action button in the saved toast to open the exported note in Obsidian."
+  },
+  "obsidianFallbackReasonSecurity": {
+    "message": "Browser blocked access to this folder (e.g. iCloud or system directory)",
+    "description": "Warning card title when browser security policy blocks folder access."
+  },
+  "obsidianFallbackReasonNotFound": {
+    "message": "The bound Vault folder was moved or deleted",
+    "description": "Warning card title when the bound Vault folder cannot be found on disk."
+  },
+  "obsidianFallbackReasonNotAllowed": {
+    "message": "Permission to save to this Vault folder was denied",
+    "description": "Warning card title when write permission to the Vault folder is denied."
+  },
+  "obsidianFallbackReasonAbort": {
+    "message": "No Vault selected (restricted folders like iCloud may be unavailable)",
+    "description": "Warning card title when directory picking is cancelled without selection on macOS."
+  },
+  "obsidianFallbackReasonUnknown": {
+    "message": "Couldn't save to your Obsidian Vault",
+    "description": "Warning card title when saving to the Obsidian Vault fails with an unexpected error."
+  },
+  "obsidianFallbackSubMessage": {
+    "message": "Use Obsidian ZIP instead — extract into your Vault for the exact same result.",
+    "description": "Secondary explanation on the warning card describing Obsidian ZIP packaging."
+  },
+  "obsidianFallbackZipOnce": {
+    "message": "Download ZIP once",
+    "description": "Action button to download an Obsidian ZIP package once without changing default settings."
+  },
+  "obsidianFallbackAlwaysZip": {
+    "message": "Always use ZIP",
+    "description": "Action button to switch Obsidian attachment exports to ZIP fallback mode by default."
+  },
+  "obsidianFallbackLearnMore": {
+    "message": "Learn more",
+    "description": "Action link text on the Obsidian fallback notification to open the troubleshooting guide."
+  },
+  "closeTitle": {
+    "message": "Close",
+    "description": "Tooltip and accessible label for close buttons in the outline drawer and modals."
   }
 }
