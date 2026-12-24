@@ -11,7 +11,7 @@ const DEFAULT_SETTINGS = {
   obsidianFolder: 'AI Studio',
   obsidianVault: '',
   obsidianPromptFolder: true,
-  obsidianBundleAssets: false,
+  obsidianBundleAssets: true,
   obsidianZipFallback: false,
   obsidianVaultDirName: '',
   obsidianDuplicatePolicy: 'overwrite'
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Render Row 3 (Obsidian Vault) across 4 unified states
   const updateObsidianVaultRowState = () => {
-    const isObsidianBundle = obsidianBundleAssetsToggle ? obsidianBundleAssetsToggle.checked : false;
+    const isObsidianBundle = obsidianBundleAssetsToggle ? obsidianBundleAssetsToggle.checked : DEFAULT_SETTINGS.obsidianBundleAssets;
     const isZipFallback = !!preservedState.obsidianZipFallback;
     const boundDirName = (preservedState.obsidianVaultDirName || '').trim();
 
@@ -436,7 +436,7 @@ document.addEventListener('DOMContentLoaded', () => {
         bundleAssets: localStorage.getItem('bundleAssets') !== 'false',
         enableNotifications: localStorage.getItem('enableNotifications') !== 'false',
         obsidianPromptFolder: localStorage.getItem('obsidianPromptFolder') !== 'false',
-        obsidianBundleAssets: localStorage.getItem('obsidianBundleAssets') === 'true',
+        obsidianBundleAssets: localStorage.getItem('obsidianBundleAssets') !== 'false',
         obsidianZipFallback: localStorage.getItem('obsidianZipFallback') === 'true',
         obsidianVaultDirName: localStorage.getItem('obsidianVaultDirName') || '',
         obsidianFolder: localStorage.getItem('obsidianFolder') || DEFAULT_SETTINGS.obsidianFolder,

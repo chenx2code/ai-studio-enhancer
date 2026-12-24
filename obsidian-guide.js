@@ -227,7 +227,7 @@
           heading: '1. Quick start',
           steps: [
             'Open any saved conversation in **Google AI Studio** and click the **Obsidian** icon in the top-right toolbar.',
-            'Confirm the note title and destination folder (default: `AI Studio`). To save images, audio, video, and attached files offline, check **Include attachments** in the export dialog and click **Select folder** to bind your local Obsidian Vault folder once. Leave **Include attachments** unchecked for fast plain-text export.',
+            'Confirm the note title and destination folder (default: `AI Studio`). **Include attachments** is enabled by default to save images, audio, video, and attached files offline — click **Select folder** to bind your local Obsidian Vault folder once. Uncheck **Include attachments** for fast plain-text export.',
             'Click **Export**. After saving directly to a bound Vault, click **Open in Obsidian** in the top notification to view your note immediately. Check **Remember settings and don\'t ask again** in the export dialog (or turn off **Ask before each export** in AI Studio Enhancer settings) for one-click silent exports.'
           ]
         },
@@ -388,7 +388,7 @@
           heading: '1. 快速开始',
           steps: [
             '在 **Google AI Studio** 对话页面，点击右上角工具栏中的 **Obsidian** 图标。',
-            '在导出窗口确认笔记标题与目标文件夹（默认 `AI Studio`）。如需离线保存图片、音视频与文件附件，请勾选**包含附件**，并点击**选择目录**绑定一次本地 Obsidian 仓库根目录；若只需保存纯文本，保持不勾选即可。',
+            '在导出窗口确认笔记标题与目标文件夹（默认 `AI Studio`）。默认已勾选**包含附件**以离线保存图片、音视频与文件附件，首次点击**选择目录**绑定本地 Obsidian 仓库根目录即可；若只需保存纯文本，取消勾选即可。',
             '点击**导出**。直接保存到本地仓库后，可点击顶部提示条中的**在 Obsidian 中打开**立即查看；勾选导出窗口中的**记住设置，下次不再询问**（或在 AI Studio Enhancer 扩展设置关闭**每次导出前询问**），即可一键静默导出。'
           ]
         },
@@ -549,7 +549,7 @@
           heading: '1. 快速開始',
           steps: [
             '在 **Google AI Studio** 對話頁面，點擊右上角工具列中的 **Obsidian** 圖示。',
-            '在匯出視窗確認筆記標題與目標資料夾（預設 `AI Studio`）。若要離線儲存圖片、音訊、影片與檔案附件，請勾選**包含附件**，並點擊**選擇資料夾**綁定一次本機 Obsidian 保管庫根目錄；若僅需純文字匯出，維持不勾選即可。',
+            '在匯出視窗確認筆記標題與目標資料夾（預設 `AI Studio`）。預設已勾選**包含附件**以離線儲存圖片、音訊、影片與檔案附件，首次點擊**選擇資料夾**綁定本機 Obsidian 保管庫根目錄即可；若僅需純文字匯出，取消勾選即可。',
             '點擊**匯出**。直接儲存至本機保管庫後，可點擊頂部提示條上的**在 Obsidian 中開啟**立即檢視；勾選匯出視窗中的**記住設定，下次不再詢問**（或在 AI Studio Enhancer 擴充功能設定關閉**每次匯出前詢問**），即可一鍵靜默匯出。'
           ]
         },
@@ -710,7 +710,7 @@
           heading: '1. クイックスタート',
           steps: [
             '**Google AI Studio** の会話ページで、右上ツールバーの **Obsidian** アイコンをクリックします。',
-            'エクスポート画面でノートタイトルと保存先フォルダ（既定：`AI Studio`）を確認します。画像・音声・動画・添付ファイルをオフライン保存する場合は**添付ファイルを含める**にチェックを入れ、**フォルダ選択**からローカルの Obsidian 保管庫フォルダを一度紐付けます（テキストのみなら未チェックのまま進められます）。',
+            'エクスポート画面でノートタイトルと保存先フォルダ（既定：`AI Studio`）を確認します。画像・音声・動画・添付ファイルをオフライン保存するため、既定で**添付ファイルを含める**がオンになっています。**フォルダ選択**からローカルの Obsidian 保管庫フォルダを一度紐付けてください（テキストのみの場合はチェックを外してください）。',
             '**エクスポート**をクリックします。ローカル保管庫への直接保存後は、上部通知バーの **Obsidian で開く** からすぐに確認できます。**設定を記憶して次回から確認しない**にチェックを入れる（または AI Studio Enhancer 拡張設定で**エクスポート前に確認**をオフにする）とワンクリックで静かに保存できます。'
           ]
         },
@@ -871,7 +871,7 @@
           heading: '1. 빠른 시작',
           steps: [
             '**Google AI Studio** 대화 페이지에서 오른쪽 상단 툴바의 **Obsidian** 아이콘을 클릭합니다.',
-            '내보내기 창에서 노트 제목과 저장 폴더(기본값: `AI Studio`)를 확인합니다. 이미지, 오디오, 동영상 및 첨부 파일을 오프라인으로 저장하려면 **첨부파일 포함**을 체크하고 **폴더 선택**을 눌러 로컬 Obsidian 보관함 폴더를 한 번 연결하세요(텍스트만 저장하려면 체크 해제 상태로 두면 됩니다).',
+            '내보내기 창에서 노트 제목과 저장 폴더(기본값: `AI Studio`)를 확인합니다. 이미지, 오디오, 동영상 및 첨부 파일을 오프라인으로 저장하도록 **첨부파일 포함**이 기본으로 체크되어 있으니 **폴더 선택**을 눌러 로컬 Obsidian 보관함 폴더를 한 번 연결하세요(텍스트만 저장하려면 체크를 해제하면 됩니다).',
             '**내보내기**를 클릭합니다. 연결된 보관함에 직접 저장된 후에는 상단 알림의 **Obsidian에서 열기**를 눌러 바로 확인할 수 있습니다. 내보내기 창에서 **설정을 기억하고 다시 묻지 않기**를 체크하거나 AI Studio Enhancer 확장 설정에서 **내보내기 전 매번 확인**을 끄면 다음부터 한 번에 무음 내보내기가 실행됩니다.'
           ]
         },
