@@ -478,6 +478,14 @@
     "message": "可改用 Obsidian 專用 ZIP，解壓拖入保管庫，效果與正常匯出一致。",
     "description": "頂部警告卡片副文，說明 Obsidian 專用 ZIP 打包效果。"
   },
+  "exportVaultAssetsWriteFailed": {
+    "message": "僅儲存了 Markdown；{skipped} 個附件無法寫入 Obsidian 保管庫。",
+    "description": "Markdown 筆記已寫入 Obsidian 保管庫但所有附件本機寫入失敗時的提示"
+  },
+  "obsidianFallbackRetry": {
+    "message": "重試",
+    "description": "Obsidian 未知寫入錯誤提示中用於重試匯出的主按鈕"
+  },
   "obsidianFallbackZipOnce": {
     "message": "本次下載 ZIP",
     "description": "僅本次下載 Obsidian ZIP 壓縮檔而不修改預設設定的按鈕文字。"

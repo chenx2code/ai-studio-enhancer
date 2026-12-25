@@ -467,6 +467,14 @@
       );
       return;
     }
+    if (successCount === 0 && counts.VAULT_ASSET_WRITE_ERROR > 0) {
+      const template = getLocaleMessage(
+        'exportVaultAssetsWriteFailed',
+        'Saved Markdown only; {skipped} attachment(s) could not be written to your Obsidian Vault.'
+      );
+      showExportToast(template.replace('{skipped}', String(skippedTotal)), true);
+      return;
+    }
     if (successCount === 0) {
       const template = getLocaleMessage(
         'exportAllSkipped',
@@ -589,7 +597,7 @@
 
       setTimeout(() => {
         URL.revokeObjectURL(blobUrl);
-      }, 10000);
+      }, 120000);
     } catch (err) {
       console.error('Failed to trigger download: ', err);
     }
@@ -1322,9 +1330,13 @@
       downloadLink.click();
 
       setTimeout(() => {
-        document.body.removeChild(downloadLink);
-        URL.revokeObjectURL(blobUrl);
+        if (downloadLink.parentNode) {
+          document.body.removeChild(downloadLink);
+        }
       }, 1000);
+      setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+      }, 60000);
     } catch (err) {
       console.error('Failed to trigger download: ', err);
     }

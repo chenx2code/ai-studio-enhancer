@@ -66,6 +66,7 @@
       obsidianFallbackReasonAbort: '未选择仓库目录（如使用 iCloud 等受限目录可能无法直接选中）',
       obsidianFallbackReasonUnknown: '无法直接保存到 Obsidian 仓库',
       obsidianFallbackSubMessage: '可改用 Obsidian ZIP 导出，解压到仓库对应文件夹即可获得相同效果。',
+      obsidianFallbackRetry: '重试',
       obsidianFallbackZipOnce: '本次下载 ZIP',
       obsidianFallbackAlwaysZip: '以后默认用 ZIP',
       obsidianFallbackLearnMore: '了解更多',
@@ -112,6 +113,7 @@
       obsidianFallbackReasonAbort: '未選擇保管庫資料夾（如使用 iCloud 等受限目錄可能無法直接選取）',
       obsidianFallbackReasonUnknown: '無法直接儲存至 Obsidian 保管庫',
       obsidianFallbackSubMessage: '可改用 Obsidian ZIP 匯出，解壓縮到保管庫對應資料夾即可獲得相同效果。',
+      obsidianFallbackRetry: '重試',
       obsidianFallbackZipOnce: '本次下載 ZIP',
       obsidianFallbackAlwaysZip: '以後預設用 ZIP',
       obsidianFallbackLearnMore: '查看指南',
@@ -158,6 +160,7 @@
       obsidianFallbackReasonAbort: 'Vault フォルダが選択されませんでした（iCloud などの保護フォルダは選択できない場合があります）',
       obsidianFallbackReasonUnknown: 'Obsidian Vault に直接保存できませんでした',
       obsidianFallbackSubMessage: '代わりに Obsidian ZIP を使用してください。Vault に展開すると同じ結果になります。',
+      obsidianFallbackRetry: '再試行',
       obsidianFallbackZipOnce: '今回のみ ZIP で保存',
       obsidianFallbackAlwaysZip: '今後は常に ZIP を使用',
       obsidianFallbackLearnMore: 'ガイドを見る',
@@ -204,6 +207,7 @@
       obsidianFallbackReasonAbort: 'Vault 폴더가 선택되지 않았습니다(iCloud 등 보호된 폴더는 선택할 수 없을 수 있습니다)',
       obsidianFallbackReasonUnknown: 'Obsidian Vault에 직접 저장하지 못했습니다',
       obsidianFallbackSubMessage: '대신 Obsidian ZIP을 사용하세요. Vault 폴더에 압축을 풀면 동일한 결과를 얻을 수 있습니다.',
+      obsidianFallbackRetry: '다시 시도',
       obsidianFallbackZipOnce: '이번만 ZIP 다운로드',
       obsidianFallbackAlwaysZip: '항상 ZIP 사용',
       obsidianFallbackLearnMore: '자세히 알아보기',
@@ -250,6 +254,7 @@
       obsidianFallbackReasonAbort: 'No Vault selected (restricted folders like iCloud may be unavailable)',
       obsidianFallbackReasonUnknown: "Couldn't save to your Obsidian Vault",
       obsidianFallbackSubMessage: 'Use Obsidian ZIP instead — extract into your Vault for the exact same result.',
+      obsidianFallbackRetry: 'Retry',
       obsidianFallbackZipOnce: 'Download ZIP once',
       obsidianFallbackAlwaysZip: 'Always use ZIP',
       obsidianFallbackLearnMore: 'Learn more',
@@ -332,6 +337,7 @@
       obsidianFallbackReasonAbort: t('obsidianFallbackReasonAbort'),
       obsidianFallbackReasonUnknown: t('obsidianFallbackReasonUnknown'),
       obsidianFallbackSubMessage: t('obsidianFallbackSubMessage'),
+      obsidianFallbackRetry: t('obsidianFallbackRetry'),
       obsidianFallbackZipOnce: t('obsidianFallbackZipOnce'),
       obsidianFallbackAlwaysZip: t('obsidianFallbackAlwaysZip'),
       obsidianFallbackLearnMore: t('obsidianFallbackLearnMore'),
@@ -753,19 +759,57 @@
     return { status: 'none', safeNoteBase };
   }
 
+  const TRANSIENT_FS_ERROR_NAMES = new Set([
+    'InvalidStateError',
+    'NoModificationAllowedError',
+    'NotReadableError',
+    'UnknownError'
+  ]);
+  const FATAL_VAULT_ERROR_NAMES = new Set([
+    'NotFoundError',
+    'NotAllowedError',
+    'SecurityError'
+  ]);
+
+  function isTransientFsError(err) {
+    return Boolean(err && TRANSIENT_FS_ERROR_NAMES.has(err.name));
+  }
+
+  function isFatalVaultError(err) {
+    return Boolean(err && FATAL_VAULT_ERROR_NAMES.has(err.name));
+  }
+
+  function delayWithAbort(ms, shouldAbort) {
+    return new Promise((resolve) => {
+      if (typeof shouldAbort === 'function' && shouldAbort()) {
+        resolve();
+        return;
+      }
+      setTimeout(resolve, ms);
+    });
+  }
+
   // Probe vault folder before resolving assets so finalNoteBase matches both <Note>.md and assets/<Note>/
   async function resolveUniqueObsidianNoteBase(dirHandle, folder, safeNoteBase, chatId, duplicatePolicy = 'overwrite') {
-    let targetDir = dirHandle;
     const segments = String(folder || '').split('/').filter(Boolean);
-    for (const seg of segments) {
-      try {
-        targetDir = await targetDir.getDirectoryHandle(seg, { create: false });
-      } catch (err) {
-        if (err && err.name === 'NotFoundError') {
-          return { finalNoteBase: safeNoteBase, isUpdate: false };
+    const resolveTargetDir = async () => {
+      let cur = dirHandle;
+      for (const seg of segments) {
+        try {
+          cur = await cur.getDirectoryHandle(seg, { create: false });
+        } catch (err) {
+          if (err && err.name === 'NotFoundError') {
+            return null;
+          }
+          throw err;
         }
-        throw err;
       }
+      return cur;
+    };
+
+    let targetDir = await resolveTargetDir();
+    if (!targetDir) {
+      return { finalNoteBase: safeNoteBase, isUpdate: false };
     }
 
     for (let attempt = 1; attempt <= 999; attempt++) {
@@ -780,8 +824,43 @@
         throw err;
       }
 
-      const file = await fileHandle.getFile();
-      const headText = await readFrontmatterHead(file);
+      let headText = '';
+      for (let readAttempt = 1; readAttempt <= 2; readAttempt++) {
+        try {
+          let freshHandle = fileHandle;
+          if (readAttempt > 1) {
+            const refreshedDir = await resolveTargetDir();
+            if (!refreshedDir) {
+              return { finalNoteBase: candidate, isUpdate: false };
+            }
+            targetDir = refreshedDir;
+            try {
+              freshHandle = await targetDir.getFileHandle(`${candidate}.md`, { create: false });
+            } catch (reopenErr) {
+              if (reopenErr && reopenErr.name === 'NotFoundError') {
+                // File disappeared during transient retry; slot is now free, do not clear Vault binding
+                return { finalNoteBase: candidate, isUpdate: false };
+              }
+              throw reopenErr;
+            }
+          }
+          const file = await freshHandle.getFile();
+          headText = await readFrontmatterHead(file);
+          break;
+        } catch (readErr) {
+          if (isTransientFsError(readErr) && readAttempt < 2) {
+            await delayWithAbort(150);
+            continue;
+          }
+          if (isTransientFsError(readErr)) {
+            console.warn('[AI Studio Enhancer] Skipping unreadable existing note during conflict probe:', `${candidate}.md`, readErr);
+            headText = '';
+            break;
+          }
+          throw readErr;
+        }
+      }
+
       const existingChatId = parseFrontmatterChatId(headText);
       if (chatId && existingChatId && existingChatId === chatId) {
         if (duplicatePolicy !== 'copy') {
@@ -793,9 +872,12 @@
   }
 
   // Write assets first and the Markdown note last so Obsidian never indexes dangling links mid-write.
-  // Best-effort cleans up newly created asset files if aborted or if a write fails before the note completes.
+  // Retries transient File System Access errors (e.g. InvalidStateError) with fresh handles, isolates single-asset failures,
+  // and best-effort cleans up newly created asset files if aborted or if the note write itself fails.
   async function writeObsidianBundleToVault(dirHandle, folder, finalNoteBase, markdown, assetEntries, options = {}) {
     const shouldAbort = options && typeof options.shouldAbort === 'function' ? options.shouldAbort : null;
+    const onAssetWriteFailed = options && typeof options.onAssetWriteFailed === 'function' ? options.onAssetWriteFailed : null;
+    const resolveMarkdown = options && typeof options.resolveMarkdown === 'function' ? options.resolveMarkdown : null;
     const isAborted = () => Boolean(shouldAbort && shouldAbort());
     if (isAborted()) return false;
 
@@ -831,10 +913,61 @@
       }
     };
 
-    try {
-      const targetDir = await ensureSubdir(dirHandle, folder);
-      if (!targetDir || isAborted()) return false;
+    const writeFileWithRetry = async ({ relDir = '', fileName, data, trackCreated = false, maxAttempts = 3 }) => {
+      let recordedCreation = false;
+      let createdRecord = null;
 
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (isAborted()) return { aborted: true, createdRecord };
+        let writable = null;
+        try {
+          // Always resolve handles fresh from dirHandle on retry to recover from stale Chromium FileSystemAccess state
+          const targetDir = await ensureSubdir(dirHandle, folder);
+          if (!targetDir || isAborted()) return { aborted: true, createdRecord };
+          const parentDir = relDir ? await ensureSubdir(targetDir, relDir) : targetDir;
+          if (!parentDir || isAborted()) return { aborted: true, createdRecord };
+
+          if (trackCreated && !recordedCreation) {
+            const existedBefore = await fileExists(parentDir, fileName);
+            const fileHandle = await parentDir.getFileHandle(fileName, { create: true });
+            if (!existedBefore) {
+              createdRecord = { parentDir, fileName };
+              createdFiles.push(createdRecord);
+              recordedCreation = true;
+            }
+            if (isAborted()) return { aborted: true, createdRecord };
+            writable = await fileHandle.createWritable();
+          } else {
+            if (createdRecord) {
+              createdRecord.parentDir = parentDir;
+            }
+            const fileHandle = await parentDir.getFileHandle(fileName, { create: true });
+            if (isAborted()) return { aborted: true, createdRecord };
+            writable = await fileHandle.createWritable();
+          }
+
+          await writable.write(data);
+          await writable.close();
+          writable = null;
+          return { aborted: false, createdRecord };
+        } catch (err) {
+          if (writable) {
+            try { await writable.abort(); } catch (e) {}
+            writable = null;
+          }
+          if (isAborted()) return { aborted: true, createdRecord };
+          if (isTransientFsError(err) && attempt < maxAttempts) {
+            await delayWithAbort(150 * attempt, isAborted);
+            continue;
+          }
+          throw err;
+        }
+      }
+      return { aborted: true, createdRecord };
+    };
+
+    try {
+      const failedAssetPaths = new Set();
       if (Array.isArray(assetEntries) && assetEntries.length > 0) {
         for (const entry of assetEntries) {
           if (isAborted()) {
@@ -846,27 +979,42 @@
           const relDir = slashIdx > 0 ? cleanPath.slice(0, slashIdx) : '';
           const fileName = slashIdx >= 0 ? cleanPath.slice(slashIdx + 1) : cleanPath;
           if (!fileName) continue;
-          const parentDir = relDir ? await ensureSubdir(targetDir, relDir) : targetDir;
-          if (!parentDir || isAborted()) {
-            await rollbackCreatedFiles();
-            return false;
-          }
-          const existedBefore = await fileExists(parentDir, fileName);
-          const assetHandle = await parentDir.getFileHandle(fileName, { create: true });
-          if (!existedBefore) {
-            createdFiles.push({ parentDir, fileName });
-          }
-          if (isAborted()) {
-            await rollbackCreatedFiles();
-            return false;
-          }
-          const writable = await assetHandle.createWritable();
+
+          const createdCountBefore = createdFiles.length;
           try {
-            await writable.write(entry.data);
-            await writable.close();
-          } catch (writeErr) {
-            try { await writable.abort(); } catch (e) {}
-            throw writeErr;
+            const res = await writeFileWithRetry({
+              relDir,
+              fileName,
+              data: entry.data,
+              trackCreated: true,
+              maxAttempts: 3
+            });
+            if (res.aborted || isAborted()) {
+              await rollbackCreatedFiles();
+              return false;
+            }
+          } catch (assetErr) {
+            if (isAborted()) {
+              await rollbackCreatedFiles();
+              return false;
+            }
+            if (isFatalVaultError(assetErr)) {
+              throw assetErr;
+            }
+            // Isolate single-asset write errors so the Markdown note and other assets still save cleanly
+            console.warn('[AI Studio Enhancer] Skipped Obsidian asset write:', fileName, assetErr);
+            failedAssetPaths.add(cleanPath);
+            if (createdFiles.length > createdCountBefore) {
+              const rec = createdFiles.pop();
+              try {
+                if (rec && rec.parentDir && typeof rec.parentDir.removeEntry === 'function') {
+                  await rec.parentDir.removeEntry(rec.fileName);
+                }
+              } catch (e) {}
+            }
+            if (onAssetWriteFailed) {
+              onAssetWriteFailed(entry, assetErr);
+            }
           }
         }
       }
@@ -875,18 +1023,22 @@
         await rollbackCreatedFiles();
         return false;
       }
-      const noteHandle = await targetDir.getFileHandle(`${finalNoteBase}.md`, { create: true });
-      if (isAborted()) {
+
+      const finalMarkdown =
+        failedAssetPaths.size > 0 && resolveMarkdown
+          ? resolveMarkdown(failedAssetPaths)
+          : markdown;
+
+      const noteRes = await writeFileWithRetry({
+        relDir: '',
+        fileName: `${finalNoteBase}.md`,
+        data: finalMarkdown,
+        trackCreated: false,
+        maxAttempts: 3
+      });
+      if (noteRes.aborted || isAborted()) {
         await rollbackCreatedFiles();
         return false;
-      }
-      const noteWritable = await noteHandle.createWritable();
-      try {
-        await noteWritable.write(markdown);
-        await noteWritable.close();
-      } catch (writeErr) {
-        try { await noteWritable.abort(); } catch (e) {}
-        throw writeErr;
       }
       return true;
     } catch (err) {
@@ -1278,7 +1430,7 @@
     });
   }
 
-  function showObsidianFallbackToast({ reason = 'unknown', onZipOnce, onAlwaysZip } = {}) {
+  function showObsidianFallbackToast({ reason = 'unknown', onRetry, onZipOnce, onAlwaysZip } = {}) {
     hideActionToast('aise-obsidian-saved-toast', true);
     hideActionToast('aise-obsidian-unsupported-toast', true);
     const strings = getStrings();
@@ -1308,32 +1460,56 @@
         } catch (e) {}
       },
       durationMs: 0,
-      actions: [
-        ...(typeof onAlwaysZip === 'function'
+      actions:
+        reason === 'unknown' && typeof onRetry === 'function'
           ? [
+              ...(typeof onZipOnce === 'function'
+                ? [
+                    {
+                      label: strings.obsidianFallbackZipOnce,
+                      variant: 'secondary',
+                      onClick: (dismiss) => {
+                        dismiss();
+                        onZipOnce();
+                      }
+                    }
+                  ]
+                : []),
               {
-                label: strings.obsidianFallbackAlwaysZip,
-                variant: 'secondary',
-                onClick: (dismiss) => {
-                  dismiss();
-                  onAlwaysZip();
-                }
-              }
-            ]
-          : []),
-        ...(typeof onZipOnce === 'function'
-          ? [
-              {
-                label: strings.obsidianFallbackZipOnce,
+                label: strings.obsidianFallbackRetry,
                 variant: 'primary',
                 onClick: (dismiss) => {
                   dismiss();
-                  onZipOnce();
+                  onRetry();
                 }
               }
             ]
-          : [])
-      ]
+          : [
+              ...(typeof onAlwaysZip === 'function'
+                ? [
+                    {
+                      label: strings.obsidianFallbackAlwaysZip,
+                      variant: 'secondary',
+                      onClick: (dismiss) => {
+                        dismiss();
+                        onAlwaysZip();
+                      }
+                    }
+                  ]
+                : []),
+              ...(typeof onZipOnce === 'function'
+                ? [
+                    {
+                      label: strings.obsidianFallbackZipOnce,
+                      variant: 'primary',
+                      onClick: (dismiss) => {
+                        dismiss();
+                        onZipOnce();
+                      }
+                    }
+                  ]
+                : [])
+            ]
     });
   }
 
@@ -2159,8 +2335,8 @@
     return Boolean(activeExport || isPreparingExport);
   }
 
-  // Handle vault write failure: clear handle/dir name only when binding is genuinely invalid, then offer ZIP fallback
-  async function handleVaultWriteFailure(settings, exportContext = {}, { reason = 'unknown', clearBinding = false } = {}) {
+  // Handle vault write failure: clear handle/dir name only when binding is genuinely invalid, then offer Retry / ZIP fallback
+  async function handleVaultWriteFailure(settings, exportContext = {}, { reason = 'unknown', clearBinding = false, retryOptions = null } = {}) {
     const isIncognito = typeof chrome !== 'undefined' && Boolean(chrome.extension && chrome.extension.inIncognitoContext);
     const vaultStore = State && State.ObsidianVault;
     if (clearBinding) {
@@ -2176,9 +2352,36 @@
       }
     }
 
+    const originUrl = typeof exportContext.startUrl === 'string' && exportContext.startUrl
+      ? exportContext.startUrl
+      : (typeof window !== 'undefined' && window.location ? window.location.href : '');
+    const isSameOriginRoute = () =>
+      !originUrl || typeof window === 'undefined' || !window.location || window.location.href === originUrl;
+
     showObsidianFallbackToast({
       reason,
+      onRetry:
+        reason === 'unknown' && retryOptions
+          ? async () => {
+              if (!isSameOriginRoute()) return;
+              let nextHandle = retryOptions.vaultHandle || null;
+              if (vaultStore && typeof vaultStore.getHandle === 'function') {
+                try {
+                  const freshHandle = await vaultStore.getHandle();
+                  if (freshHandle && typeof vaultStore.getPermissionState === 'function') {
+                    const perm = await vaultStore.getPermissionState(freshHandle);
+                    if (perm === 'granted') {
+                      nextHandle = freshHandle;
+                    }
+                  }
+                } catch (e) {}
+              }
+              if (!isSameOriginRoute()) return;
+              exportToObsidian({ ...retryOptions, vaultHandle: nextHandle });
+            }
+          : undefined,
       onZipOnce: () => {
+        if (!isSameOriginRoute()) return;
         exportToObsidian({
           title: exportContext.title,
           folder: exportContext.folder,
@@ -2188,6 +2391,7 @@
         });
       },
       onAlwaysZip: async () => {
+        if (!isSameOriginRoute()) return;
         const nextUpdate = {
           obsidianBundleAssets: true,
           obsidianZipFallback: true
@@ -2196,6 +2400,7 @@
           nextUpdate.obsidianVaultDirName = '';
         }
         await new Promise((resolve) => saveExportSettings(nextUpdate, resolve));
+        if (!isSameOriginRoute()) return;
         exportToObsidian({
           title: exportContext.title,
           folder: exportContext.folder,
@@ -2340,8 +2545,24 @@
             } else if (name === 'SecurityError') {
               await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'security', clearBinding: false });
             } else {
-              console.error('[AI Studio Enhancer] Obsidian vault write error:', fsErr);
-              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'unknown', clearBinding: false });
+              console.error('[AI Studio Enhancer] Obsidian vault write error (resolve_note_base):', fsErr);
+              await handleVaultWriteFailure(
+                settings,
+                { title: rawTitle, folder, startUrl },
+                {
+                  reason: 'unknown',
+                  clearBinding: false,
+                  retryOptions: {
+                    title: rawTitle,
+                    folder,
+                    vault: options.vault,
+                    bundleAssets: useBundleAssets,
+                    zipFallback: false,
+                    duplicatePolicy,
+                    vaultHandle
+                  }
+                }
+              );
             }
             return;
           }
@@ -2370,6 +2591,7 @@
 
       let markdown = rawMarkdown;
       let assetEntries = [];
+      let rewriteFailedAssets = null;
       let skippedTotal = 0;
       let successCount = 0;
       let reasonCounts = {};
@@ -2432,6 +2654,7 @@
         });
         markdown = finalized.markdown;
         assetEntries = Array.isArray(finalized.assetEntries) ? finalized.assetEntries : [];
+        rewriteFailedAssets = typeof finalized.rewriteFailedAssets === 'function' ? finalized.rewriteFailedAssets : null;
         successCount = finalized.successCount || 0;
         skippedTotal = (finalized.skippedCount || 0) + (finalized.failedCount || 0);
         reasonCounts = finalized.reasonCounts || {};
@@ -2442,7 +2665,7 @@
       const mdFilename = `${finalNoteBase}.md`;
       const notePath = folder ? `${folder}/${finalNoteBase}` : finalNoteBase;
 
-      const allAssetsFailed = Boolean(useBundleAssets && successCount === 0 && skippedTotal > 0);
+      let allAssetsFailed = Boolean(useBundleAssets && successCount === 0 && skippedTotal > 0);
 
       // 4A. Direct Vault Write mode
       if (vaultHandle) {
@@ -2454,15 +2677,36 @@
               target: 'obsidian'
             });
           }
+          let failedVaultOccurrences = 0;
           const wrote = await writeObsidianBundleToVault(
             vaultHandle,
             folder,
             finalNoteBase,
             markdown,
             assetEntries,
-            { shouldAbort: isAborted }
+            {
+              shouldAbort: isAborted,
+              onAssetWriteFailed: (entry) => {
+                if (!rewriteFailedAssets) {
+                  failedVaultOccurrences += (entry && entry.occurrenceCount > 0 ? entry.occurrenceCount : 1);
+                }
+              },
+              resolveMarkdown: (failedPaths) => {
+                if (!rewriteFailedAssets) return markdown;
+                const rewritten = rewriteFailedAssets(failedPaths, 'VAULT_WRITE_FAILED');
+                failedVaultOccurrences = rewritten.failedOccurrences || 0;
+                return rewritten.markdown;
+              }
+            }
           );
           if (!wrote || isAborted()) return;
+
+          if (failedVaultOccurrences > 0) {
+            successCount = Math.max(0, successCount - failedVaultOccurrences);
+            skippedTotal += failedVaultOccurrences;
+            reasonCounts.VAULT_ASSET_WRITE_ERROR = (reasonCounts.VAULT_ASSET_WRITE_ERROR || 0) + failedVaultOccurrences;
+            allAssetsFailed = Boolean(useBundleAssets && successCount === 0 && skippedTotal > 0);
+          }
 
           if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
             Markdown.notifySkipped(successCount, skippedTotal, reasonCounts);
@@ -2500,8 +2744,24 @@
             } else if (name === 'SecurityError') {
               await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'security', clearBinding: false });
             } else {
-              console.error('[AI Studio Enhancer] Obsidian vault write error:', writeErr);
-              await handleVaultWriteFailure(settings, { title: rawTitle, folder }, { reason: 'unknown', clearBinding: false });
+              console.error('[AI Studio Enhancer] Obsidian vault write error (write_bundle):', writeErr);
+              await handleVaultWriteFailure(
+                settings,
+                { title: rawTitle, folder, startUrl },
+                {
+                  reason: 'unknown',
+                  clearBinding: false,
+                  retryOptions: {
+                    title: rawTitle,
+                    folder,
+                    vault: options.vault,
+                    bundleAssets: useBundleAssets,
+                    zipFallback: false,
+                    duplicatePolicy,
+                    vaultHandle
+                  }
+                }
+              );
             }
             return;
           }

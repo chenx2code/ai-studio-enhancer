@@ -478,6 +478,14 @@
     "message": "Obsidian 専用 ZIP を使えば、解凍して保管庫に入れるだけで通常の出力と同じ結果になります。",
     "description": "警告カード上で Obsidian 専用 ZIP の用途を説明する補足文。"
   },
+  "exportVaultAssetsWriteFailed": {
+    "message": "Markdown のみ保存しました。{skipped} 件の添付ファイルを Obsidian Vault に書き込めませんでした。",
+    "description": "Markdown ノートは Obsidian Vault に保存されたが、すべての添付ファイルのローカル書き込みに失敗した際の通知"
+  },
+  "obsidianFallbackRetry": {
+    "message": "再試行",
+    "description": "Obsidian の不明な書き込みエラー通知でエクスポートを再試行するボタン"
+  },
   "obsidianFallbackZipOnce": {
     "message": "今回のみ ZIP で保存",
     "description": "デフォルト設定を変更せず今回のみ Obsidian ZIP をダウンロードするボタン。"
