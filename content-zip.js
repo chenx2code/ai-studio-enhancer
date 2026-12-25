@@ -46,9 +46,37 @@
     return str.slice(0, end);
   }
 
+  function getUtf8ByteLength(str) {
+    return textEncoder.encode(str).byteLength;
+  }
+
+  // Avoid splitting UTF-16 surrogate pairs while capping UTF-8 byte length (prevents 255-byte FS / .crswap errors on CJK names)
+  function sliceUtf8BytesSafe(str, maxBytes) {
+    if (maxBytes <= 0 || !str) return '';
+    if (getUtf8ByteLength(str) <= maxBytes) return str;
+    let out = '';
+    let usedBytes = 0;
+    for (let i = 0; i < str.length; i++) {
+      const code = str.charCodeAt(i);
+      let ch = str[i];
+      if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+        const next = str.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          ch = str.slice(i, i + 2);
+          i++;
+        }
+      }
+      const chBytes = getUtf8ByteLength(ch);
+      if (usedBytes + chBytes > maxBytes) break;
+      out += ch;
+      usedBytes += chBytes;
+    }
+    return out;
+  }
+
   const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 
-  function sanitizePathSegment(raw, maxLen = 80, fallback = 'untitled') {
+  function sanitizePathSegment(raw, maxLen = 80, fallback = 'untitled', maxUtf8Bytes = 180) {
     let s = String(raw || '')
       .replace(/[\u0000-\u001f\u007f]/g, '')
       .replace(/[<>:"/\\|?*]/g, '_')
@@ -67,6 +95,22 @@
         s = (base || fallback) + ext;
       } else {
         s = sliceCodeUnitsSafe(s, maxLen).trim().replace(/[. ]+$/g, '');
+      }
+    }
+
+    if (maxUtf8Bytes > 0 && getUtf8ByteLength(s) > maxUtf8Bytes) {
+      const dotIdx = s.lastIndexOf('.');
+      if (dotIdx > 0 && s.length - dotIdx <= 12) {
+        const ext = s.slice(dotIdx);
+        const extBytes = getUtf8ByteLength(ext);
+        if (extBytes < maxUtf8Bytes) {
+          const base = sliceUtf8BytesSafe(s.slice(0, dotIdx), maxUtf8Bytes - extBytes).trim().replace(/[. ]+$/g, '');
+          s = (base || fallback) + ext;
+        } else {
+          s = sliceUtf8BytesSafe(s, maxUtf8Bytes).trim().replace(/[. ]+$/g, '');
+        }
+      } else {
+        s = sliceUtf8BytesSafe(s, maxUtf8Bytes).trim().replace(/[. ]+$/g, '');
       }
     }
     return s || fallback;

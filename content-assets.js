@@ -297,6 +297,7 @@
       case 'NO_AUTH_TOKEN': return 'missing Drive session token - refresh page and retry';
       case 'DRIVE_ID_NOT_ALLOWED': return 'Drive file is not part of this conversation';
       case 'UNSUPPORTED_GOOGLE_APP': return 'Google Workspace file (open in Drive)';
+      case 'VAULT_WRITE_FAILED': return 'failed to save to Obsidian Vault';
       case 'ABORTED': return 'cancelled';
       default: return 'download failed';
     }
@@ -477,9 +478,11 @@
       const Zip = global.__AIStudioEnhancer__.Zip;
       const allocateName = Zip.createUniqueNameAllocator();
       const files = new Map();         // filename -> Uint8Array
-      const assetEntries = [];         // [{ path, data }]
+      const assetEntries = [];         // [{ path, data, occurrenceCount }]
+      const assetEntryByPath = new Map();
       const dedupeFileMap = new Map(); // dedupeKey -> filename
       const perTurnKindCounter = new Map();
+      const taskResolutions = [];      // [{ placeholder, replacement, assetPath, displayName }]
 
       const resolvedAssetDir = normalizeAssetDir(options && options.assetDir ? options.assetDir : 'assets');
       const encodedAssetDir = resolvedAssetDir.split('/').map(encodeMarkdownPath).join('/');
@@ -494,6 +497,8 @@
       for (let i = 0; i < this.tasks.length; i++) {
         const task = this.tasks[i];
         let replacement = '';
+        let assetPath = '';
+        let displayName = '';
 
         if (task.status === 'done' && task.bytes) {
           const dedupeKey = getDedupeKey(task);
@@ -519,10 +524,21 @@
             filename = allocateName(desiredName);
             dedupeFileMap.set(dedupeKey, filename);
             files.set(filename, task.bytes);
-            assetEntries.push({
-              path: `${resolvedAssetDir}/${filename}`,
-              data: task.bytes
-            });
+            const entryPath = `${resolvedAssetDir}/${filename}`;
+            const entry = {
+              path: entryPath,
+              data: task.bytes,
+              occurrenceCount: 0
+            };
+            assetEntries.push(entry);
+            assetEntryByPath.set(entryPath, entry);
+          }
+
+          assetPath = `${resolvedAssetDir}/${filename}`;
+          displayName = filename;
+          const trackedEntry = assetEntryByPath.get(assetPath);
+          if (trackedEntry) {
+            trackedEntry.occurrenceCount += 1;
           }
 
           // Drop task-level byte reference after moving into archive map
@@ -550,17 +566,39 @@
           task.bytes = null;
           const reasonKey = task.skipReason || 'FETCH_ERROR';
           reasonCounts[reasonKey] = (reasonCounts[reasonKey] || 0) + 1;
-          const displayName = task.originalName || `${task.kind} (Turn ${task.turnIndex})`;
+          displayName = task.originalName || `${task.kind} (Turn ${task.turnIndex})`;
           replacement = `> [Attachment skipped: ${displayName} — ${formatSkipReason(reasonKey)}]`;
           if (task.status === 'skipped') skippedCount++;
           else failedCount++;
         }
 
+        taskResolutions.push({ placeholder: task.placeholder, replacement, assetPath, displayName });
         // Use replacer function so "$" characters in filenames are never interpreted as patterns
         markdown = markdown.replace(task.placeholder, () => replacement);
       }
 
-      return { markdown, files, assetEntries, successCount, skippedCount, failedCount, reasonCounts };
+      const rewriteFailedAssets = (failedPaths, reasonKey = 'VAULT_WRITE_FAILED') => {
+        const failedSet = failedPaths instanceof Set ? failedPaths : new Set(failedPaths || []);
+        if (failedSet.size === 0) {
+          return { markdown, failedOccurrences: 0 };
+        }
+        let rewritten = rawMarkdown;
+        let failedOccurrences = 0;
+        const reasonText = formatSkipReason(reasonKey);
+        for (let i = 0; i < taskResolutions.length; i++) {
+          const item = taskResolutions[i];
+          if (item.assetPath && failedSet.has(item.assetPath)) {
+            failedOccurrences += 1;
+            const fallback = `> [Attachment skipped: ${item.displayName} — ${reasonText}]`;
+            rewritten = rewritten.replace(item.placeholder, () => fallback);
+          } else {
+            rewritten = rewritten.replace(item.placeholder, () => item.replacement);
+          }
+        }
+        return { markdown: rewritten, failedOccurrences };
+      };
+
+      return { markdown, files, assetEntries, successCount, skippedCount, failedCount, reasonCounts, rewriteFailedAssets };
     }
 
     release() {

@@ -478,6 +478,14 @@
     "message": "Use Obsidian ZIP instead — extract into your Vault for the exact same result.",
     "description": "Secondary explanation on the warning card describing Obsidian ZIP packaging."
   },
+  "exportVaultAssetsWriteFailed": {
+    "message": "Saved Markdown only; {skipped} attachment(s) could not be written to your Obsidian Vault.",
+    "description": "Toast shown when Markdown note saved to Obsidian Vault but all attachments failed local file writes"
+  },
+  "obsidianFallbackRetry": {
+    "message": "Retry",
+    "description": "Primary button on unknown Obsidian direct write error toast to retry exporting"
+  },
   "obsidianFallbackZipOnce": {
     "message": "Download ZIP once",
     "description": "Action button to download an Obsidian ZIP package once without changing default settings."

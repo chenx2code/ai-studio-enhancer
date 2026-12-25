@@ -467,6 +467,14 @@
       );
       return;
     }
+    if (successCount === 0 && counts.VAULT_ASSET_WRITE_ERROR > 0) {
+      const template = getLocaleMessage(
+        'exportVaultAssetsWriteFailed',
+        'Saved Markdown only; {skipped} attachment(s) could not be written to your Obsidian Vault.'
+      );
+      showExportToast(template.replace('{skipped}', String(skippedTotal)), true);
+      return;
+    }
     if (successCount === 0) {
       const template = getLocaleMessage(
         'exportAllSkipped',
