@@ -483,7 +483,7 @@
     "description": "Markdown 笔记已写入 Obsidian 仓库但所有附件本地写入失败时的提示"
   },
   "obsidianFallbackRetry": {
-    "message": "重试",
+    "message": "重试导出",
     "description": "Obsidian 未知写入错误提示中用于重试导出的主按钮"
   },
   "obsidianFallbackZipOnce": {
@@ -521,5 +521,144 @@
   "feedbackCopyFailed": {
     "message": "复制失败",
     "description": "复制反馈邮箱失败后的临时提示文案。"
+  },
+  "exportWarnRefreshBtn": {
+    "message": "刷新页面",
+    "description": "Drive 会话过期或未就绪时的刷新按钮"
+  },
+  "exportWarnRetryDownloadBtn": {
+    "message": "重试下载",
+    "description": "ZIP/Markdown 附件临时失败后的重试下载按钮"
+  },
+  "exportWarnRetryExportBtn": {
+    "message": "重试导出",
+    "description": "Obsidian 附件临时失败后的重试导出按钮"
+  },
+  "exportWarnDownloadZipBtn": {
+    "message": "下载 ZIP",
+    "description": "Obsidian 附件写盘失败时的下载完整 ZIP 按钮"
+  },
+  "exportWarnZipExpiredTitle": {
+    "message": "已保存 Markdown，云端附件未能下载",
+    "description": "Markdown 已保存但 Drive 返回 401 时的标题"
+  },
+  "exportWarnZipExpiredSub": {
+    "message": "Google Drive 登录已过期，刷新页面后重新下载即可包含附件。",
+    "description": "Markdown 已保存但 Drive 返回 401 时的副文案"
+  },
+  "exportWarnZipNotReadyTitle": {
+    "message": "已保存 Markdown，云端附件尚未就绪",
+    "description": "Markdown 已保存但未截获 Drive Token 时的标题"
+  },
+  "exportWarnZipNotReadySub": {
+    "message": "请先滚动查看对话里的附件，或刷新页面后重新下载。",
+    "description": "Markdown 已保存但未截获 Drive Token 时的副文案"
+  },
+  "exportWarnZipRetryTitle": {
+    "message": "已下载 ZIP，{n} 个附件下载失败",
+    "description": "ZIP 已下载但有可重试网络失败时的标题"
+  },
+  "exportWarnMdRetryTitle": {
+    "message": "已保存 Markdown，{n} 个附件下载失败",
+    "description": "仅保存 Markdown 且有可重试网络失败时的标题"
+  },
+  "exportWarnZipRetrySub": {
+    "message": "网络暂时波动，缺失项已在正文标出，可重试下载。",
+    "description": "ZIP/Markdown 模式可重试下载失败的副文案"
+  },
+  "exportWarnZipSkippedTitle": {
+    "message": "已下载 ZIP（{n} 个附件已跳过）",
+    "description": "ZIP 已下载且仅有硬限制跳过时的标题"
+  },
+  "exportWarnMdSkippedTitle": {
+    "message": "已保存 Markdown（{n} 个附件已跳过）",
+    "description": "仅保存 Markdown 且仅有硬限制跳过时的标题"
+  },
+  "exportWarnVaultExpiredTitle": {
+    "message": "笔记已保存，云端附件未能下载",
+    "description": "笔记已保存到仓库但 Drive 返回 401 时的标题"
+  },
+  "exportWarnVaultExpiredSub": {
+    "message": "Google Drive 登录已过期，刷新后重试导出即可自动补全附件。",
+    "description": "笔记已保存到仓库但 Drive 返回 401 时的副文案"
+  },
+  "exportWarnVaultNotReadyTitle": {
+    "message": "笔记已保存，云端附件尚未就绪",
+    "description": "笔记已保存到仓库但未截获 Drive Token 时的标题"
+  },
+  "exportWarnVaultNotReadySub": {
+    "message": "请先滚动查看对话里的附件，或刷新后重试导出以补全附件。",
+    "description": "笔记已保存到仓库但未截获 Drive Token 时的副文案"
+  },
+  "exportWarnVaultWriteTitle": {
+    "message": "笔记已保存，{n} 个附件未能写入仓库",
+    "description": "笔记已保存到仓库但附件写入本地失败时的标题"
+  },
+  "exportWarnVaultWriteSub": {
+    "message": "目标文件夹可能被占用或受限，可重试导出或改下 ZIP。",
+    "description": "笔记已保存到仓库但附件写入本地失败时的副文案"
+  },
+  "exportWarnVaultRetryTitle": {
+    "message": "笔记已保存，{n} 个附件下载失败",
+    "description": "笔记已保存到仓库但有可重试下载失败时的标题"
+  },
+  "exportWarnVaultRetrySub": {
+    "message": "网络暂时波动，缺失项已在正文标出，重试导出可自动补全。",
+    "description": "笔记已保存到仓库但有可重试下载失败时的副文案"
+  },
+  "exportWarnVaultSkippedTitle": {
+    "message": "已保存到仓库（{n} 个附件已跳过）",
+    "description": "笔记已保存到仓库且仅有硬限制跳过时的标题"
+  },
+  "exportWarnReasonMaxSize": {
+    "message": "{n} 个文件超出 80 MB 限制",
+    "description": "单文件超 80 MB 限制的原因片段"
+  },
+  "exportWarnReasonTotalLimit": {
+    "message": "{n} 个文件超出 400 MB 打包上限",
+    "description": "总包超 400 MB 限制的原因片段"
+  },
+  "exportWarnReasonGoogleApp": {
+    "message": "{n} 个云端文档暂不支持直接导出",
+    "description": "不支持的 Google Workspace 文件原因片段"
+  },
+  "exportWarnReasonInaccessible": {
+    "message": "{n} 个云端文件已删除或无权限",
+    "description": "Drive 文件 403/404 原因片段"
+  },
+  "exportWarnReasonOther": {
+    "message": "{n} 个附件无法下载",
+    "description": "其他不可重试跳过的原因片段"
+  },
+  "exportWarnSkippedSubSuffix": {
+    "message": "{reasons}，已在正文中标出位置。",
+    "description": "不可重试跳过原因拼接后的完整副文案"
+  },
+  "obsidianSavedTitle": {
+    "message": "笔记已保存"
+  },
+  "obsidianUpdatedTitle": {
+    "message": "笔记已更新"
+  },
+  "noDataToastTitle": {
+    "message": "暂无可导出的对话内容"
+  },
+  "noDataToastSub": {
+    "message": "请先发送消息，或等待页面加载完成后刷新重试。"
+  },
+  "obsidianFallbackReasonUnsupported": {
+    "message": "当前浏览器不支持直接写入 Obsidian 仓库"
+  },
+  "exportWarnObsidianUriExpiredTitle": {
+    "message": "已发送到 Obsidian，云端附件未能下载"
+  },
+  "exportWarnObsidianUriNotReadyTitle": {
+    "message": "已发送到 Obsidian，云端附件尚未就绪"
+  },
+  "exportWarnObsidianUriRetryTitle": {
+    "message": "已发送到 Obsidian，{n} 个附件下载失败"
+  },
+  "exportWarnObsidianUriSkippedTitle": {
+    "message": "已发送到 Obsidian（{n} 个附件已跳过）"
   }
 }

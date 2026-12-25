@@ -486,7 +486,7 @@ body {
   position: absolute;
   right: 16px;
   bottom: 52px;
-  width: 272px;
+  width: 264px;
   padding: 12px;
   border-radius: 14px;
   background-color: var(--md-sys-color-surface);
@@ -523,7 +523,7 @@ body {
 }
 
 .feedback-popover-title {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--md-sys-color-on-surface);
 }
@@ -558,17 +558,20 @@ body {
 .feedback-email-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 6px 6px 6px 10px;
   border-radius: 10px;
   background-color: var(--md-sys-color-surface-container);
   border: 1px solid var(--md-sys-color-card-border);
 }
 
 .feedback-email-text {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 11.5px;
+  flex: 1;
+  min-width: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--md-sys-color-on-surface);
   user-select: text;
   overflow: hidden;
@@ -578,15 +581,15 @@ body {
 
 .feedback-copy-btn {
   flex-shrink: 0;
-  min-width: 56px;
-  height: 24px;
-  padding: 0 10px;
+  min-width: 54px;
+  height: 26px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--obsidian-restore-border);
   background-color: var(--obsidian-restore-bg);
   color: var(--obsidian-restore-text);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   white-space: nowrap;
   display: inline-flex;

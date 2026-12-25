@@ -483,7 +483,7 @@
     "description": "Markdown 노트는 Obsidian Vault에 저장되었지만 모든 첨부 파일의 로컬 쓰기에 실패했을 때의 알림"
   },
   "obsidianFallbackRetry": {
-    "message": "다시 시도",
+    "message": "다시 내보내기",
     "description": "Obsidian 알 수 없는 쓰기 오류 알림에서 내보내기를 다시 시도하는 버튼"
   },
   "obsidianFallbackZipOnce": {
@@ -521,5 +521,144 @@
   "feedbackCopyFailed": {
     "message": "복사 실패",
     "description": "피드백 이메일 주소 복사에 실패했을 때 임시 표시되는 레이블."
+  },
+  "exportWarnRefreshBtn": {
+    "message": "새로고침",
+    "description": "Drive 세션 만료 또는 미준비 시 새로고침 버튼"
+  },
+  "exportWarnRetryDownloadBtn": {
+    "message": "다운로드 재시도",
+    "description": "ZIP/Markdown 일시 오류 후 다운로드 재시도 버튼"
+  },
+  "exportWarnRetryExportBtn": {
+    "message": "내보내기 재시도",
+    "description": "Obsidian 일시 오류 후 내보내기 재시도 버튼"
+  },
+  "exportWarnDownloadZipBtn": {
+    "message": "ZIP 다운로드",
+    "description": "Obsidian Vault 쓰기 실패 시 전체 ZIP 다운로드 버튼"
+  },
+  "exportWarnZipExpiredTitle": {
+    "message": "Markdown 저장됨 — Drive 세션 만료",
+    "description": "Markdown 저장 중 Drive 401 발생 시 제목"
+  },
+  "exportWarnZipExpiredSub": {
+    "message": "페이지를 새로고침한 뒤 다시 다운로드하면 첨부 파일도 함께 포함됩니다.",
+    "description": "Markdown 저장 중 Drive 401 발생 시 부제목"
+  },
+  "exportWarnZipNotReadyTitle": {
+    "message": "Markdown 저장됨 — 첨부 파일 준비 안 됨",
+    "description": "Markdown 저장 중 Drive 토큰 미확보 시 제목"
+  },
+  "exportWarnZipNotReadySub": {
+    "message": "대화의 첨부 파일로 스크롤하거나 새로고침한 뒤 다시 다운로드하세요.",
+    "description": "Markdown 저장 중 Drive 토큰 미확보 시 부제목"
+  },
+  "exportWarnZipRetryTitle": {
+    "message": "ZIP 다운로드 완료 — 첨부 파일 {n}개 실패",
+    "description": "ZIP 다운로드 중 재시도 가능한 오류 발생 시 제목"
+  },
+  "exportWarnMdRetryTitle": {
+    "message": "Markdown 저장됨 — 첨부 파일 {n}개 실패",
+    "description": "Markdown만 저장되고 재시도 가능한 오류 발생 시 제목"
+  },
+  "exportWarnZipRetrySub": {
+    "message": "일시적인 네트워크 오류가 발생했습니다. 누락된 항목은 본문에 표시되어 있습니다.",
+    "description": "ZIP/Markdown 재시도 가능 오류 부제목"
+  },
+  "exportWarnZipSkippedTitle": {
+    "message": "ZIP 다운로드 완료 ({n}개 건너뜀)",
+    "description": "ZIP 다운로드 중 제한으로 인한 건너뜀 발생 시 제목"
+  },
+  "exportWarnMdSkippedTitle": {
+    "message": "Markdown 저장됨 ({n}개 건너뜀)",
+    "description": "Markdown만 저장되고 제한으로 인한 건너뜀 발생 시 제목"
+  },
+  "exportWarnVaultExpiredTitle": {
+    "message": "노트 저장됨 — Drive 세션 만료",
+    "description": "Vault 저장 중 Drive 401 발생 시 제목"
+  },
+  "exportWarnVaultExpiredSub": {
+    "message": "페이지를 새로고침하고 내보내기를 재시도하면 첨부 파일이 자동으로 보완됩니다.",
+    "description": "Vault 저장 중 Drive 401 발생 시 부제목"
+  },
+  "exportWarnVaultNotReadyTitle": {
+    "message": "노트 저장됨 — 첨부 파일 준비 안 됨",
+    "description": "Vault 저장 중 Drive 토큰 미확보 시 제목"
+  },
+  "exportWarnVaultNotReadySub": {
+    "message": "첨부 파일로 스크롤하거나 새로고침한 뒤 내보내기를 재시도하세요.",
+    "description": "Vault 저장 중 Drive 토큰 미확보 시 부제목"
+  },
+  "exportWarnVaultWriteTitle": {
+    "message": "노트 저장됨 — 첨부 파일 {n}개 쓰기 실패",
+    "description": "Vault 저장 중 로컬 첨부 파일 쓰기 실패 시 제목"
+  },
+  "exportWarnVaultWriteSub": {
+    "message": "폴더가 사용 중이거나 제한되었을 수 있습니다. 내보내기를 재시도하거나 ZIP으로 다운로드하세요.",
+    "description": "Vault 저장 중 로컬 첨부 파일 쓰기 실패 시 부제목"
+  },
+  "exportWarnVaultRetryTitle": {
+    "message": "노트 저장됨 — 첨부 파일 {n}개 실패",
+    "description": "Vault 저장 중 재시도 가능한 다운로드 실패 시 제목"
+  },
+  "exportWarnVaultRetrySub": {
+    "message": "일시적인 네트워크 오류가 발생했습니다. 내보내기를 재시도하면 누락 파일이 자동으로 채워집니다.",
+    "description": "Vault 저장 중 재시도 가능한 다운로드 실패 시 부제목"
+  },
+  "exportWarnVaultSkippedTitle": {
+    "message": "Vault에 저장됨 ({n}개 건너뜀)",
+    "description": "Vault 저장 중 제한으로 인한 건너뜀 발생 시 제목"
+  },
+  "exportWarnReasonMaxSize": {
+    "message": "{n}개가 80 MB 제한 초과",
+    "description": "80 MB 단일 파일 제한 초과 사유"
+  },
+  "exportWarnReasonTotalLimit": {
+    "message": "{n}개가 400 MB 전체 용량 제한 초과",
+    "description": "400 MB 전체 용량 제한 초과 사유"
+  },
+  "exportWarnReasonGoogleApp": {
+    "message": "지원되지 않는 Google Workspace 파일 {n}개",
+    "description": "미지원 Google Workspace 파일 사유"
+  },
+  "exportWarnReasonInaccessible": {
+    "message": "삭제되었거나 접근할 수 없는 Drive 파일 {n}개",
+    "description": "삭제/권한 없음 파일 사유"
+  },
+  "exportWarnReasonOther": {
+    "message": "다운로드할 수 없는 첨부 파일 {n}개",
+    "description": "기타 건너뜀 사유"
+  },
+  "exportWarnSkippedSubSuffix": {
+    "message": "{reasons}. 본문에 위치가 표시되어 있습니다.",
+    "description": "재시도 불필요 건너뜀 부제목"
+  },
+  "obsidianSavedTitle": {
+    "message": "노트가 저장되었습니다"
+  },
+  "obsidianUpdatedTitle": {
+    "message": "노트가 업데이트되었습니다"
+  },
+  "noDataToastTitle": {
+    "message": "내보낼 대화 내용이 없습니다"
+  },
+  "noDataToastSub": {
+    "message": "먼저 메시지를 보내거나 페이지 로딩이 끝난 뒤 새로고침하여 다시 시도하세요."
+  },
+  "obsidianFallbackReasonUnsupported": {
+    "message": "이 브라우저는 Obsidian 보관함 직접 쓰기를 지원하지 않습니다"
+  },
+  "exportWarnObsidianUriExpiredTitle": {
+    "message": "Obsidian으로 전송됨 — 클라우드 첨부 파일을 다운로드하지 못함"
+  },
+  "exportWarnObsidianUriNotReadyTitle": {
+    "message": "Obsidian으로 전송됨 — 클라우드 첨부 파일이 아직 준비되지 않음"
+  },
+  "exportWarnObsidianUriRetryTitle": {
+    "message": "Obsidian으로 전송됨 — 첨부 파일 {n}개 다운로드 실패"
+  },
+  "exportWarnObsidianUriSkippedTitle": {
+    "message": "Obsidian으로 전송됨 ({n}개 건너뜀)"
   }
 }

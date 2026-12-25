@@ -483,7 +483,7 @@
     "description": "Toast shown when Markdown note saved to Obsidian Vault but all attachments failed local file writes"
   },
   "obsidianFallbackRetry": {
-    "message": "Retry",
+    "message": "Retry export",
     "description": "Primary button on unknown Obsidian direct write error toast to retry exporting"
   },
   "obsidianFallbackZipOnce": {
@@ -521,5 +521,144 @@
   "feedbackCopyFailed": {
     "message": "Copy failed",
     "description": "Temporary fallback label shown if copying the feedback email address fails."
+  },
+  "exportWarnRefreshBtn": {
+    "message": "Refresh",
+    "description": "Button to refresh page when Drive session is expired or not ready"
+  },
+  "exportWarnRetryDownloadBtn": {
+    "message": "Retry download",
+    "description": "Button to retry ZIP/Markdown download after transient attachment failure"
+  },
+  "exportWarnRetryExportBtn": {
+    "message": "Retry export",
+    "description": "Button to retry Obsidian export after transient attachment failure"
+  },
+  "exportWarnDownloadZipBtn": {
+    "message": "Download ZIP",
+    "description": "Secondary button to download full ZIP when Obsidian Vault asset write fails"
+  },
+  "exportWarnZipExpiredTitle": {
+    "message": "Saved Markdown — Drive session expired",
+    "description": "Toast title when Markdown saved but Drive returned 401"
+  },
+  "exportWarnZipExpiredSub": {
+    "message": "Refresh this page and download again to include attachments.",
+    "description": "Toast subtitle when Markdown saved but Drive returned 401"
+  },
+  "exportWarnZipNotReadyTitle": {
+    "message": "Saved Markdown — attachments not ready",
+    "description": "Toast title when Markdown saved but Drive token was not captured yet"
+  },
+  "exportWarnZipNotReadySub": {
+    "message": "Scroll to an attachment in the chat or refresh, then download again.",
+    "description": "Toast subtitle when Markdown saved but Drive token was not captured yet"
+  },
+  "exportWarnZipRetryTitle": {
+    "message": "ZIP downloaded — {n} attachment(s) failed",
+    "description": "Toast title when ZIP downloaded with retryable network failures"
+  },
+  "exportWarnMdRetryTitle": {
+    "message": "Saved Markdown — {n} attachment(s) failed",
+    "description": "Toast title when only Markdown saved due to retryable network failures"
+  },
+  "exportWarnZipRetrySub": {
+    "message": "A temporary network issue occurred. Missing items are noted in the Markdown.",
+    "description": "Toast subtitle for retryable download failures in ZIP/Markdown mode"
+  },
+  "exportWarnZipSkippedTitle": {
+    "message": "ZIP downloaded ({n} skipped)",
+    "description": "Toast title when ZIP downloaded with non-retryable skipped attachments"
+  },
+  "exportWarnMdSkippedTitle": {
+    "message": "Saved Markdown ({n} skipped)",
+    "description": "Toast title when only Markdown saved due to non-retryable skipped attachments"
+  },
+  "exportWarnVaultExpiredTitle": {
+    "message": "Note saved — Drive session expired",
+    "description": "Toast title when note saved to Vault but Drive returned 401"
+  },
+  "exportWarnVaultExpiredSub": {
+    "message": "Refresh and export again to automatically update with attachments.",
+    "description": "Toast subtitle when note saved to Vault but Drive returned 401"
+  },
+  "exportWarnVaultNotReadyTitle": {
+    "message": "Note saved — attachments not ready",
+    "description": "Toast title when note saved to Vault but Drive token was not ready"
+  },
+  "exportWarnVaultNotReadySub": {
+    "message": "Scroll to an attachment or refresh, then export again to include files.",
+    "description": "Toast subtitle when note saved to Vault but Drive token was not ready"
+  },
+  "exportWarnVaultWriteTitle": {
+    "message": "Note saved — {n} attachment(s) couldn't save",
+    "description": "Toast title when note saved to Vault but local attachment writes failed"
+  },
+  "exportWarnVaultWriteSub": {
+    "message": "Folder access may be busy or restricted. Retry export or download as ZIP.",
+    "description": "Toast subtitle when note saved to Vault but local attachment writes failed"
+  },
+  "exportWarnVaultRetryTitle": {
+    "message": "Note saved — {n} attachment(s) failed",
+    "description": "Toast title when note saved to Vault with retryable download failures"
+  },
+  "exportWarnVaultRetrySub": {
+    "message": "A temporary network issue occurred. Retry to fill in the missing files.",
+    "description": "Toast subtitle when note saved to Vault with retryable download failures"
+  },
+  "exportWarnVaultSkippedTitle": {
+    "message": "Saved to Vault ({n} skipped)",
+    "description": "Toast title when note saved to Vault with non-retryable skipped attachments"
+  },
+  "exportWarnReasonMaxSize": {
+    "message": "{n} exceeded the 80 MB limit",
+    "description": "Reason fragment for files exceeding single-file 80 MB limit"
+  },
+  "exportWarnReasonTotalLimit": {
+    "message": "{n} exceeded the 400 MB archive limit",
+    "description": "Reason fragment for files skipped due to 400 MB total limit"
+  },
+  "exportWarnReasonGoogleApp": {
+    "message": "{n} unsupported Google Workspace file(s)",
+    "description": "Reason fragment for unsupported Google Workspace files"
+  },
+  "exportWarnReasonInaccessible": {
+    "message": "{n} deleted or inaccessible Drive file(s)",
+    "description": "Reason fragment for deleted or 403/404 Drive files"
+  },
+  "exportWarnReasonOther": {
+    "message": "{n} attachment(s) could not be downloaded",
+    "description": "Fallback reason fragment for other non-retryable skipped attachments"
+  },
+  "exportWarnSkippedSubSuffix": {
+    "message": "{reasons}, noted in the Markdown.",
+    "description": "Combined subtitle for non-retryable skipped attachments"
+  },
+  "obsidianSavedTitle": {
+    "message": "Note saved"
+  },
+  "obsidianUpdatedTitle": {
+    "message": "Note updated"
+  },
+  "noDataToastTitle": {
+    "message": "No conversation content to export"
+  },
+  "noDataToastSub": {
+    "message": "Send a message first, or refresh once the chat finishes loading."
+  },
+  "obsidianFallbackReasonUnsupported": {
+    "message": "This browser doesn't support direct Vault writes"
+  },
+  "exportWarnObsidianUriExpiredTitle": {
+    "message": "Sent to Obsidian — cloud attachments failed"
+  },
+  "exportWarnObsidianUriNotReadyTitle": {
+    "message": "Sent to Obsidian — cloud attachments not ready"
+  },
+  "exportWarnObsidianUriRetryTitle": {
+    "message": "Sent to Obsidian — {n} attachment(s) failed"
+  },
+  "exportWarnObsidianUriSkippedTitle": {
+    "message": "Sent to Obsidian ({n} skipped)"
   }
 }

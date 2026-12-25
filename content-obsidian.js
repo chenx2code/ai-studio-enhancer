@@ -54,19 +54,22 @@
       obsidianDirectWriteUnsupportedToast: '当前浏览器不支持直接写入本地目录，已改用 Obsidian ZIP 导出。',
       obsidianSavedToVault: '已保存至 $1',
       obsidianUpdatedInVault: '已更新至 $1',
+      obsidianSavedTitle: '笔记已保存',
+      obsidianUpdatedTitle: '笔记已更新',
       obsidianConflictSameChatHint: '此文件夹中已存在该对话的同名笔记',
       obsidianConflictNameCollisionHint: '已存在同名笔记，将自动存为副本',
       obsidianModalBtnUpdate: '更新笔记',
       obsidianModalBtnUpdateAlt: '更新已有',
       obsidianModalBtnSaveCopy: '存为副本',
       obsidianOpenInApp: '在 Obsidian 中打开',
+      obsidianFallbackReasonUnsupported: '当前浏览器不支持直接写入 Obsidian 仓库',
       obsidianFallbackReasonSecurity: '浏览器限制访问该目录（如 iCloud 或系统受保护目录）',
       obsidianFallbackReasonNotFound: '之前绑定的仓库文件夹已被移动或删除',
       obsidianFallbackReasonNotAllowed: '未授予该仓库文件夹的写入权限',
       obsidianFallbackReasonAbort: '未选择仓库目录（如使用 iCloud 等受限目录可能无法直接选中）',
       obsidianFallbackReasonUnknown: '无法直接保存到 Obsidian 仓库',
       obsidianFallbackSubMessage: '可改用 Obsidian ZIP 导出，解压到仓库对应文件夹即可获得相同效果。',
-      obsidianFallbackRetry: '重试',
+      obsidianFallbackRetry: '重试导出',
       obsidianFallbackZipOnce: '本次下载 ZIP',
       obsidianFallbackAlwaysZip: '以后默认用 ZIP',
       obsidianFallbackLearnMore: '了解更多',
@@ -75,6 +78,9 @@
       initializingDriveSession: '正在初始化 Drive 会话...',
       cancelBtn: '取消',
       confirmExportBtn: '导出',
+      noDataToastTitle: '暂无可导出的对话内容',
+      noDataToastSub: '请先发送消息，或等待页面加载完成后刷新重试。',
+      exportWarnRefreshBtn: '刷新页面',
       closeTitle: '关闭'
     },
     zh_TW: {
@@ -101,19 +107,22 @@
       obsidianDirectWriteUnsupportedToast: '目前瀏覽器不支援直接寫入本機資料夾，已改用 Obsidian ZIP 匯出。',
       obsidianSavedToVault: '已儲存至 $1',
       obsidianUpdatedInVault: '已更新至 $1',
+      obsidianSavedTitle: '筆記已儲存',
+      obsidianUpdatedTitle: '筆記已更新',
       obsidianConflictSameChatHint: '此資料夾中已存在此對話的同名筆記',
       obsidianConflictNameCollisionHint: '已存在同名筆記，將自動存為副本',
       obsidianModalBtnUpdate: '更新筆記',
       obsidianModalBtnUpdateAlt: '更新既有',
       obsidianModalBtnSaveCopy: '存為副本',
       obsidianOpenInApp: '在 Obsidian 中開啟',
+      obsidianFallbackReasonUnsupported: '目前瀏覽器不支援直接寫入 Obsidian 保管庫',
       obsidianFallbackReasonSecurity: '瀏覽器限制存取此資料夾（如 iCloud 或系統受保護目錄）',
       obsidianFallbackReasonNotFound: '先前綁定的保管庫資料夾已被移動或刪除',
       obsidianFallbackReasonNotAllowed: '未授予此保管庫資料夾的寫入權限',
       obsidianFallbackReasonAbort: '未選擇保管庫資料夾（如使用 iCloud 等受限目錄可能無法直接選取）',
       obsidianFallbackReasonUnknown: '無法直接儲存至 Obsidian 保管庫',
       obsidianFallbackSubMessage: '可改用 Obsidian ZIP 匯出，解壓縮到保管庫對應資料夾即可獲得相同效果。',
-      obsidianFallbackRetry: '重試',
+      obsidianFallbackRetry: '重試匯出',
       obsidianFallbackZipOnce: '本次下載 ZIP',
       obsidianFallbackAlwaysZip: '以後預設用 ZIP',
       obsidianFallbackLearnMore: '查看指南',
@@ -122,6 +131,9 @@
       initializingDriveSession: '正在初始化 Drive 工作階段...',
       cancelBtn: '取消',
       confirmExportBtn: '匯出',
+      noDataToastTitle: '暫無可匯出的對話內容',
+      noDataToastSub: '請先傳送訊息，或等待頁面載入完成後重新整理重試。',
+      exportWarnRefreshBtn: '重新整理',
       closeTitle: '關閉'
     },
     ja: {
@@ -148,19 +160,22 @@
       obsidianDirectWriteUnsupportedToast: 'このブラウザはローカルフォルダへの直接保存に対応していないため、Obsidian ZIP でエクスポートしました。',
       obsidianSavedToVault: '$1 に保存しました',
       obsidianUpdatedInVault: '$1 を更新しました',
+      obsidianSavedTitle: 'ノートを保存しました',
+      obsidianUpdatedTitle: 'ノートを更新しました',
       obsidianConflictSameChatHint: 'この会話の同名ノートが既に存在します',
       obsidianConflictNameCollisionHint: '同名のノートが既に存在するためコピーとして保存されます',
       obsidianModalBtnUpdate: 'ノートを更新',
       obsidianModalBtnUpdateAlt: '既存を更新',
       obsidianModalBtnSaveCopy: 'コピーを保存',
       obsidianOpenInApp: 'Obsidian で開く',
+      obsidianFallbackReasonUnsupported: 'このブラウザは Obsidian 保管庫への直接書き込みに対応していません',
       obsidianFallbackReasonSecurity: 'ブラウザのセキュリティ制限によりこのフォルダにアクセスできません（iCloud やシステムディレクトリなど）',
       obsidianFallbackReasonNotFound: '連携済みの Vault フォルダが移動または削除されました',
       obsidianFallbackReasonNotAllowed: 'Vault フォルダへの書き込み権限が拒否されました',
       obsidianFallbackReasonAbort: 'Vault フォルダが選択されませんでした（iCloud などの保護フォルダは選択できない場合があります）',
       obsidianFallbackReasonUnknown: 'Obsidian Vault に直接保存できませんでした',
       obsidianFallbackSubMessage: '代わりに Obsidian ZIP を使用してください。Vault に展開すると同じ結果になります。',
-      obsidianFallbackRetry: '再試行',
+      obsidianFallbackRetry: 'エクスポートを再試行',
       obsidianFallbackZipOnce: '今回のみ ZIP で保存',
       obsidianFallbackAlwaysZip: '今後は常に ZIP を使用',
       obsidianFallbackLearnMore: 'ガイドを見る',
@@ -169,6 +184,9 @@
       initializingDriveSession: 'Drive セッションを初期化中...',
       cancelBtn: 'キャンセル',
       confirmExportBtn: 'エクスポート',
+      noDataToastTitle: 'エクスポートできる会話がありません',
+      noDataToastSub: '先にメッセージを送信するか、読み込み完了後にページを更新して再試行してください。',
+      exportWarnRefreshBtn: '再読み込み',
       closeTitle: '閉じる'
     },
     ko: {
@@ -195,19 +213,22 @@
       obsidianDirectWriteUnsupportedToast: '이 브라우저는 로컬 폴더 직접 저장을 지원하지 않아 Obsidian ZIP으로 내보냈습니다.',
       obsidianSavedToVault: '$1에 저장됨',
       obsidianUpdatedInVault: '$1에서 업데이트됨',
+      obsidianSavedTitle: '노트가 저장되었습니다',
+      obsidianUpdatedTitle: '노트가 업데이트되었습니다',
       obsidianConflictSameChatHint: '이 폴더에 같은 제목의 현재 대화 노트가 이미 있습니다',
       obsidianConflictNameCollisionHint: '같은 이름의 노트가 있어 사본으로 저장됩니다',
       obsidianModalBtnUpdate: '노트 업데이트',
       obsidianModalBtnUpdateAlt: '기존 업데이트',
       obsidianModalBtnSaveCopy: '사본 저장',
       obsidianOpenInApp: 'Obsidian에서 열기',
+      obsidianFallbackReasonUnsupported: '이 브라우저는 Obsidian 보관함 직접 쓰기를 지원하지 않습니다',
       obsidianFallbackReasonSecurity: '브라우저 보안 정책으로 인해 이 폴더에 접근할 수 없습니다(iCloud 또는 시스템 폴더 등)',
       obsidianFallbackReasonNotFound: '연결된 Vault 폴더가 이동되거나 삭제되었습니다',
       obsidianFallbackReasonNotAllowed: 'Vault 폴더에 대한 쓰기 권한이 거부되었습니다',
       obsidianFallbackReasonAbort: 'Vault 폴더가 선택되지 않았습니다(iCloud 등 보호된 폴더는 선택할 수 없을 수 있습니다)',
       obsidianFallbackReasonUnknown: 'Obsidian Vault에 직접 저장하지 못했습니다',
       obsidianFallbackSubMessage: '대신 Obsidian ZIP을 사용하세요. Vault 폴더에 압축을 풀면 동일한 결과를 얻을 수 있습니다.',
-      obsidianFallbackRetry: '다시 시도',
+      obsidianFallbackRetry: '다시 내보내기',
       obsidianFallbackZipOnce: '이번만 ZIP 다운로드',
       obsidianFallbackAlwaysZip: '항상 ZIP 사용',
       obsidianFallbackLearnMore: '자세히 알아보기',
@@ -216,6 +237,9 @@
       initializingDriveSession: 'Drive 세션 초기화 중...',
       cancelBtn: '취소',
       confirmExportBtn: '내보내기',
+      noDataToastTitle: '내보낼 대화 내용이 없습니다',
+      noDataToastSub: '먼저 메시지를 보내거나 페이지 로딩이 끝난 뒤 새로고침하여 다시 시도하세요.',
+      exportWarnRefreshBtn: '새로고침',
       closeTitle: '닫기'
     },
     en: {
@@ -242,19 +266,22 @@
       obsidianDirectWriteUnsupportedToast: "Direct folder save isn't supported in this browser — exported as Obsidian ZIP.",
       obsidianSavedToVault: 'Saved to $1',
       obsidianUpdatedInVault: 'Updated in $1',
+      obsidianSavedTitle: 'Note saved',
+      obsidianUpdatedTitle: 'Note updated',
       obsidianConflictSameChatHint: 'This chat is already saved here with this title',
       obsidianConflictNameCollisionHint: 'A note with this name exists — will save as a copy',
       obsidianModalBtnUpdate: 'Update note',
       obsidianModalBtnUpdateAlt: 'Update existing',
       obsidianModalBtnSaveCopy: 'Save copy',
       obsidianOpenInApp: 'Open in Obsidian',
+      obsidianFallbackReasonUnsupported: "This browser doesn't support direct Vault writes",
       obsidianFallbackReasonSecurity: 'Browser blocked access to this folder (e.g. iCloud or system directory)',
       obsidianFallbackReasonNotFound: 'The bound Vault folder was moved or deleted',
       obsidianFallbackReasonNotAllowed: 'Permission to save to this Vault folder was denied',
       obsidianFallbackReasonAbort: 'No Vault selected (restricted folders like iCloud may be unavailable)',
       obsidianFallbackReasonUnknown: "Couldn't save to your Obsidian Vault",
       obsidianFallbackSubMessage: 'Use Obsidian ZIP instead — extract into your Vault for the exact same result.',
-      obsidianFallbackRetry: 'Retry',
+      obsidianFallbackRetry: 'Retry export',
       obsidianFallbackZipOnce: 'Download ZIP once',
       obsidianFallbackAlwaysZip: 'Always use ZIP',
       obsidianFallbackLearnMore: 'Learn more',
@@ -263,6 +290,9 @@
       initializingDriveSession: 'Initializing Drive session...',
       cancelBtn: 'Cancel',
       confirmExportBtn: 'Export',
+      noDataToastTitle: 'No conversation content to export',
+      noDataToastSub: 'Send a message first, or refresh once the chat finishes loading.',
+      exportWarnRefreshBtn: 'Refresh',
       closeTitle: 'Close'
     }
   };
@@ -325,12 +355,15 @@
       obsidianDirectWriteUnsupportedToast: t('obsidianDirectWriteUnsupportedToast'),
       obsidianSavedToVault: (path) => getLocaleMsg('obsidianSavedToVault', [String(path || '')], fb.obsidianSavedToVault),
       obsidianUpdatedInVault: (path) => getLocaleMsg('obsidianUpdatedInVault', [String(path || '')], fb.obsidianUpdatedInVault),
+      obsidianSavedTitle: t('obsidianSavedTitle'),
+      obsidianUpdatedTitle: t('obsidianUpdatedTitle'),
       obsidianConflictSameChatHint: t('obsidianConflictSameChatHint'),
       obsidianConflictNameCollisionHint: t('obsidianConflictNameCollisionHint'),
       obsidianModalBtnUpdate: t('obsidianModalBtnUpdate'),
       obsidianModalBtnUpdateAlt: t('obsidianModalBtnUpdateAlt'),
       obsidianModalBtnSaveCopy: t('obsidianModalBtnSaveCopy'),
       obsidianOpenInApp: t('obsidianOpenInApp'),
+      obsidianFallbackReasonUnsupported: t('obsidianFallbackReasonUnsupported'),
       obsidianFallbackReasonSecurity: t('obsidianFallbackReasonSecurity'),
       obsidianFallbackReasonNotFound: t('obsidianFallbackReasonNotFound'),
       obsidianFallbackReasonNotAllowed: t('obsidianFallbackReasonNotAllowed'),
@@ -346,6 +379,9 @@
       initializingDriveSession: t('initializingDriveSession'),
       cancelBtn: t('cancelBtn'),
       confirmExportBtn: t('confirmExportBtn'),
+      noDataToastTitle: t('noDataToastTitle'),
+      noDataToastSub: t('noDataToastSub'),
+      exportWarnRefreshBtn: t('exportWarnRefreshBtn'),
       closeTitle: t('closeTitle')
     };
   }
@@ -1213,11 +1249,14 @@
     const {
       id = 'aise-obsidian-action-toast',
       tone = 'neutral',
+      accent = 'obsidian',
+      layout = 'default',
       iconName = '',
       message = '',
       subMessage = '',
       linkText = '',
       onLinkClick = null,
+      leftAction = null,
       actions = [],
       durationMs = 0
     } = options;
@@ -1235,7 +1274,9 @@
 
     const normalizedActions = Array.isArray(actions) ? actions : [];
     const hasLinkClick = Boolean(linkText && typeof onLinkClick === 'function');
-    const isCapsule = !subMessage && !hasLinkClick && normalizedActions.length <= 1;
+    const hasLeftAction = Boolean(leftAction && leftAction.label && typeof leftAction.onClick === 'function');
+    const isCompactCard = layout === 'compact';
+    const isCapsule = !isCompactCard && !subMessage && !hasLinkClick && !hasLeftAction && normalizedActions.length <= 1;
 
     const iconEl = iconName
       ? createEl(
@@ -1260,9 +1301,52 @@
     closeBtn.addEventListener('click', () => hideActionToast(id));
 
     const toastClasses = ['aise-action-toast', `is-tone-${tone}`];
+    if (accent === 'zip') {
+      toastClasses.push('is-accent-zip');
+    }
     const rootChildren = [];
 
-    if (isCapsule) {
+    if (isCompactCard) {
+      toastClasses.push('is-compact-card');
+      if (iconEl) rootChildren.push(iconEl);
+      const compactBodyChildren = [
+        createEl('div', { className: 'aise-action-toast-title', text: message })
+      ];
+      if (subMessage) {
+        compactBodyChildren.push(
+          createEl('div', {
+            className: 'aise-action-toast-sub',
+            text: subMessage,
+            attrs: { title: subMessage }
+          })
+        );
+      }
+      rootChildren.push(createEl('div', { className: 'aise-action-toast-body' }, compactBodyChildren));
+      const rightChildren = [];
+      normalizedActions.forEach((act) => {
+        const btnClass =
+          act.variant === 'primary'
+            ? 'aise-action-toast-btn is-primary'
+            : act.variant === 'outlined'
+              ? 'aise-action-toast-btn is-outlined'
+              : 'aise-action-toast-btn is-secondary';
+        const btn = createEl('button', {
+          className: btnClass,
+          text: act.label || '',
+          attrs: { type: 'button' }
+        });
+        btn.addEventListener('click', () => {
+          if (typeof act.onClick === 'function') {
+            act.onClick(() => hideActionToast(id));
+          } else {
+            hideActionToast(id);
+          }
+        });
+        rightChildren.push(btn);
+      });
+      rightChildren.push(closeBtn);
+      rootChildren.push(createEl('div', { className: 'aise-action-toast-right' }, rightChildren));
+    } else if (isCapsule) {
       toastClasses.push('is-capsule');
       if (normalizedActions.length === 1) {
         toastClasses.push('has-action');
@@ -1313,9 +1397,25 @@
         ])
       );
 
-      if (hasLinkClick || normalizedActions.length > 0) {
+      if (hasLinkClick || hasLeftAction || normalizedActions.length > 0) {
         const footerChildren = [];
-        if (hasLinkClick) {
+        if (hasLeftAction) {
+          const leftVariantClass =
+            leftAction.variant === 'primary'
+              ? 'is-primary'
+              : leftAction.variant === 'secondary'
+                ? 'is-secondary'
+                : 'is-outlined';
+          const leftBtn = createEl('button', {
+            className: `aise-action-toast-btn ${leftVariantClass}`,
+            text: leftAction.label,
+            attrs: { type: 'button' }
+          });
+          leftBtn.addEventListener('click', () => {
+            leftAction.onClick(() => hideActionToast(id));
+          });
+          footerChildren.push(leftBtn);
+        } else if (hasLinkClick) {
           const linkBtn = createEl(
             'button',
             {
@@ -1338,7 +1438,9 @@
             const btnClass =
               act.variant === 'primary'
                 ? 'aise-action-toast-btn is-primary'
-                : 'aise-action-toast-btn is-secondary';
+                : act.variant === 'outlined'
+                  ? 'aise-action-toast-btn is-outlined'
+                  : 'aise-action-toast-btn is-secondary';
             const btn = createEl('button', {
               className: btnClass,
               text: act.label || '',
@@ -1406,14 +1508,18 @@
   function showObsidianSavedToast({ pathLabel = '', isUpdate = false, onOpen } = {}) {
     hideActionToast('aise-obsidian-fallback-toast', true);
     hideActionToast('aise-obsidian-unsupported-toast', true);
+    hideActionToast('aise-export-warning-toast', true);
+    hideActionToast('aise-no-data-toast', true);
     const strings = getStrings();
     return showActionToast({
       id: 'aise-obsidian-saved-toast',
       tone: 'success',
+      layout: 'compact',
       iconName: 'check',
       message: isUpdate
-        ? strings.obsidianUpdatedInVault(pathLabel)
-        : strings.obsidianSavedToVault(pathLabel),
+        ? strings.obsidianUpdatedTitle
+        : strings.obsidianSavedTitle,
+      subMessage: pathLabel || '',
       durationMs: 6000,
       actions: typeof onOpen === 'function'
         ? [
@@ -1433,8 +1539,11 @@
   function showObsidianFallbackToast({ reason = 'unknown', onRetry, onZipOnce, onAlwaysZip } = {}) {
     hideActionToast('aise-obsidian-saved-toast', true);
     hideActionToast('aise-obsidian-unsupported-toast', true);
+    hideActionToast('aise-export-warning-toast', true);
+    hideActionToast('aise-no-data-toast', true);
     const strings = getStrings();
     const reasonMap = {
+      unsupported: strings.obsidianFallbackReasonUnsupported,
       security: strings.obsidianFallbackReasonSecurity,
       not_found: strings.obsidianFallbackReasonNotFound,
       not_allowed: strings.obsidianFallbackReasonNotAllowed,
@@ -1467,7 +1576,7 @@
                 ? [
                     {
                       label: strings.obsidianFallbackZipOnce,
-                      variant: 'secondary',
+                      variant: 'outlined',
                       onClick: (dismiss) => {
                         dismiss();
                         onZipOnce();
@@ -1489,7 +1598,7 @@
                 ? [
                     {
                       label: strings.obsidianFallbackAlwaysZip,
-                      variant: 'secondary',
+                      variant: 'outlined',
                       onClick: (dismiss) => {
                         dismiss();
                         onAlwaysZip();
@@ -1513,16 +1622,47 @@
     });
   }
 
+  function showNoDataToast(accent = 'obsidian') {
+    hideActionToast('aise-obsidian-saved-toast', true);
+    hideActionToast('aise-obsidian-fallback-toast', true);
+    hideActionToast('aise-obsidian-unsupported-toast', true);
+    hideActionToast('aise-export-warning-toast', true);
+    const strings = getStrings();
+    return showActionToast({
+      id: 'aise-no-data-toast',
+      tone: 'warning',
+      accent: accent === 'zip' ? 'zip' : 'obsidian',
+      iconName: 'warningTriangle',
+      message: strings.noDataToastTitle,
+      subMessage: strings.noDataToastSub,
+      durationMs: 6000,
+      actions: [
+        {
+          label: strings.exportWarnRefreshBtn,
+          variant: 'primary',
+          onClick: (dismiss) => {
+            dismiss();
+            if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+              window.location.reload();
+            }
+          }
+        }
+      ]
+    });
+  }
+
   function showObsidianUnsupportedZipToast() {
     hideActionToast('aise-obsidian-saved-toast', true);
     hideActionToast('aise-obsidian-fallback-toast', true);
+    hideActionToast('aise-export-warning-toast', true);
+    hideActionToast('aise-no-data-toast', true);
     const strings = getStrings();
     return showActionToast({
       id: 'aise-obsidian-unsupported-toast',
       tone: 'neutral',
       iconName: 'vaultDoor',
       message: strings.obsidianDirectWriteUnsupportedToast,
-      durationMs: 7000
+      durationMs: 6000
     });
   }
 
@@ -2313,6 +2453,8 @@
       activeModalCloser();
     }
     hideActionToast('aise-obsidian-fallback-toast', true);
+    hideActionToast('aise-export-warning-toast', true);
+    hideActionToast('aise-no-data-toast', true);
     const hadActive = Boolean(activeExport);
     if (activeExport) {
       const current = activeExport;
@@ -2427,7 +2569,7 @@
     const promptTitle = State.getTitle();
 
     if (!conversationHistory || conversationHistory.length === 0) {
-      alert(getLocaleMsg('errorNoDataSource', undefined, 'No conversation history available to export.'));
+      showNoDataToast('obsidian');
       return;
     }
 
@@ -2517,7 +2659,17 @@
       // 1. Pre-resolve unique note base in Vault so <Note>.md and assets/<Note>/ stay 1-to-1 aligned
       let finalNoteBase = safeNoteBase;
       let isUpdate = false;
-      if (vaultHandle) {
+      const rawForcedNoteBase = typeof options.forcedNoteBase === 'string' ? options.forcedNoteBase.trim() : '';
+      const isValidForcedNoteBase =
+        rawForcedNoteBase.length > 0 &&
+        rawForcedNoteBase.length <= 120 &&
+        rawForcedNoteBase !== '.' &&
+        rawForcedNoteBase !== '..' &&
+        !/[<>:"/\\|?*\x00-\x1F]/.test(rawForcedNoteBase);
+      if (vaultHandle && isValidForcedNoteBase) {
+        finalNoteBase = rawForcedNoteBase;
+        isUpdate = true;
+      } else if (vaultHandle) {
         try {
           const resolved = await resolveUniqueObsidianNoteBase(
             vaultHandle,
@@ -2708,21 +2860,64 @@
             allAssetsFailed = Boolean(useBundleAssets && successCount === 0 && skippedTotal > 0);
           }
 
-          if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
-            Markdown.notifySkipped(successCount, skippedTotal, reasonCounts);
-          }
-
           if (exportEpoch === runEpoch) {
             const pathLabel = folder ? `${vaultHandle.name}/${folder}` : vaultHandle.name;
             const openUri = buildObsidianUri('open', [
               ['vault', vaultHandle.name],
               ['file', notePath]
             ]);
-            showObsidianSavedToast({
-              pathLabel,
-              isUpdate,
-              onOpen: () => triggerObsidianUri(openUri)
-            });
+            const isSameRouteNow = () =>
+              !startUrl || typeof window === 'undefined' || !window.location || window.location.href === startUrl;
+
+            if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
+              const retryBaseOptions = {
+                title: rawTitle,
+                folder,
+                vault: options.vault,
+                bundleAssets: useBundleAssets,
+                zipFallback: false,
+                duplicatePolicy,
+                forcedNoteBase: finalNoteBase,
+                vaultHandle
+              };
+              Markdown.notifySkipped(successCount, skippedTotal, reasonCounts, {
+                mode: 'vault',
+                savedAsZip: false,
+                onOpenInObsidian: () => triggerObsidianUri(openUri),
+                onRetry: async () => {
+                  if (!isSameRouteNow()) return;
+                  let nextHandle = retryBaseOptions.vaultHandle || null;
+                  const vaultStore = State && State.ObsidianVault;
+                  if (vaultStore && typeof vaultStore.getHandle === 'function') {
+                    try {
+                      const freshHandle = await vaultStore.getHandle();
+                      if (freshHandle && typeof vaultStore.getPermissionState === 'function') {
+                        const perm = await vaultStore.getPermissionState(freshHandle);
+                        if (perm === 'granted') nextHandle = freshHandle;
+                      }
+                    } catch (e) {}
+                  }
+                  if (!isSameRouteNow()) return;
+                  exportToObsidian({ ...retryBaseOptions, vaultHandle: nextHandle });
+                },
+                onDownloadZip: () => {
+                  if (!isSameRouteNow()) return;
+                  exportToObsidian({
+                    title: rawTitle,
+                    folder,
+                    bundleAssets: true,
+                    zipFallback: true,
+                    forceZipOnce: true
+                  });
+                }
+              });
+            } else {
+              showObsidianSavedToast({
+                pathLabel,
+                isUpdate,
+                onOpen: () => triggerObsidianUri(openUri)
+              });
+            }
             if (!allAssetsFailed) {
               markSuccess(notePath);
             } else {
@@ -2790,9 +2985,24 @@
         Markdown.triggerBlobDownload(zipBlob, zipFilename);
 
         if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
-          Markdown.notifySkipped(successCount, skippedTotal, reasonCounts);
-        }
-        if (options.unsupportedDirectWrite) {
+          const isSameRouteNow = () =>
+            !startUrl || typeof window === 'undefined' || !window.location || window.location.href === startUrl;
+          Markdown.notifySkipped(successCount, skippedTotal, reasonCounts, {
+            mode: 'zip',
+            savedAsZip: true,
+            onRetry: () => {
+              if (!isSameRouteNow()) return;
+              exportToObsidian({
+                title: rawTitle,
+                folder,
+                bundleAssets: true,
+                zipFallback: true,
+                forceZipOnce: !!options.forceZipOnce,
+                unsupportedDirectWrite: !!options.unsupportedDirectWrite
+              });
+            }
+          });
+        } else if (options.unsupportedDirectWrite) {
           showObsidianUnsupportedZipToast();
         }
         markSuccess(zipFilename);
@@ -2800,12 +3010,29 @@
       }
 
       // 4C. Plain-text Obsidian URI mode (also used when attachment mode has 0 downloadable assets)
-      if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
-        Markdown.notifySkipped(successCount, skippedTotal, reasonCounts);
-      }
-
       await writeToClipboard(markdown);
       if (isAborted()) return;
+
+      if (skippedTotal > 0 && typeof Markdown.notifySkipped === 'function') {
+        const isSameRouteNow = () =>
+          !startUrl || typeof window === 'undefined' || !window.location || window.location.href === startUrl;
+        Markdown.notifySkipped(successCount, skippedTotal, reasonCounts, {
+          mode: 'obsidian_uri',
+          savedAsZip: false,
+          onRetry: () => {
+            if (!isSameRouteNow()) return;
+            exportToObsidian({
+              title: rawTitle,
+              folder,
+              vault: options.vault,
+              bundleAssets: useBundleAssets,
+              zipFallback: useZipFallback,
+              forceZipOnce: !!options.forceZipOnce,
+              unsupportedDirectWrite: !!options.unsupportedDirectWrite
+            });
+          }
+        });
+      }
 
       const paramEntries = [
         ['file', notePath],
@@ -2867,7 +3094,7 @@
 
     const conversationHistory = State.getHistory();
     if (!conversationHistory || conversationHistory.length === 0) {
-      alert(getLocaleMsg('errorNoDataSource', undefined, 'No conversation history available to export.'));
+      showNoDataToast('obsidian');
       return;
     }
 
@@ -3106,10 +3333,20 @@
       }
 
       if (!isDirectSupported) {
-        exportToObsidian({
-          bundleAssets: true,
-          zipFallback: true,
-          unsupportedDirectWrite: true
+        const defaultFolder =
+          activeSettings.obsidianFolder ||
+          (activeSettings.obsidianFolderHistory && activeSettings.obsidianFolderHistory[0]) ||
+          'AI Studio';
+        showObsidianFallbackToast({
+          reason: 'unsupported',
+          onZipOnce: () => {
+            if (!isSameRouteContext()) return;
+            handleSwitchToZipOnce({ title, folder: defaultFolder });
+          },
+          onAlwaysZip: () => {
+            if (!isSameRouteContext()) return;
+            handleSwitchToAlwaysZip({ title, folder: defaultFolder });
+          }
         });
         return;
       }
@@ -3162,6 +3399,8 @@
     showObsidianSavedToast,
     showObsidianFallbackToast,
     showObsidianUnsupportedZipToast,
+    showNoDataToast,
+    showActionToast,
     hideActionToast,
     setObsidianButtonState,
     getObsidianIconSvg,
