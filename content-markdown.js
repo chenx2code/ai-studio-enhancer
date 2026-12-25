@@ -597,7 +597,7 @@
 
       setTimeout(() => {
         URL.revokeObjectURL(blobUrl);
-      }, 10000);
+      }, 120000);
     } catch (err) {
       console.error('Failed to trigger download: ', err);
     }
@@ -1330,9 +1330,13 @@
       downloadLink.click();
 
       setTimeout(() => {
-        document.body.removeChild(downloadLink);
-        URL.revokeObjectURL(blobUrl);
+        if (downloadLink.parentNode) {
+          document.body.removeChild(downloadLink);
+        }
       }, 1000);
+      setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+      }, 60000);
     } catch (err) {
       console.error('Failed to trigger download: ', err);
     }

@@ -271,52 +271,180 @@
     };
   }
 
+  const DRIVE_RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+  const DRIVE_MAX_TRANSIENT_RETRIES = 2;
+  const DRIVE_META_TIMEOUT_MS = 15000;
+  const DRIVE_IDLE_TIMEOUT_MS = 45000;
+  const DRIVE_MAX_RETRY_AFTER_MS = 10000;
+
+  function aiseSleepWithSignal(ms, signal) {
+    return new Promise((resolve) => {
+      if (signal && signal.aborted) {
+        resolve();
+        return;
+      }
+      let settled = false;
+      let timer = null;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) {
+          clearTimeout(timer);
+          timer = null;
+        }
+        if (signal) signal.removeEventListener('abort', done);
+        resolve();
+      };
+      if (signal) signal.addEventListener('abort', done, { once: true });
+      timer = setTimeout(done, Math.max(0, ms));
+    });
+  }
+
+  function aiseParseRetryAfterMs(headerValue) {
+    if (!headerValue || typeof headerValue !== 'string') return 0;
+    const trimmed = headerValue.trim();
+    if (!trimmed) return 0;
+    const asSeconds = Number(trimmed);
+    if (Number.isFinite(asSeconds) && asSeconds >= 0) {
+      return Math.min(DRIVE_MAX_RETRY_AFTER_MS, Math.max(250, Math.round(asSeconds * 1000)));
+    }
+    const parsedDate = Date.parse(trimmed);
+    if (Number.isFinite(parsedDate)) {
+      const delta = parsedDate - Date.now();
+      if (delta > 0) {
+        return Math.min(DRIVE_MAX_RETRY_AFTER_MS, Math.max(250, delta));
+      }
+    }
+    return 0;
+  }
+
+  function aiseComputeRetryDelayMs(attempt, retryAfterMs) {
+    if (retryAfterMs > 0) return retryAfterMs;
+    const base = 500 * Math.pow(2, attempt);
+    const jitter = Math.floor(Math.random() * 300);
+    return Math.min(DRIVE_MAX_RETRY_AFTER_MS, base + jitter);
+  }
+
+  // Create a child AbortController linked to parentSignal with a resettable idle timeout
+  function aiseCreateLinkedAbortController(parentSignal, timeoutMs) {
+    const child = new AbortController();
+    let timedOut = false;
+    let timer = null;
+
+    const clearTimer = () => {
+      if (timer !== null) {
+        clearTimeout(timer);
+        timer = null;
+      }
+    };
+
+    const resetTimeout = () => {
+      clearTimer();
+      if (timeoutMs > 0 && !child.signal.aborted) {
+        timer = setTimeout(() => {
+          timedOut = true;
+          try { child.abort(); } catch (e) {}
+        }, timeoutMs);
+      }
+    };
+
+    const onParentAbort = () => {
+      clearTimer();
+      try { child.abort(); } catch (e) {}
+    };
+
+    if (parentSignal) {
+      if (parentSignal.aborted) {
+        onParentAbort();
+      } else {
+        parentSignal.addEventListener('abort', onParentAbort, { once: true });
+      }
+    }
+    if (!child.signal.aborted) {
+      resetTimeout();
+    }
+
+    return {
+      signal: child.signal,
+      resetTimeout,
+      didTimeout: () => timedOut,
+      cleanup: () => {
+        clearTimer();
+        if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+      }
+    };
+  }
+
   async function aiseFetchDriveMetadata(driveFileId, bearer, signal) {
+    if (signal && signal.aborted) {
+      return { ok: false, reason: 'ABORTED' };
+    }
     const metaUrl =
       `https://content.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}` +
       `?supportsAllDrives=true&fields=${encodeURIComponent('id,mimeType,name,fileExtension')}`;
-    const resp = await aiseOrigFetch(metaUrl, {
-      method: 'GET',
-      headers: { Authorization: bearer },
-      signal
-    });
-    if (resp.status === 401) {
-      return { ok: false, reason: 'AUTH_EXPIRED' };
-    }
-    if (!resp.ok) {
-      return { ok: false, reason: `HTTP_${resp.status}` };
-    }
-
-    let data = null;
+    const linked = aiseCreateLinkedAbortController(signal, DRIVE_META_TIMEOUT_MS);
     try {
-      data = await resp.json();
-    } catch (e) {
-      return { ok: false, reason: 'INVALID_METADATA_JSON' };
+      const resp = await aiseOrigFetch(metaUrl, {
+        method: 'GET',
+        headers: { Authorization: bearer },
+        signal: linked.signal
+      });
+      if (resp.status === 401) {
+        return { ok: false, reason: 'AUTH_EXPIRED' };
+      }
+      if (!resp.ok) {
+        const retryable = DRIVE_RETRYABLE_STATUSES.has(resp.status);
+        const retryAfterMs = retryable ? aiseParseRetryAfterMs(resp.headers.get('retry-after')) : 0;
+        return { ok: false, reason: `HTTP_${resp.status}`, retryable, retryAfterMs };
+      }
+
+      let data = null;
+      try {
+        data = await resp.json();
+      } catch (e) {
+        if (signal && signal.aborted) {
+          return { ok: false, reason: 'ABORTED' };
+        }
+        if (linked.didTimeout()) {
+          return { ok: false, reason: 'TIMEOUT', retryable: true, retryAfterMs: 0 };
+        }
+        return { ok: false, reason: 'INVALID_METADATA_JSON' };
+      }
+
+      if (!data || typeof data !== 'object' || Array.isArray(data) || data.error) {
+        return { ok: false, reason: 'INVALID_METADATA_RESPONSE' };
+      }
+
+      const resolvedId = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : driveFileId;
+      const name = typeof data.name === 'string' ? data.name.trim() : '';
+      const mimeType = typeof data.mimeType === 'string' ? data.mimeType.trim() : '';
+      const fileExtension = typeof data.fileExtension === 'string' ? data.fileExtension.trim() : '';
+
+      // Broadcast raw Drive metadata using the existing FROM_INTERCEPTOR contract
+      // so State caches the original MIME (not exported .docx/.xlsx/.pptx MIME)
+      if (name || mimeType) {
+        window.postMessage(
+          {
+            type: 'FROM_INTERCEPTOR',
+            apiKeyword: 'DRIVE_FILE_METADATA',
+            payload: { id: resolvedId, name, mimeType, fileExtension }
+          },
+          aiseGetTargetOrigin()
+        );
+      }
+
+      return { ok: true, name, mimeType, fileExtension };
+    } catch (err) {
+      if (signal && signal.aborted) {
+        return { ok: false, reason: 'ABORTED' };
+      }
+      if (linked.didTimeout()) {
+        return { ok: false, reason: 'TIMEOUT', retryable: true, retryAfterMs: 0 };
+      }
+      return { ok: false, reason: 'FETCH_ERROR', retryable: true, retryAfterMs: 0 };
+    } finally {
+      linked.cleanup();
     }
-
-    if (!data || typeof data !== 'object' || Array.isArray(data) || data.error) {
-      return { ok: false, reason: 'INVALID_METADATA_RESPONSE' };
-    }
-
-    const resolvedId = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : driveFileId;
-    const name = typeof data.name === 'string' ? data.name.trim() : '';
-    const mimeType = typeof data.mimeType === 'string' ? data.mimeType.trim() : '';
-    const fileExtension = typeof data.fileExtension === 'string' ? data.fileExtension.trim() : '';
-
-    // Broadcast raw Drive metadata using the existing FROM_INTERCEPTOR contract
-    // so State caches the original MIME (not exported .docx/.xlsx/.pptx MIME)
-    if (name || mimeType) {
-      window.postMessage(
-        {
-          type: 'FROM_INTERCEPTOR',
-          apiKeyword: 'DRIVE_FILE_METADATA',
-          payload: { id: resolvedId, name, mimeType, fileExtension }
-        },
-        aiseGetTargetOrigin()
-      );
-    }
-
-    return { ok: true, name, mimeType, fileExtension };
   }
 
   async function aiseFetchDriveBytes(driveFileId, mimeType, needsMetadata, maxBytes, signal) {
@@ -326,21 +454,34 @@
     }
 
     let cachedMeta = null;
+    let metaExhausted = false;
 
     const executeAttempt = async (activeBearer) => {
+      if (signal && signal.aborted) {
+        return { ok: false, reason: 'ABORTED' };
+      }
       let resolvedName = '';
       let resolvedMime = mimeType || 'application/octet-stream';
       let resolvedExt = '';
       let exportedExt = '';
 
       if (needsMetadata) {
-        if (!cachedMeta) {
-          const metaRes = await aiseFetchDriveMetadata(driveFileId, activeBearer, signal);
-          if (!metaRes.ok && metaRes.reason === 'AUTH_EXPIRED') {
-            return metaRes;
-          }
-          if (metaRes.ok) {
-            cachedMeta = metaRes;
+        if (!cachedMeta && !metaExhausted) {
+          for (let metaAttempt = 0; metaAttempt <= DRIVE_MAX_TRANSIENT_RETRIES; metaAttempt++) {
+            const metaRes = await aiseFetchDriveMetadata(driveFileId, activeBearer, signal);
+            if (!metaRes.ok && (metaRes.reason === 'AUTH_EXPIRED' || metaRes.reason === 'ABORTED')) {
+              return metaRes;
+            }
+            if (metaRes.ok) {
+              cachedMeta = metaRes;
+              break;
+            }
+            if (metaRes.retryable && metaAttempt < DRIVE_MAX_TRANSIENT_RETRIES && !(signal && signal.aborted)) {
+              await aiseSleepWithSignal(aiseComputeRetryDelayMs(metaAttempt, metaRes.retryAfterMs), signal);
+              continue;
+            }
+            metaExhausted = true;
+            break;
           }
         }
         if (cachedMeta) {
@@ -350,6 +491,10 @@
             resolvedMime = cachedMeta.mimeType;
           }
         }
+      }
+
+      if (signal && signal.aborted) {
+        return { ok: false, reason: 'ABORTED' };
       }
 
       let url;
@@ -365,87 +510,126 @@
         url = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveFileId)}?alt=media&supportsAllDrives=true`;
       }
 
-      // Use native fetch reference to bypass our own fetch hook
-      const resp = await aiseOrigFetch(url, {
-        method: 'GET',
-        headers: { Authorization: activeBearer },
-        signal
-      });
+      const linked = aiseCreateLinkedAbortController(signal, DRIVE_IDLE_TIMEOUT_MS);
+      let reader = null;
+      try {
+        // Use native fetch reference to bypass our own fetch hook
+        const resp = await aiseOrigFetch(url, {
+          method: 'GET',
+          headers: { Authorization: activeBearer },
+          signal: linked.signal
+        });
 
-      if (resp.status === 401) {
-        return { ok: false, reason: 'AUTH_EXPIRED' };
-      }
-      if (!resp.ok) {
-        return { ok: false, reason: `HTTP_${resp.status}` };
-      }
+        if (resp.status === 401) {
+          return { ok: false, reason: 'AUTH_EXPIRED' };
+        }
+        if (!resp.ok) {
+          const retryable = DRIVE_RETRYABLE_STATUSES.has(resp.status);
+          const retryAfterMs = retryable ? aiseParseRetryAfterMs(resp.headers.get('retry-after')) : 0;
+          return { ok: false, reason: `HTTP_${resp.status}`, retryable, retryAfterMs };
+        }
 
-      const contentLength = Number(resp.headers.get('content-length') || 0);
-      if (contentLength > 0 && contentLength > maxBytes) {
-        return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
-      }
-
-      const headerMime = resp.headers.get('content-type');
-      if (headerMime && !headerMime.includes('octet-stream')) {
-        resolvedMime = headerMime.split(';')[0].trim();
-      }
-
-      if (!resp.body || typeof resp.body.getReader !== 'function') {
-        const fallbackBuf = await resp.arrayBuffer();
-        if (fallbackBuf.byteLength > maxBytes) {
+        const contentLength = Number(resp.headers.get('content-length') || 0);
+        if (contentLength > 0 && contentLength > maxBytes) {
           return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
         }
+
+        const headerMime = resp.headers.get('content-type');
+        if (headerMime && !headerMime.includes('octet-stream')) {
+          resolvedMime = headerMime.split(';')[0].trim();
+        }
+
+        if (!resp.body || typeof resp.body.getReader !== 'function') {
+          linked.resetTimeout();
+          const fallbackBuf = await resp.arrayBuffer();
+          if (fallbackBuf.byteLength > maxBytes) {
+            return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
+          }
+          return {
+            ok: true,
+            bytes: new Uint8Array(fallbackBuf),
+            mimeType: resolvedMime,
+            resolvedName,
+            resolvedExt,
+            exportedExt
+          };
+        }
+
+        reader = resp.body.getReader();
+        const chunks = [];
+        let total = 0;
+
+        while (true) {
+          linked.resetTimeout();
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (!value) continue;
+          total += value.byteLength;
+          if (total > maxBytes) {
+            reader.cancel().catch(() => {});
+            return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
+          }
+          chunks.push(value);
+        }
+
+        const merged = new Uint8Array(total);
+        let pos = 0;
+        for (let i = 0; i < chunks.length; i++) {
+          merged.set(chunks[i], pos);
+          pos += chunks[i].byteLength;
+        }
+
         return {
           ok: true,
-          bytes: new Uint8Array(fallbackBuf),
+          bytes: merged,
           mimeType: resolvedMime,
           resolvedName,
           resolvedExt,
           exportedExt
         };
-      }
-
-      const reader = resp.body.getReader();
-      const chunks = [];
-      let total = 0;
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (!value) continue;
-        total += value.byteLength;
-        if (total > maxBytes) {
-          reader.cancel().catch(() => {});
-          return { ok: false, reason: 'EXCEEDS_MAX_SIZE' };
+      } catch (err) {
+        if (reader) {
+          try { reader.cancel().catch(() => {}); } catch (e) {}
         }
-        chunks.push(value);
+        if (signal && signal.aborted) {
+          return { ok: false, reason: 'ABORTED' };
+        }
+        if (linked.didTimeout()) {
+          return { ok: false, reason: 'TIMEOUT', retryable: true, retryAfterMs: 0 };
+        }
+        return { ok: false, reason: 'FETCH_ERROR', retryable: true, retryAfterMs: 0 };
+      } finally {
+        linked.cleanup();
       }
-
-      const merged = new Uint8Array(total);
-      let pos = 0;
-      for (let i = 0; i < chunks.length; i++) {
-        merged.set(chunks[i], pos);
-        pos += chunks[i].byteLength;
-      }
-
-      return {
-        ok: true,
-        bytes: merged,
-        mimeType: resolvedMime,
-        resolvedName,
-        resolvedExt,
-        exportedExt
-      };
     };
 
-    let result = await executeAttempt(bearer);
-    if (!result.ok && result.reason === 'AUTH_EXPIRED') {
+    const executeWithTransientRetries = async (activeBearer) => {
+      let lastResult = null;
+      for (let attempt = 0; attempt <= DRIVE_MAX_TRANSIENT_RETRIES; attempt++) {
+        lastResult = await executeAttempt(activeBearer);
+        if (lastResult.ok || !lastResult.retryable || (signal && signal.aborted)) {
+          return lastResult;
+        }
+        if (attempt < DRIVE_MAX_TRANSIENT_RETRIES) {
+          await aiseSleepWithSignal(aiseComputeRetryDelayMs(attempt, lastResult.retryAfterMs), signal);
+          if (signal && signal.aborted) {
+            return { ok: false, reason: 'ABORTED' };
+          }
+        }
+      }
+      return lastResult;
+    };
+
+    let result = await executeWithTransientRetries(bearer);
+    if (!result.ok && result.reason === 'AUTH_EXPIRED' && !(signal && signal.aborted)) {
       const expiredBearer = bearer;
       if (aiseDriveBearer === expiredBearer) {
         aiseDriveBearer = '';
       }
       const refreshed = aiseResolveDriveBearer({ forceRefresh: true, expiredBearer });
       if (refreshed) {
-        result = await executeAttempt(refreshed);
+        metaExhausted = false;
+        result = await executeWithTransientRetries(refreshed);
       }
     }
     return result;
