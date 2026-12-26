@@ -20,7 +20,6 @@
   --accent: #0b57d0;
   --accent-soft: #e8f0fe;
   --warn-bar: #d97706;
-  --warn-soft: rgba(217, 119, 6, 0.08);
   --shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.1), 0 1px 3px rgba(15, 23, 42, 0.06);
   --toast-bg: rgba(255, 255, 255, 0.96);
   --toast-text: #1f1f1f;
@@ -45,7 +44,6 @@
     --accent: #a8c7fa;
     --accent-soft: rgba(168, 199, 250, 0.14);
     --warn-bar: #fdd663;
-    --warn-soft: rgba(253, 214, 99, 0.1);
     --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
     --toast-bg: rgba(36, 37, 40, 0.96);
     --toast-text: #e3e3e3;
@@ -75,7 +73,6 @@
   --accent: #a8c7fa;
   --accent-soft: rgba(168, 199, 250, 0.14);
   --warn-bar: #fdd663;
-  --warn-soft: rgba(253, 214, 99, 0.1);
   --shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.35);
   --toast-bg: rgba(36, 37, 40, 0.96);
   --toast-text: #e3e3e3;
@@ -235,8 +232,6 @@ body {
 .theme-btn:focus-visible,
 .lang-option:focus-visible,
 .toc-link:focus-visible,
-.banner-jump-btn:focus-visible,
-.banner-close-btn:focus-visible,
 .doc-details > summary:focus-visible,
 .faq-item > summary:focus-visible,
 .footer-email-link:focus-visible,
@@ -354,87 +349,6 @@ body {
   max-width: 980px;
   margin: 0 auto;
   padding: 32px 24px 64px;
-}
-
-/* Contextual ?reason=... 1-line Banner */
-.reason-banner {
-  margin-bottom: 24px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background-color: var(--warn-soft);
-  border: 1px solid var(--border-hairline);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--text-primary);
-}
-
-.reason-banner[hidden] {
-  display: none;
-}
-
-.reason-banner-body {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-}
-
-.reason-banner-icon {
-  color: var(--warn-bar);
-  flex-shrink: 0;
-  display: block;
-}
-
-.reason-banner-text {
-  min-width: 0;
-}
-
-.reason-banner-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.banner-jump-btn {
-  height: 26px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 999px;
-  background-color: var(--accent-soft);
-  color: var(--accent);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.banner-jump-btn:hover {
-  filter: brightness(0.96);
-}
-
-.banner-close-btn {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--text-muted);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.banner-close-btn:hover {
-  background-color: var(--bg-hover);
-  color: var(--text-primary);
 }
 
 /* Two-Column Grid */

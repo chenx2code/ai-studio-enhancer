@@ -10,7 +10,6 @@
   let exportProgressCardEl = null;
   let hoveredProgressBtnId = null;
   let resizeListenerBound = false;
-  let toastTimer = null;
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -422,26 +421,20 @@
     }
   }
 
-  // Show a non-blocking toast notification using textContent only
+  // Show a non-blocking frosted-glass toast via shared Utils.showActionToast
   function showExportToast(message, isWarning = false) {
-    if (!message || typeof document === 'undefined' || !document.body) return;
-    let toast = document.getElementById('aise-export-toast');
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.id = 'aise-export-toast';
-      toast.setAttribute('role', 'status');
-      toast.setAttribute('aria-live', 'polite');
-      document.body.appendChild(toast);
+    if (!message) return;
+    const Utils = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Utils;
+    if (Utils && typeof Utils.showActionToast === 'function') {
+      Utils.showActionToast({
+        id: 'aise-export-toast',
+        tone: isWarning ? 'warning' : 'success',
+        accent: 'zip',
+        iconName: isWarning ? 'warningTriangle' : 'check',
+        message,
+        durationMs: 6000
+      });
     }
-    toast.textContent = message;
-    toast.classList.toggle('is-warning', Boolean(isWarning));
-    toast.classList.add('is-visible');
-
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('is-visible');
-      toastTimer = null;
-    }, 4500);
   }
 
   function isRetryableDownloadReason(reasonKey) {
@@ -794,15 +787,9 @@
       durationMs = 6000;
     }
 
-    const Obsidian = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Obsidian;
-    if (Obsidian && typeof Obsidian.showActionToast === 'function') {
-      if (typeof Obsidian.hideActionToast === 'function') {
-        Obsidian.hideActionToast('aise-obsidian-saved-toast', true);
-        Obsidian.hideActionToast('aise-obsidian-fallback-toast', true);
-        Obsidian.hideActionToast('aise-obsidian-unsupported-toast', true);
-        Obsidian.hideActionToast('aise-no-data-toast', true);
-      }
-      Obsidian.showActionToast({
+    const Utils = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Utils;
+    if (Utils && typeof Utils.showActionToast === 'function') {
+      Utils.showActionToast({
         id: 'aise-export-warning-toast',
         tone: 'warning',
         accent: isObsidianAccent ? 'obsidian' : 'zip',
@@ -813,10 +800,7 @@
         actions,
         durationMs
       });
-      return;
     }
-
-    showExportToast(message, true);
   }
 
   /**
@@ -905,10 +889,11 @@
       }
     }
     hideExportProgressCard({ clearState: true, target: 'markdown' });
-    const Obsidian = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Obsidian;
-    if (Obsidian && typeof Obsidian.hideActionToast === 'function') {
-      Obsidian.hideActionToast('aise-export-warning-toast', true);
-      Obsidian.hideActionToast('aise-no-data-toast', true);
+    const Utils = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Utils;
+    if (Utils && typeof Utils.hideActionToast === 'function') {
+      Utils.hideActionToast('aise-export-warning-toast', true);
+      Utils.hideActionToast('aise-no-data-toast', true);
+      Utils.hideActionToast('aise-export-toast', true);
     }
     setExportButtonState('idle');
     return hadActive;
@@ -964,10 +949,33 @@
       if (Obsidian && typeof Obsidian.showNoDataToast === 'function') {
         Obsidian.showNoDataToast('zip');
       } else {
-        showExportToast(
-          getLocaleMessage('errorNoDataSource', 'Failed to get conversation data source!'),
-          true
-        );
+        const Utils = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Utils;
+        if (Utils && typeof Utils.showActionToast === 'function') {
+          Utils.showActionToast({
+            id: 'aise-no-data-toast',
+            tone: 'warning',
+            accent: 'zip',
+            iconName: 'warningTriangle',
+            message: getLocaleMessage('noDataToastTitle', 'No conversation content to export'),
+            subMessage: getLocaleMessage(
+              'noDataToastSub',
+              'Send a message first, or refresh once the chat finishes loading.'
+            ),
+            durationMs: 6000,
+            actions: [
+              {
+                label: getLocaleMessage('exportWarnRefreshBtn', 'Refresh'),
+                variant: 'primary',
+                onClick: (dismiss) => {
+                  dismiss();
+                  if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+                    window.location.reload();
+                  }
+                }
+              }
+            ]
+          });
+        }
       }
       return;
     }
