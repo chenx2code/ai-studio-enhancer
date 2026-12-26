@@ -303,7 +303,6 @@
   let exportSeq = 0;
   let exportEpoch = 0;
   let successResetTimer = null;
-  const actionToasts = new Map();
 
   // Read a localized string from chrome.i18n first, falling back to the provided template
   function getLocaleMsg(key, substitutions, fallback) {
@@ -1234,293 +1233,26 @@
     }
   }
 
-  // Dismiss an active action toast cleanly
+  // Dismiss an active action toast cleanly (delegated to shared Utils.hideActionToast)
   function hideActionToast(id = 'aise-obsidian-action-toast', immediate = false) {
-    const existingEntry = actionToasts.get(id);
-    if (existingEntry && existingEntry.timer) {
-      clearTimeout(existingEntry.timer);
+    if (Utils && typeof Utils.hideActionToast === 'function') {
+      Utils.hideActionToast(id, immediate);
     }
-    actionToasts.delete(id);
-    const el = document.getElementById(id);
-    if (!el || !el.parentNode) return;
-    if (immediate) {
-      el.parentNode.removeChild(el);
-      return;
-    }
-    el.classList.add('is-closing');
-    setTimeout(() => {
-      if (el.parentNode) {
-        el.parentNode.removeChild(el);
-      }
-    }, 180);
   }
 
-  // Show a non-blocking high-z-index action toast above overlays and modals
+  // Show a non-blocking high-z-index action toast (delegated to shared Utils.showActionToast)
   function showActionToast(options = {}) {
-    const {
-      id = 'aise-obsidian-action-toast',
-      tone = 'neutral',
-      accent = 'obsidian',
-      layout = 'default',
-      iconName = '',
-      message = '',
-      subMessage = '',
-      linkText = '',
-      onLinkClick = null,
-      leftAction = null,
-      actions = [],
-      durationMs = 0
-    } = options;
-    if (!document.body || !message) return null;
-
-    const strings = getStrings();
-    const prevEntry = actionToasts.get(id);
-    if (prevEntry && prevEntry.timer) {
-      clearTimeout(prevEntry.timer);
-    }
-    const prevEl = document.getElementById(id);
-    if (prevEl && prevEl.parentNode) {
-      prevEl.parentNode.removeChild(prevEl);
-    }
-
-    const normalizedActions = Array.isArray(actions) ? actions : [];
-    const hasLinkClick = Boolean(linkText && typeof onLinkClick === 'function');
-    const hasLeftAction = Boolean(leftAction && leftAction.label && typeof leftAction.onClick === 'function');
-    const isCompactCard = layout === 'compact';
-    const isCapsule = !isCompactCard && !subMessage && !hasLinkClick && !hasLeftAction && normalizedActions.length <= 1;
-
-    const iconEl = iconName
-      ? createEl(
-          'span',
-          { className: 'aise-action-toast-icon', attrs: { 'aria-hidden': 'true' } },
-          createSvgIcon(iconName, { width: '16', height: '16' })
-        )
-      : null;
-
-    const closeBtn = createEl(
-      'button',
-      {
-        className: 'aise-action-toast-close',
-        attrs: {
-          type: 'button',
-          title: strings.closeTitle,
-          'aria-label': strings.closeTitle
-        }
-      },
-      createSvgIcon('close', { width: '13', height: '13' })
-    );
-    closeBtn.addEventListener('click', () => hideActionToast(id));
-
-    const toastClasses = ['aise-action-toast', `is-tone-${tone}`];
-    if (accent === 'zip') {
-      toastClasses.push('is-accent-zip');
-    }
-    const rootChildren = [];
-
-    if (isCompactCard) {
-      toastClasses.push('is-compact-card');
-      if (iconEl) rootChildren.push(iconEl);
-      const compactBodyChildren = [
-        createEl('div', { className: 'aise-action-toast-title', text: message })
-      ];
-      if (subMessage) {
-        compactBodyChildren.push(
-          createEl('div', {
-            className: 'aise-action-toast-sub',
-            text: subMessage,
-            attrs: { title: subMessage }
-          })
-        );
-      }
-      rootChildren.push(createEl('div', { className: 'aise-action-toast-body' }, compactBodyChildren));
-      const rightChildren = [];
-      normalizedActions.forEach((act) => {
-        const btnClass =
-          act.variant === 'primary'
-            ? 'aise-action-toast-btn is-primary'
-            : act.variant === 'outlined'
-              ? 'aise-action-toast-btn is-outlined'
-              : 'aise-action-toast-btn is-secondary';
-        const btn = createEl('button', {
-          className: btnClass,
-          text: act.label || '',
-          attrs: { type: 'button' }
-        });
-        btn.addEventListener('click', () => {
-          if (typeof act.onClick === 'function') {
-            act.onClick(() => hideActionToast(id));
-          } else {
-            hideActionToast(id);
-          }
-        });
-        rightChildren.push(btn);
-      });
-      rightChildren.push(closeBtn);
-      rootChildren.push(createEl('div', { className: 'aise-action-toast-right' }, rightChildren));
-    } else if (isCapsule) {
-      toastClasses.push('is-capsule');
-      if (normalizedActions.length === 1) {
-        toastClasses.push('has-action');
-      }
-      if (iconEl) rootChildren.push(iconEl);
-      rootChildren.push(
-        createEl('span', {
-          className: 'aise-action-toast-title',
-          text: message,
-          attrs: { title: message }
-        })
-      );
-      if (normalizedActions.length === 1) {
-        const act = normalizedActions[0];
-        rootChildren.push(
-          createEl('span', {
-            className: 'aise-action-toast-sep',
-            attrs: { 'aria-hidden': 'true' }
-          })
-        );
-        const capsuleBtn = createEl('button', {
-          className: 'aise-action-toast-capsule-btn',
-          text: act.label || '',
-          attrs: { type: 'button' }
-        });
-        capsuleBtn.addEventListener('click', () => {
-          if (typeof act.onClick === 'function') {
-            act.onClick(() => hideActionToast(id));
-          } else {
-            hideActionToast(id);
-          }
-        });
-        rootChildren.push(capsuleBtn);
-      }
-      rootChildren.push(closeBtn);
-    } else {
-      const bodyChildren = [
-        createEl('div', { className: 'aise-action-toast-title', text: message })
-      ];
-      if (subMessage) {
-        bodyChildren.push(createEl('div', { className: 'aise-action-toast-sub', text: subMessage }));
-      }
-      rootChildren.push(
-        createEl('div', { className: 'aise-action-toast-top' }, [
-          iconEl,
-          createEl('div', { className: 'aise-action-toast-body' }, bodyChildren),
-          closeBtn
-        ])
-      );
-
-      if (hasLinkClick || hasLeftAction || normalizedActions.length > 0) {
-        const footerChildren = [];
-        if (hasLeftAction) {
-          const leftVariantClass =
-            leftAction.variant === 'primary'
-              ? 'is-primary'
-              : leftAction.variant === 'secondary'
-                ? 'is-secondary'
-                : 'is-outlined';
-          const leftBtn = createEl('button', {
-            className: `aise-action-toast-btn ${leftVariantClass}`,
-            text: leftAction.label,
-            attrs: { type: 'button' }
-          });
-          leftBtn.addEventListener('click', () => {
-            leftAction.onClick(() => hideActionToast(id));
-          });
-          footerChildren.push(leftBtn);
-        } else if (hasLinkClick) {
-          const linkBtn = createEl(
-            'button',
-            {
-              className: 'aise-action-toast-link',
-              attrs: { type: 'button' }
-            },
-            [
-              createEl('span', { text: linkText }),
-              createSvgIcon('externalLink', { width: '11', height: '11' })
-            ]
-          );
-          linkBtn.addEventListener('click', () => onLinkClick());
-          footerChildren.push(linkBtn);
-        } else {
-          footerChildren.push(createEl('span'));
-        }
-
-        if (normalizedActions.length > 0) {
-          const actionButtons = normalizedActions.map((act) => {
-            const btnClass =
-              act.variant === 'primary'
-                ? 'aise-action-toast-btn is-primary'
-                : act.variant === 'outlined'
-                  ? 'aise-action-toast-btn is-outlined'
-                  : 'aise-action-toast-btn is-secondary';
-            const btn = createEl('button', {
-              className: btnClass,
-              text: act.label || '',
-              attrs: { type: 'button' }
-            });
-            btn.addEventListener('click', () => {
-              if (typeof act.onClick === 'function') {
-                act.onClick(() => hideActionToast(id));
-              } else {
-                hideActionToast(id);
-              }
-            });
-            return btn;
-          });
-          footerChildren.push(createEl('div', { className: 'aise-action-toast-actions' }, actionButtons));
-        }
-
-        rootChildren.push(createEl('div', { className: 'aise-action-toast-footer' }, footerChildren));
-      }
-    }
-
-    const toastEl = createEl(
-      'div',
-      {
-        id,
-        className: toastClasses.join(' '),
-        attrs: { role: 'status', 'aria-live': 'polite' }
-      },
-      rootChildren
-    );
-
-    const entry = { timer: null };
-    const clearTimer = () => {
-      if (entry.timer) {
-        clearTimeout(entry.timer);
-        entry.timer = null;
-      }
-    };
-    const startTimer = () => {
-      clearTimer();
-      if (durationMs > 0) {
-        entry.timer = setTimeout(() => {
-          hideActionToast(id);
-        }, durationMs);
-      }
-    };
-
-    if (durationMs > 0) {
-      toastEl.addEventListener('mouseenter', clearTimer);
-      toastEl.addEventListener('mouseleave', startTimer);
-      toastEl.addEventListener('focusin', clearTimer);
-      toastEl.addEventListener('focusout', (e) => {
-        if (!toastEl.contains(e.relatedTarget)) {
-          startTimer();
-        }
+    if (Utils && typeof Utils.showActionToast === 'function') {
+      const strings = getStrings();
+      return Utils.showActionToast({
+        closeLabel: strings.closeTitle,
+        ...options
       });
     }
-
-    actionToasts.set(id, entry);
-    document.body.appendChild(toastEl);
-    startTimer();
-    return toastEl;
+    return null;
   }
 
   function showObsidianSavedToast({ pathLabel = '', isUpdate = false, onOpen } = {}) {
-    hideActionToast('aise-obsidian-fallback-toast', true);
-    hideActionToast('aise-obsidian-unsupported-toast', true);
-    hideActionToast('aise-export-warning-toast', true);
-    hideActionToast('aise-no-data-toast', true);
     const strings = getStrings();
     return showActionToast({
       id: 'aise-obsidian-saved-toast',
@@ -1548,10 +1280,6 @@
   }
 
   function showObsidianFallbackToast({ reason = 'unknown', onRetry, onZipOnce, onAlwaysZip } = {}) {
-    hideActionToast('aise-obsidian-saved-toast', true);
-    hideActionToast('aise-obsidian-unsupported-toast', true);
-    hideActionToast('aise-export-warning-toast', true);
-    hideActionToast('aise-no-data-toast', true);
     const strings = getStrings();
     const reasonMap = {
       unsupported: strings.obsidianFallbackReasonUnsupported,
@@ -1634,10 +1362,6 @@
   }
 
   function showNoDataToast(accent = 'obsidian') {
-    hideActionToast('aise-obsidian-saved-toast', true);
-    hideActionToast('aise-obsidian-fallback-toast', true);
-    hideActionToast('aise-obsidian-unsupported-toast', true);
-    hideActionToast('aise-export-warning-toast', true);
     const strings = getStrings();
     return showActionToast({
       id: 'aise-no-data-toast',
@@ -1663,10 +1387,6 @@
   }
 
   function showObsidianUnsupportedZipToast() {
-    hideActionToast('aise-obsidian-saved-toast', true);
-    hideActionToast('aise-obsidian-fallback-toast', true);
-    hideActionToast('aise-export-warning-toast', true);
-    hideActionToast('aise-no-data-toast', true);
     const strings = getStrings();
     return showActionToast({
       id: 'aise-obsidian-unsupported-toast',
@@ -1946,6 +1666,7 @@
       }
 
       const missingDirectHandle = isBundle && !isZip && (!stagedHandle || permState === 'denied');
+      vaultBox.classList.toggle('is-needs-vault', missingDirectHandle);
       confirmBtn.disabled = isBusy || missingDirectHandle;
       altActionBtn.disabled = isBusy || missingDirectHandle;
       updateFooterButtons();
@@ -2464,6 +2185,7 @@
       activeModalCloser();
     }
     hideActionToast('aise-obsidian-fallback-toast', true);
+    hideActionToast('aise-obsidian-unsupported-toast', true);
     hideActionToast('aise-export-warning-toast', true);
     hideActionToast('aise-no-data-toast', true);
     const hadActive = Boolean(activeExport);

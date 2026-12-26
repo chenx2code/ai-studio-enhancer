@@ -209,16 +209,6 @@
       copyEmailAria: 'Copy email address',
       copyToastText: 'Copied: cx2dev@outlook.com',
       feedbackLabel: 'Still stuck? Contact',
-      bannerJumpLabel: 'Jump to fix',
-      bannerCloseAria: 'Dismiss notice',
-      reasonNotices: {
-        unsupported: 'This browser does not support writing directly to a local Vault folder — use Obsidian ZIP instead.',
-        security: 'Browser security policy blocked access to the selected folder.',
-        abort: 'No Vault folder was selected (protected folders like iCloud may be unavailable).',
-        not_found: 'The previously bound Vault folder was moved or deleted.',
-        not_allowed: 'Permission to write to the bound Vault folder was denied.',
-        unknown: 'Saving directly to your Obsidian Vault encountered an unexpected error.'
-      },
       heroTitle: 'Obsidian Export Guide',
       heroSubtitle:
         'Save Google AI Studio conversations — including images, audio, video, and attached files — directly from your browser into a local Obsidian Vault.',
@@ -379,16 +369,6 @@
       copyEmailAria: '复制邮箱地址',
       copyToastText: '已复制：cx2dev@outlook.com',
       feedbackLabel: '问题未解决？联系',
-      bannerJumpLabel: '定位到排查项',
-      bannerCloseAria: '关闭提示',
-      reasonNotices: {
-        unsupported: '当前浏览器不支持直接写入本地仓库文件夹，请改用 Obsidian ZIP 导出。',
-        security: '当前目录受浏览器安全策略限制，无法直接写入。',
-        abort: '未选择仓库目录（如使用 iCloud 等受限目录可能无法直接选中）。',
-        not_found: '之前绑定的 Obsidian 仓库文件夹已被移动或删除。',
-        not_allowed: '浏览器未授予该仓库文件夹的写入权限。',
-        unknown: '直接写入 Obsidian 仓库时发生异常，可改用 Obsidian ZIP 完成导出。'
-      },
       heroTitle: 'Obsidian 导出指南',
       heroSubtitle:
         '将 Google AI Studio 对话（含图片、音视频与文件附件）在浏览器本地保存到 Obsidian Vault。',
@@ -549,16 +529,6 @@
       copyEmailAria: '複製電子郵件地址',
       copyToastText: '已複製：cx2dev@outlook.com',
       feedbackLabel: '問題未解決？聯繫',
-      bannerJumpLabel: '定位到排查項目',
-      bannerCloseAria: '關閉提示',
-      reasonNotices: {
-        unsupported: '目前瀏覽器不支援直接寫入本機保管庫資料夾，請改用 Obsidian ZIP 匯出。',
-        security: '目前資料夾受瀏覽器安全原則限制，無法直接寫入。',
-        abort: '未選擇保管庫資料夾（如使用 iCloud 等受限目錄可能無法直接選取）。',
-        not_found: '先前綁定的 Obsidian 保管庫資料夾已被移動或刪除。',
-        not_allowed: '瀏覽器未授予此保管庫資料夾的寫入權限。',
-        unknown: '直接寫入 Obsidian 保管庫時發生異常，可改用 Obsidian ZIP 完成匯出。'
-      },
       heroTitle: 'Obsidian 匯出指南',
       heroSubtitle:
         '將 Google AI Studio 對話（含圖片、音訊、影片與檔案附件）在瀏覽器本機儲存至 Obsidian 保管庫。',
@@ -719,16 +689,6 @@
       copyEmailAria: 'メールアドレスをコピー',
       copyToastText: 'コピーしました: cx2dev@outlook.com',
       feedbackLabel: '解決しない場合はお問い合わせ',
-      bannerJumpLabel: '対処法へ移動',
-      bannerCloseAria: '通知を閉じる',
-      reasonNotices: {
-        unsupported: 'このブラウザはローカル保管庫フォルダへの直接書き込みに対応していません。Obsidian ZIP をご利用ください。',
-        security: 'ブラウザのセキュリティ制限により、選択したフォルダへのアクセスがブロックされました。',
-        abort: '保管庫フォルダが選択されませんでした（iCloud などの制限領域は選択できない場合があります）。',
-        not_found: '紐付け済みの Obsidian 保管庫フォルダが移動または削除されました。',
-        not_allowed: '保管庫フォルダへの書き込み権限が拒否されました。',
-        unknown: 'Obsidian 保管庫への直接保存中に予期しないエラーが発生しました。'
-      },
       heroTitle: 'Obsidian エクスポートガイド',
       heroSubtitle:
         'Google AI Studio の会話（画像・音声・動画・添付ファイルを含む）をブラウザからローカルの Obsidian 保管庫へ保存します。',
@@ -889,16 +849,6 @@
       copyEmailAria: '이메일 주소 복사',
       copyToastText: '복사됨: cx2dev@outlook.com',
       feedbackLabel: '해결되지 않았나요? 문의',
-      bannerJumpLabel: '해결 방법으로 이동',
-      bannerCloseAria: '알림 닫기',
-      reasonNotices: {
-        unsupported: '이 브라우저는 로컬 보관함 폴더 직접 쓰기를 지원하지 않습니다. Obsidian ZIP을 사용해 주세요.',
-        security: '브라우저 보안 정책으로 인해 선택한 폴더 접근이 차단되었습니다.',
-        abort: '보관함 폴더를 선택하지 않았습니다(iCloud 등 제한된 폴더는 선택할 수 없을 수 있습니다).',
-        not_found: '이전에 연결된 Obsidian 보관함 폴더가 이동되었거나 삭제되었습니다.',
-        not_allowed: '연결된 보관함 폴더에 대한 쓰기 권한이 거부되었습니다.',
-        unknown: 'Obsidian 보관함에 직접 저장하는 중 예기치 않은 오류가 발생했습니다.'
-      },
       heroTitle: 'Obsidian 내보내기 가이드',
       heroSubtitle:
         'Google AI Studio 대화(이미지, 오디오, 동영상 및 첨부 파일 포함)를 브라우저에서 로컬 Obsidian 보관함으로 안전하게 저장하세요.',
@@ -1060,7 +1010,6 @@
   let lastTriggerWasKeyboard = false;
   let toastTimer = null;
   let highlightTimer = null;
-  let bannerDismissed = false;
   const openFaqIds = new Set();
 
   function getInitialReasonAndTarget() {
@@ -1256,84 +1205,6 @@
     );
   }
 
-  function renderReasonBanner(strings) {
-    const banner = document.getElementById('reasonBanner');
-    if (!banner) return;
-    if (!initialRoute.reason || bannerDismissed) {
-      banner.hidden = true;
-      banner.replaceChildren();
-      return;
-    }
-
-    const noticeText = strings.reasonNotices[initialRoute.reason] || strings.reasonNotices.unknown;
-    const warnIcon = createSvg(
-      {
-        class: 'reason-banner-icon',
-        viewBox: '0 0 24 24',
-        width: '16',
-        height: '16',
-        fill: 'none',
-        stroke: 'currentColor',
-        'stroke-width': '1.9',
-        'stroke-linecap': 'round',
-        'stroke-linejoin': 'round',
-        'aria-hidden': 'true'
-      },
-      [
-        { d: 'M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z' },
-        { d: 'M12 9v4' },
-        { d: 'M12 17h.01' }
-      ]
-    );
-
-    const jumpBtn = createEl('button', {
-      className: 'banner-jump-btn',
-      text: strings.bannerJumpLabel,
-      attrs: { type: 'button' }
-    });
-    jumpBtn.addEventListener('click', () => {
-      focusAndHighlightTarget(initialRoute.targetId, true);
-    });
-
-    const closeBtn = createEl(
-      'button',
-      {
-        className: 'banner-close-btn',
-        attrs: {
-          type: 'button',
-          'aria-label': strings.bannerCloseAria,
-          title: strings.bannerCloseAria
-        }
-      },
-      createSvg(
-        {
-          viewBox: '0 0 24 24',
-          width: '14',
-          height: '14',
-          fill: 'none',
-          stroke: 'currentColor',
-          'stroke-width': '2',
-          'stroke-linecap': 'round',
-          'aria-hidden': 'true'
-        },
-        [{ d: 'M18 6L6 18M6 6l12 12' }]
-      )
-    );
-    closeBtn.addEventListener('click', () => {
-      bannerDismissed = true;
-      banner.hidden = true;
-    });
-
-    banner.replaceChildren(
-      createEl('div', { className: 'reason-banner-body' }, [
-        warnIcon,
-        createEl('span', { className: 'reason-banner-text', text: noticeText })
-      ]),
-      createEl('div', { className: 'reason-banner-actions' }, [jumpBtn, closeBtn])
-    );
-    banner.hidden = false;
-  }
-
   function renderGuideContent() {
     const strings = getDocStrings(currentLang);
     document.documentElement.lang = LANG_META[currentLang].htmlLang;
@@ -1364,7 +1235,6 @@
     }
 
     renderLangMenuItems();
-    renderReasonBanner(strings);
 
     // Build TOC
     const tocNav = document.getElementById('docToc');
