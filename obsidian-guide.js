@@ -20,6 +20,7 @@
   };
 
   const REASON_TO_FAQ = {
+    unsupported: 'faq-unsupported',
     security: 'faq-icloud',
     abort: 'faq-icloud',
     not_found: 'faq-moved',
@@ -211,6 +212,7 @@
       bannerJumpLabel: 'Jump to fix',
       bannerCloseAria: 'Dismiss notice',
       reasonNotices: {
+        unsupported: 'This browser does not support writing directly to a local Vault folder — use Obsidian ZIP instead.',
         security: 'Browser security policy blocked access to the selected folder.',
         abort: 'No Vault folder was selected (protected folders like iCloud may be unavailable).',
         not_found: 'The previously bound Vault folder was moved or deleted.',
@@ -302,6 +304,14 @@
           heading: '5. Frequently asked questions & troubleshooting',
           faqs: [
             {
+              id: 'faq-unsupported',
+              q: 'Why does my browser not support saving directly to an Obsidian Vault?',
+              bullets: [
+                '**Requires the File System Access API**: Saving directly to a local folder relies on the browser\'s `showDirectoryPicker` API, which is supported in desktop Chromium browsers such as **Google Chrome** and **Microsoft Edge**, but is unavailable in browsers that omit or disable it (such as Firefox, Safari, or certain privacy-hardened browsers).',
+                '**How to export seamlessly**: Click **Download ZIP once** or **Always use ZIP** on the notice — extracting the Obsidian ZIP into your Vault folder gives the exact same Markdown note and attachment layout. If you want one-click direct writes, use desktop Chrome or Edge.'
+              ]
+            },
+            {
               id: 'faq-icloud',
               q: 'Why is my macOS iCloud Vault or Windows system folder blocked?',
               paragraphs: [
@@ -372,6 +382,7 @@
       bannerJumpLabel: '定位到排查项',
       bannerCloseAria: '关闭提示',
       reasonNotices: {
+        unsupported: '当前浏览器不支持直接写入本地仓库文件夹，请改用 Obsidian ZIP 导出。',
         security: '当前目录受浏览器安全策略限制，无法直接写入。',
         abort: '未选择仓库目录（如使用 iCloud 等受限目录可能无法直接选中）。',
         not_found: '之前绑定的 Obsidian 仓库文件夹已被移动或删除。',
@@ -463,6 +474,14 @@
           heading: '5. 常见问题与故障排查',
           faqs: [
             {
+              id: 'faq-unsupported',
+              q: '为什么当前浏览器不支持直接写入 Obsidian 仓库？',
+              bullets: [
+                '**依赖浏览器本地目录写入 API**：直接写入本地仓库需要浏览器提供 `showDirectoryPicker`（File System Access API），桌面版 **Google Chrome** 与 **Microsoft Edge** 原生支持；部分浏览器（如 Firefox、Safari，或禁用了该 API 的隐私浏览器）暂不支持。',
+                '**推荐做法**：直接在提示卡片中选择**本次下载 ZIP**或**以后默认用 ZIP**，解压到仓库目录即可获得完全相同的笔记与附件结构；如需一键直写仓库，可改用桌面版 Chrome 或 Edge。'
+              ]
+            },
+            {
               id: 'faq-icloud',
               q: '为什么 macOS iCloud 仓库或 Windows 系统目录无法直接写入？',
               paragraphs: [
@@ -533,6 +552,7 @@
       bannerJumpLabel: '定位到排查項目',
       bannerCloseAria: '關閉提示',
       reasonNotices: {
+        unsupported: '目前瀏覽器不支援直接寫入本機保管庫資料夾，請改用 Obsidian ZIP 匯出。',
         security: '目前資料夾受瀏覽器安全原則限制，無法直接寫入。',
         abort: '未選擇保管庫資料夾（如使用 iCloud 等受限目錄可能無法直接選取）。',
         not_found: '先前綁定的 Obsidian 保管庫資料夾已被移動或刪除。',
@@ -624,6 +644,14 @@
           heading: '5. 常見問題與故障排查',
           faqs: [
             {
+              id: 'faq-unsupported',
+              q: '為什麼目前瀏覽器不支援直接寫入 Obsidian 保管庫？',
+              bullets: [
+                '**依賴瀏覽器本機資料夾寫入 API**：直接寫入本機保管庫需要瀏覽器支援 `showDirectoryPicker`（File System Access API），桌面版 **Google Chrome** 與 **Microsoft Edge** 原生支援；部分瀏覽器（如 Firefox、Safari，或停用該 API 的隱私瀏覽器）暫不支援。',
+                '**建議做法**：直接在提示卡片點選**本次下載 ZIP**或**以後預設用 ZIP**，解壓縮至保管庫資料夾即可獲得完全相同的筆記與附件結構；如需一鍵直寫，可改用桌面版 Chrome 或 Edge。'
+              ]
+            },
+            {
               id: 'faq-icloud',
               q: '為何 macOS iCloud 保管庫或 Windows 系統目錄無法直接寫入？',
               paragraphs: [
@@ -694,6 +722,7 @@
       bannerJumpLabel: '対処法へ移動',
       bannerCloseAria: '通知を閉じる',
       reasonNotices: {
+        unsupported: 'このブラウザはローカル保管庫フォルダへの直接書き込みに対応していません。Obsidian ZIP をご利用ください。',
         security: 'ブラウザのセキュリティ制限により、選択したフォルダへのアクセスがブロックされました。',
         abort: '保管庫フォルダが選択されませんでした（iCloud などの制限領域は選択できない場合があります）。',
         not_found: '紐付け済みの Obsidian 保管庫フォルダが移動または削除されました。',
@@ -785,6 +814,14 @@
           heading: '5. よくある質問とトラブルシューティング',
           faqs: [
             {
+              id: 'faq-unsupported',
+              q: 'なぜ現在のブラウザは Obsidian 保管庫への直接保存に対応していないのですか？',
+              bullets: [
+                '**File System Access API が必要です**：ローカルフォルダへの直接保存にはブラウザの `showDirectoryPicker` API が必要です。デスクトップ版 **Google Chrome** や **Microsoft Edge** で利用できますが、Firefox・Safari や API を無効化したブラウザでは利用できません。',
+                '**おすすめの対処法**：通知カードの**今回のみ ZIP で保存**または**今後は常に ZIP を使用**を選択してください。Obsidian ZIP を保管庫フォルダに展開するだけで全く同じ構成になります。ワンクリック直接保存を使いたい場合はデスクトップ版 Chrome または Edge をご利用ください。'
+              ]
+            },
+            {
               id: 'faq-icloud',
               q: 'macOS の iCloud 保管庫や Windows のシステムフォルダに書き込めないのはなぜですか？',
               paragraphs: [
@@ -855,6 +892,7 @@
       bannerJumpLabel: '해결 방법으로 이동',
       bannerCloseAria: '알림 닫기',
       reasonNotices: {
+        unsupported: '이 브라우저는 로컬 보관함 폴더 직접 쓰기를 지원하지 않습니다. Obsidian ZIP을 사용해 주세요.',
         security: '브라우저 보안 정책으로 인해 선택한 폴더 접근이 차단되었습니다.',
         abort: '보관함 폴더를 선택하지 않았습니다(iCloud 등 제한된 폴더는 선택할 수 없을 수 있습니다).',
         not_found: '이전에 연결된 Obsidian 보관함 폴더가 이동되었거나 삭제되었습니다.',
@@ -945,6 +983,14 @@
           tocTitle: '문제 해결',
           heading: '5. 자주 묻는 질문 및 문제 해결',
           faqs: [
+            {
+              id: 'faq-unsupported',
+              q: '현재 브라우저에서 Obsidian 보관함 직접 저장이 지원되지 않는 이유는 무엇인가요?',
+              bullets: [
+                '**File System Access API 필요**: 로컬 폴더 직접 저장은 브라우저의 `showDirectoryPicker` API를 사용합니다. 데스크톱 **Google Chrome** 및 **Microsoft Edge**에서 지원되며, Firefox·Safari 또는 해당 API가 비활성화된 브라우저에서는 사용할 수 없습니다.',
+                '**권장 해결 방법**: 알림 카드에서 **이번만 ZIP 다운로드** 또는 **앞으로 항상 ZIP 사용**을 선택해 주세요. Obsidian ZIP 압축을 보관함 폴더에 풀면 동일한 노트와 첨부 파일 구조를 얻을 수 있습니다. 원클릭 직접 저장을 원하시면 데스크톱 Chrome 또는 Edge를 사용해 주세요.'
+              ]
+            },
             {
               id: 'faq-icloud',
               q: 'macOS iCloud 보관함이나 Windows 시스템 폴더에 직접 저장할 수 없는 이유는 무엇인가요?',
@@ -1084,7 +1130,23 @@
   function showToast(text) {
     const toast = document.getElementById('guideToast');
     if (!toast || !text) return;
-    toast.textContent = text;
+    while (toast.firstChild) toast.removeChild(toast.firstChild);
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'guide-toast-icon';
+    iconWrap.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('fill', 'currentColor');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', 'M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z');
+    svg.appendChild(path);
+    iconWrap.appendChild(svg);
+    const label = document.createElement('span');
+    label.textContent = text;
+    toast.appendChild(iconWrap);
+    toast.appendChild(label);
     toast.hidden = false;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {

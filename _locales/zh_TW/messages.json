@@ -483,7 +483,7 @@
     "description": "Markdown 筆記已寫入 Obsidian 保管庫但所有附件本機寫入失敗時的提示"
   },
   "obsidianFallbackRetry": {
-    "message": "重試",
+    "message": "重試匯出",
     "description": "Obsidian 未知寫入錯誤提示中用於重試匯出的主按鈕"
   },
   "obsidianFallbackZipOnce": {
@@ -521,5 +521,144 @@
   "feedbackCopyFailed": {
     "message": "複製失敗",
     "description": "複製意見回饋電子郵件失敗後的暫時提示文字。"
+  },
+  "exportWarnRefreshBtn": {
+    "message": "重新整理",
+    "description": "Drive 工作階段過期或未就緒時的重新整理按鈕"
+  },
+  "exportWarnRetryDownloadBtn": {
+    "message": "重試下載",
+    "description": "ZIP/Markdown 附件暫時失敗後的重試下載按鈕"
+  },
+  "exportWarnRetryExportBtn": {
+    "message": "重試匯出",
+    "description": "Obsidian 附件暫時失敗後的重試匯出按鈕"
+  },
+  "exportWarnDownloadZipBtn": {
+    "message": "下載 ZIP",
+    "description": "Obsidian 附件寫入失敗時的下載完整 ZIP 按鈕"
+  },
+  "exportWarnZipExpiredTitle": {
+    "message": "已儲存 Markdown，雲端附件未能下載",
+    "description": "Markdown 已儲存但 Drive 回傳 401 時的標題"
+  },
+  "exportWarnZipExpiredSub": {
+    "message": "Google Drive 登入已過期，重新整理頁面後再次下載即可包含附件。",
+    "description": "Markdown 已儲存但 Drive 回傳 401 時的副文案"
+  },
+  "exportWarnZipNotReadyTitle": {
+    "message": "已儲存 Markdown，雲端附件尚未就緒",
+    "description": "Markdown 已儲存但未擷取 Drive Token 時的標題"
+  },
+  "exportWarnZipNotReadySub": {
+    "message": "請先捲動查看對話中的附件，或重新整理頁面後再次下載。",
+    "description": "Markdown 已儲存但未擷取 Drive Token 時的副文案"
+  },
+  "exportWarnZipRetryTitle": {
+    "message": "已下載 ZIP，{n} 個附件下載失敗",
+    "description": "ZIP 已下載但有可重試網路失敗時的標題"
+  },
+  "exportWarnMdRetryTitle": {
+    "message": "已儲存 Markdown，{n} 個附件下載失敗",
+    "description": "僅儲存 Markdown 且有可重試網路失敗時的標題"
+  },
+  "exportWarnZipRetrySub": {
+    "message": "網路暫時不穩定，缺失項目已在內文標註，可重試下載。",
+    "description": "ZIP/Markdown 模式可重試下載失敗的副文案"
+  },
+  "exportWarnZipSkippedTitle": {
+    "message": "已下載 ZIP（{n} 個附件已略過）",
+    "description": "ZIP 已下載且僅有硬性限制略過時的標題"
+  },
+  "exportWarnMdSkippedTitle": {
+    "message": "已儲存 Markdown（{n} 個附件已略過）",
+    "description": "僅儲存 Markdown 且僅有硬性限制略過時的標題"
+  },
+  "exportWarnVaultExpiredTitle": {
+    "message": "筆記已儲存，雲端附件未能下載",
+    "description": "筆記已儲存至保管庫但 Drive 回傳 401 時的標題"
+  },
+  "exportWarnVaultExpiredSub": {
+    "message": "Google Drive 登入已過期，重新整理後重試匯出即可自動補齊附件。",
+    "description": "筆記已儲存至保管庫但 Drive 回傳 401 時的副文案"
+  },
+  "exportWarnVaultNotReadyTitle": {
+    "message": "筆記已儲存，雲端附件尚未就緒",
+    "description": "筆記已儲存至保管庫但未擷取 Drive Token 時的標題"
+  },
+  "exportWarnVaultNotReadySub": {
+    "message": "請先捲動查看對話中的附件，或重新整理後重試匯出以補齊附件。",
+    "description": "筆記已儲存至保管庫但未擷取 Drive Token 時的副文案"
+  },
+  "exportWarnVaultWriteTitle": {
+    "message": "筆記已儲存，{n} 個附件未能寫入保管庫",
+    "description": "筆記已儲存至保管庫但附件寫入本機失敗時的標題"
+  },
+  "exportWarnVaultWriteSub": {
+    "message": "目標資料夾可能正被佔用或受限，可重試匯出或改下載 ZIP。",
+    "description": "筆記已儲存至保管庫但附件寫入本機失敗時的副文案"
+  },
+  "exportWarnVaultRetryTitle": {
+    "message": "筆記已儲存，{n} 個附件下載失敗",
+    "description": "筆記已儲存至保管庫但有可重試下載失敗時的標題"
+  },
+  "exportWarnVaultRetrySub": {
+    "message": "網路暫時不穩定，缺失項目已在內文標註，重試匯出可自動補齊。",
+    "description": "筆記已儲存至保管庫但有可重試下載失敗時的副文案"
+  },
+  "exportWarnVaultSkippedTitle": {
+    "message": "已儲存至保管庫（{n} 個附件已略過）",
+    "description": "筆記已儲存至保管庫且僅有硬性限制略過時的標題"
+  },
+  "exportWarnReasonMaxSize": {
+    "message": "{n} 個檔案超出 80 MB 限制",
+    "description": "單檔超 80 MB 限制的原因片段"
+  },
+  "exportWarnReasonTotalLimit": {
+    "message": "{n} 個檔案超出 400 MB 打包上限",
+    "description": "總封裝超 400 MB 限制的原因片段"
+  },
+  "exportWarnReasonGoogleApp": {
+    "message": "{n} 個雲端文件暫不支援直接匯出",
+    "description": "不支援的 Google Workspace 檔案原因片段"
+  },
+  "exportWarnReasonInaccessible": {
+    "message": "{n} 個雲端檔案已刪除或無權限",
+    "description": "Drive 檔案 403/404 原因片段"
+  },
+  "exportWarnReasonOther": {
+    "message": "{n} 個附件無法下載",
+    "description": "其他不可重試略過的原因片段"
+  },
+  "exportWarnSkippedSubSuffix": {
+    "message": "{reasons}，已在內文中標註位置。",
+    "description": "不可重試略過原因拼接後的完整副文案"
+  },
+  "obsidianSavedTitle": {
+    "message": "筆記已儲存"
+  },
+  "obsidianUpdatedTitle": {
+    "message": "筆記已更新"
+  },
+  "noDataToastTitle": {
+    "message": "暫無可匯出的對話內容"
+  },
+  "noDataToastSub": {
+    "message": "請先傳送訊息，或等待頁面載入完成後重新整理重試。"
+  },
+  "obsidianFallbackReasonUnsupported": {
+    "message": "目前瀏覽器不支援直接寫入 Obsidian 保管庫"
+  },
+  "exportWarnObsidianUriExpiredTitle": {
+    "message": "已傳送至 Obsidian，雲端附件未能下載"
+  },
+  "exportWarnObsidianUriNotReadyTitle": {
+    "message": "已傳送至 Obsidian，雲端附件尚未就緒"
+  },
+  "exportWarnObsidianUriRetryTitle": {
+    "message": "已傳送至 Obsidian，{n} 個附件下載失敗"
+  },
+  "exportWarnObsidianUriSkippedTitle": {
+    "message": "已傳送至 Obsidian（{n} 個附件已略過）"
   }
 }

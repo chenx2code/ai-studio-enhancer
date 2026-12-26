@@ -483,7 +483,7 @@
     "description": "Markdown ノートは Obsidian Vault に保存されたが、すべての添付ファイルのローカル書き込みに失敗した際の通知"
   },
   "obsidianFallbackRetry": {
-    "message": "再試行",
+    "message": "エクスポートを再試行",
     "description": "Obsidian の不明な書き込みエラー通知でエクスポートを再試行するボタン"
   },
   "obsidianFallbackZipOnce": {
@@ -521,5 +521,144 @@
   "feedbackCopyFailed": {
     "message": "コピー失敗",
     "description": "フィードバックメールアドレスのコピーに失敗した際に一時表示するラベル。"
+  },
+  "exportWarnRefreshBtn": {
+    "message": "再読み込み",
+    "description": "Drive セッション期限切れまたは未準備時の再読み込みボタン"
+  },
+  "exportWarnRetryDownloadBtn": {
+    "message": "ダウンロード再試行",
+    "description": "ZIP/Markdown の一時的失敗後のダウンロード再試行ボタン"
+  },
+  "exportWarnRetryExportBtn": {
+    "message": "エクスポート再試行",
+    "description": "Obsidian の一時的失敗後のエクスポート再試行ボタン"
+  },
+  "exportWarnDownloadZipBtn": {
+    "message": "ZIP をダウンロード",
+    "description": "Obsidian Vault 書き込み失敗時の ZIP ダウンロードボタン"
+  },
+  "exportWarnZipExpiredTitle": {
+    "message": "Markdown を保存しました（Drive セッション期限切れ）",
+    "description": "Markdown 保存時に Drive 401 が発生した際のタイトル"
+  },
+  "exportWarnZipExpiredSub": {
+    "message": "ページを再読み込みして再度ダウンロードすると添付ファイルも含まれます。",
+    "description": "Markdown 保存時に Drive 401 が発生した際のサブテキスト"
+  },
+  "exportWarnZipNotReadyTitle": {
+    "message": "Markdown を保存しました（添付ファイル未準備）",
+    "description": "Markdown 保存時に Drive トークン未取得だった際のタイトル"
+  },
+  "exportWarnZipNotReadySub": {
+    "message": "会話内の添付ファイルまでスクロールするか再読み込みして、再度ダウンロードしてください。",
+    "description": "Markdown 保存時に Drive トークン未取得だった際のサブテキスト"
+  },
+  "exportWarnZipRetryTitle": {
+    "message": "ZIP をダウンロードしました（{n} 件の添付ファイルが失敗）",
+    "description": "ZIP ダウンロード時に再試行可能な失敗があった際のタイトル"
+  },
+  "exportWarnMdRetryTitle": {
+    "message": "Markdown を保存しました（{n} 件の添付ファイルが失敗）",
+    "description": "Markdown のみ保存時に再試行可能な失敗があった際のタイトル"
+  },
+  "exportWarnZipRetrySub": {
+    "message": "一時的なネットワークエラーが発生しました。不足分は本文に記録されています。",
+    "description": "ZIP/Markdown モードでの再試行可能な失敗のサブテキスト"
+  },
+  "exportWarnZipSkippedTitle": {
+    "message": "ZIP をダウンロードしました（{n} 件スキップ）",
+    "description": "ZIP ダウンロード時に再試行不要なスキップのみあった際のタイトル"
+  },
+  "exportWarnMdSkippedTitle": {
+    "message": "Markdown を保存しました（{n} 件スキップ）",
+    "description": "Markdown のみ保存時に再試行不要なスキップのみあった際のタイトル"
+  },
+  "exportWarnVaultExpiredTitle": {
+    "message": "ノートを保存しました（Drive セッション期限切れ）",
+    "description": "Vault 保存時に Drive 401 が発生した際のタイトル"
+  },
+  "exportWarnVaultExpiredSub": {
+    "message": "ページを再読み込みしてエクスポートを再試行すると、添付ファイルも自動で補完されます。",
+    "description": "Vault 保存時に Drive 401 が発生した際のサブテキスト"
+  },
+  "exportWarnVaultNotReadyTitle": {
+    "message": "ノートを保存しました（添付ファイル未準備）",
+    "description": "Vault 保存時に Drive トークン未取得だった際のタイトル"
+  },
+  "exportWarnVaultNotReadySub": {
+    "message": "添付ファイルまでスクロールするか再読み込みして、エクスポートを再試行してください。",
+    "description": "Vault 保存時に Drive トークン未取得だった際のサブテキスト"
+  },
+  "exportWarnVaultWriteTitle": {
+    "message": "ノートを保存しました（{n} 件の添付ファイルを書き込めませんでした）",
+    "description": "Vault 保存時にローカル添付ファイル書き込みが失敗した際のタイトル"
+  },
+  "exportWarnVaultWriteSub": {
+    "message": "フォルダが使用中または制限されている可能性があります。再試行するか ZIP をダウンロードしてください。",
+    "description": "Vault 保存時にローカル添付ファイル書き込みが失敗した際のサブテキスト"
+  },
+  "exportWarnVaultRetryTitle": {
+    "message": "ノートを保存しました（{n} 件の添付ファイルが失敗）",
+    "description": "Vault 保存時に再試行可能なダウンロード失敗があった際のタイトル"
+  },
+  "exportWarnVaultRetrySub": {
+    "message": "一時的なネットワークエラーが発生しました。再試行すると不足分を自動で補完します。",
+    "description": "Vault 保存時に再試行可能なダウンロード失敗があった際のサブテキスト"
+  },
+  "exportWarnVaultSkippedTitle": {
+    "message": "Vault に保存しました（{n} 件スキップ）",
+    "description": "Vault 保存時に再試行不要なスキップのみあった際のタイトル"
+  },
+  "exportWarnReasonMaxSize": {
+    "message": "{n} 件が 80 MB 上限を超過",
+    "description": "80 MB 上限超過の原因テキスト"
+  },
+  "exportWarnReasonTotalLimit": {
+    "message": "{n} 件が 400 MB 合計上限を超過",
+    "description": "400 MB 合計上限超過の原因テキスト"
+  },
+  "exportWarnReasonGoogleApp": {
+    "message": "{n} 件の非対応 Google Workspace ファイル",
+    "description": "非対応 Google Workspace ファイルの原因テキスト"
+  },
+  "exportWarnReasonInaccessible": {
+    "message": "{n} 件の削除済みまたはアクセス不可の Drive ファイル",
+    "description": "削除済み/権限なしファイルの原因テキスト"
+  },
+  "exportWarnReasonOther": {
+    "message": "{n} 件の添付ファイルを取得不可",
+    "description": "その他のスキップ原因テキスト"
+  },
+  "exportWarnSkippedSubSuffix": {
+    "message": "{reasons}。該当箇所は本文に記録されています。",
+    "description": "再試行不要スキップの結合サブテキスト"
+  },
+  "obsidianSavedTitle": {
+    "message": "ノートを保存しました"
+  },
+  "obsidianUpdatedTitle": {
+    "message": "ノートを更新しました"
+  },
+  "noDataToastTitle": {
+    "message": "エクスポートできる会話がありません"
+  },
+  "noDataToastSub": {
+    "message": "先にメッセージを送信するか、読み込み完了後にページを更新して再試行してください。"
+  },
+  "obsidianFallbackReasonUnsupported": {
+    "message": "このブラウザは Obsidian 保管庫への直接書き込みに対応していません"
+  },
+  "exportWarnObsidianUriExpiredTitle": {
+    "message": "Obsidian に送信しました（クラウド添付ファイルは未取得）"
+  },
+  "exportWarnObsidianUriNotReadyTitle": {
+    "message": "Obsidian に送信しました（クラウド添付ファイルは未読み込み）"
+  },
+  "exportWarnObsidianUriRetryTitle": {
+    "message": "Obsidian に送信しました（{n} 件の添付ファイルが失敗）"
+  },
+  "exportWarnObsidianUriSkippedTitle": {
+    "message": "Obsidian に送信しました（{n} 件スキップ）"
   }
 }

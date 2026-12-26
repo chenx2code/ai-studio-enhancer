@@ -444,53 +444,379 @@
     }, 4500);
   }
 
-  function notifySkipped(successCount, skippedTotal, reasonCounts) {
+  function isRetryableDownloadReason(reasonKey) {
+    if (!reasonKey) return false;
+    return (
+      reasonKey === 'FETCH_ERROR' ||
+      reasonKey === 'TIMEOUT' ||
+      reasonKey === 'HTTP_408' ||
+      reasonKey === 'HTTP_429' ||
+      /^HTTP_5\d\d$/.test(reasonKey)
+    );
+  }
+
+  function buildHardLimitReasonsSummary(counts) {
+    const parts = [];
+    const maxSize = Number(counts.EXCEEDS_MAX_SIZE || 0);
+    const totalLimit = Number(counts.TOTAL_LIMIT_EXCEEDED || 0);
+    const googleApp = Number(counts.UNSUPPORTED_GOOGLE_APP || 0);
+    const inaccessible =
+      Number(counts.HTTP_403 || 0) +
+      Number(counts.HTTP_404 || 0) +
+      Number(counts.DRIVE_ID_NOT_ALLOWED || 0);
+
+    let accounted = maxSize + totalLimit + googleApp + inaccessible;
+    if (maxSize > 0) {
+      parts.push(
+        getLocaleMessage('exportWarnReasonMaxSize', '{n} exceeded the 80 MB limit').replace('{n}', String(maxSize))
+      );
+    }
+    if (totalLimit > 0) {
+      parts.push(
+        getLocaleMessage('exportWarnReasonTotalLimit', '{n} exceeded the 400 MB archive limit').replace('{n}', String(totalLimit))
+      );
+    }
+    if (googleApp > 0) {
+      parts.push(
+        getLocaleMessage('exportWarnReasonGoogleApp', '{n} unsupported Google Workspace file(s)').replace('{n}', String(googleApp))
+      );
+    }
+    if (inaccessible > 0) {
+      parts.push(
+        getLocaleMessage('exportWarnReasonInaccessible', '{n} deleted or inaccessible Drive file(s)').replace('{n}', String(inaccessible))
+      );
+    }
+
+    let otherCount = 0;
+    const keys = Object.keys(counts);
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      const v = Number(counts[k] || 0);
+      if (v <= 0) continue;
+      if (
+        k === 'EXCEEDS_MAX_SIZE' ||
+        k === 'TOTAL_LIMIT_EXCEEDED' ||
+        k === 'UNSUPPORTED_GOOGLE_APP' ||
+        k === 'HTTP_403' ||
+        k === 'HTTP_404' ||
+        k === 'DRIVE_ID_NOT_ALLOWED' ||
+        k === 'ABORTED'
+      ) {
+        continue;
+      }
+      otherCount += v;
+    }
+    if (otherCount > 0 || (parts.length === 0 && accounted === 0)) {
+      const fallbackN = otherCount > 0 ? otherCount : 1;
+      parts.push(
+        getLocaleMessage('exportWarnReasonOther', '{n} attachment(s) could not be downloaded').replace('{n}', String(fallbackN))
+      );
+    }
+
+    const uiLang =
+      typeof chrome !== 'undefined' && chrome.i18n && typeof chrome.i18n.getUILanguage === 'function'
+        ? String(chrome.i18n.getUILanguage() || '').toLowerCase()
+        : '';
+    const sep = uiLang.startsWith('zh') || uiLang.startsWith('ja') ? '、' : ', ';
+    const joined = parts.join(sep);
+    return getLocaleMessage('exportWarnSkippedSubSuffix', '{reasons}, noted in the Markdown.').replace('{reasons}', joined);
+  }
+
+  function notifySkipped(successCount, skippedTotal, reasonCounts, options = {}) {
     if (skippedTotal <= 0) return;
     const counts = reasonCounts || {};
+    const opts = options && typeof options === 'object' ? options : {};
+    const isVaultMode = opts.mode === 'vault';
+    const isObsidianUriMode = opts.mode === 'obsidian_uri';
+    const isObsidianAccent = isVaultMode || isObsidianUriMode;
+    const savedAsZip = Boolean(opts.savedAsZip);
+    const onRetry = typeof opts.onRetry === 'function' ? opts.onRetry : null;
+    const onDownloadZip = typeof opts.onDownloadZip === 'function' ? opts.onDownloadZip : null;
+    const onOpenInObsidian = isVaultMode && typeof opts.onOpenInObsidian === 'function' ? opts.onOpenInObsidian : null;
+
+    const refreshLabel = getLocaleMessage('exportWarnRefreshBtn', 'Refresh');
+    const retryDownloadLabel = getLocaleMessage('exportWarnRetryDownloadBtn', 'Retry download');
+    const retryExportLabel = getLocaleMessage('exportWarnRetryExportBtn', 'Retry export');
+    const downloadZipLabel = getLocaleMessage('exportWarnDownloadZipBtn', 'Download ZIP');
+    const openInObsidianLabel = getLocaleMessage('obsidianOpenInApp', 'Open in Obsidian');
+
+    const triggerReload = () => {
+      try {
+        if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+          window.location.reload();
+        }
+      } catch (e) {}
+    };
+
+    const vaultWriteFailedCount = Number(counts.VAULT_ASSET_WRITE_ERROR || 0);
+    let retryableDownloadCount = 0;
+    const countKeys = Object.keys(counts);
+    for (let i = 0; i < countKeys.length; i++) {
+      const k = countKeys[i];
+      if (isRetryableDownloadReason(k)) {
+        retryableDownloadCount += Number(counts[k] || 0);
+      }
+    }
+
+    let message = '';
+    let subMessage = '';
+    let leftAction = null;
+    let actions = [];
+    let durationMs = 0;
+
     if (counts.AUTH_EXPIRED > 0) {
-      showExportToast(
-        getLocaleMessage(
-          'exportDriveAuthExpired',
-          'Drive session expired; please refresh the page and retry.'
-        ),
-        true
+      // P1: Drive 401 session expired
+      if (isVaultMode) {
+        message = getLocaleMessage('exportWarnVaultExpiredTitle', 'Note saved — Drive session expired');
+        subMessage = getLocaleMessage(
+          'exportWarnVaultExpiredSub',
+          'Refresh and export again to automatically update with attachments.'
+        );
+        if (onOpenInObsidian) {
+          leftAction = {
+            label: openInObsidianLabel,
+            variant: 'outlined',
+            onClick: (dismiss) => {
+              dismiss();
+              onOpenInObsidian();
+            }
+          };
+        }
+      } else if (isObsidianUriMode) {
+        message = getLocaleMessage('exportWarnObsidianUriExpiredTitle', 'Sent to Obsidian — cloud attachments failed');
+        subMessage = getLocaleMessage(
+          'exportWarnVaultExpiredSub',
+          'Refresh and export again to automatically update with attachments.'
+        );
+      } else {
+        message = getLocaleMessage('exportWarnZipExpiredTitle', 'Saved Markdown — Drive session expired');
+        subMessage = getLocaleMessage(
+          'exportWarnZipExpiredSub',
+          'Refresh this page and download again to include attachments.'
+        );
+      }
+      actions = [
+        {
+          label: refreshLabel,
+          variant: 'primary',
+          onClick: (dismiss) => {
+            dismiss();
+            triggerReload();
+          }
+        }
+      ];
+      durationMs = 0;
+    } else if (counts.NO_AUTH_TOKEN > 0) {
+      // P2: Drive session not ready
+      if (isVaultMode) {
+        message = getLocaleMessage('exportWarnVaultNotReadyTitle', 'Note saved — attachments not ready');
+        subMessage = getLocaleMessage(
+          'exportWarnVaultNotReadySub',
+          'Scroll to an attachment or refresh, then export again to include files.'
+        );
+        if (onOpenInObsidian) {
+          leftAction = {
+            label: openInObsidianLabel,
+            variant: 'outlined',
+            onClick: (dismiss) => {
+              dismiss();
+              onOpenInObsidian();
+            }
+          };
+        }
+      } else if (isObsidianUriMode) {
+        message = getLocaleMessage('exportWarnObsidianUriNotReadyTitle', 'Sent to Obsidian — cloud attachments not ready');
+        subMessage = getLocaleMessage(
+          'exportWarnVaultNotReadySub',
+          'Scroll to an attachment or refresh, then export again to include files.'
+        );
+      } else {
+        message = getLocaleMessage('exportWarnZipNotReadyTitle', 'Saved Markdown — attachments not ready');
+        subMessage = getLocaleMessage(
+          'exportWarnZipNotReadySub',
+          'Scroll to an attachment in the chat or refresh, then download again.'
+        );
+      }
+      actions = [
+        {
+          label: refreshLabel,
+          variant: 'primary',
+          onClick: (dismiss) => {
+            dismiss();
+            triggerReload();
+          }
+        }
+      ];
+      durationMs = 0;
+    } else if (isVaultMode && vaultWriteFailedCount > 0) {
+      // P3: Obsidian Vault local attachment write failed (Vault-exclusive)
+      message = getLocaleMessage(
+        'exportWarnVaultWriteTitle',
+        "Note saved — {n} attachment(s) couldn't save"
+      ).replace('{n}', String(skippedTotal));
+      subMessage = getLocaleMessage(
+        'exportWarnVaultWriteSub',
+        'Folder access may be busy or restricted. Retry export or download as ZIP.'
       );
-      return;
-    }
-    if (successCount === 0 && counts.NO_AUTH_TOKEN > 0) {
-      showExportToast(
-        getLocaleMessage(
-          'exportNoDriveToken',
-          'Drive session not ready; please scroll to an attachment or refresh and retry.'
-        ),
-        true
-      );
-      return;
-    }
-    if (successCount === 0 && counts.VAULT_ASSET_WRITE_ERROR > 0) {
-      const template = getLocaleMessage(
-        'exportVaultAssetsWriteFailed',
-        'Saved Markdown only; {skipped} attachment(s) could not be written to your Obsidian Vault.'
-      );
-      showExportToast(template.replace('{skipped}', String(skippedTotal)), true);
-      return;
-    }
-    if (successCount === 0) {
-      const template = getLocaleMessage(
-        'exportAllSkipped',
-        'Saved Markdown only; {skipped} attachment(s) could not be downloaded.'
-      );
-      showExportToast(template.replace('{skipped}', String(skippedTotal)), true);
+      if (onOpenInObsidian) {
+        leftAction = {
+          label: openInObsidianLabel,
+          variant: 'outlined',
+          onClick: (dismiss) => {
+            dismiss();
+            onOpenInObsidian();
+          }
+        };
+      }
+      if (onDownloadZip) {
+        actions.push({
+          label: downloadZipLabel,
+          variant: 'outlined',
+          onClick: (dismiss) => {
+            dismiss();
+            onDownloadZip();
+          }
+        });
+      }
+      if (onRetry) {
+        actions.push({
+          label: retryExportLabel,
+          variant: 'primary',
+          onClick: (dismiss) => {
+            dismiss();
+            onRetry();
+          }
+        });
+      }
+      durationMs = 0;
+    } else if (retryableDownloadCount > 0) {
+      // P4/P5-A: Retryable transient network / timeout / rate-limit failure
+      if (isVaultMode) {
+        message = getLocaleMessage(
+          'exportWarnVaultRetryTitle',
+          'Note saved — {n} attachment(s) failed'
+        ).replace('{n}', String(skippedTotal));
+        subMessage = getLocaleMessage(
+          'exportWarnVaultRetrySub',
+          'A temporary network issue occurred. Retry to fill in the missing files.'
+        );
+        if (onOpenInObsidian) {
+          leftAction = {
+            label: openInObsidianLabel,
+            variant: 'outlined',
+            onClick: (dismiss) => {
+              dismiss();
+              onOpenInObsidian();
+            }
+          };
+        }
+        if (onRetry) {
+          actions.push({
+            label: retryExportLabel,
+            variant: 'primary',
+            onClick: (dismiss) => {
+              dismiss();
+              onRetry();
+            }
+          });
+        }
+      } else if (isObsidianUriMode) {
+        message = getLocaleMessage(
+          'exportWarnObsidianUriRetryTitle',
+          'Sent to Obsidian — {n} attachment(s) failed'
+        ).replace('{n}', String(skippedTotal));
+        subMessage = getLocaleMessage(
+          'exportWarnVaultRetrySub',
+          'A temporary network issue occurred. Retry export to fill in the missing files.'
+        );
+        if (onRetry) {
+          actions.push({
+            label: retryExportLabel,
+            variant: 'primary',
+            onClick: (dismiss) => {
+              dismiss();
+              onRetry();
+            }
+          });
+        }
+      } else {
+        const titleKey = savedAsZip ? 'exportWarnZipRetryTitle' : 'exportWarnMdRetryTitle';
+        const titleFallback = savedAsZip
+          ? 'ZIP downloaded — {n} attachment(s) failed'
+          : 'Saved Markdown — {n} attachment(s) failed';
+        message = getLocaleMessage(titleKey, titleFallback).replace('{n}', String(skippedTotal));
+        subMessage = getLocaleMessage(
+          'exportWarnZipRetrySub',
+          'A temporary network issue occurred. Missing items are noted in the Markdown.'
+        );
+        if (onRetry) {
+          actions.push({
+            label: retryDownloadLabel,
+            variant: 'primary',
+            onClick: (dismiss) => {
+              dismiss();
+              onRetry();
+            }
+          });
+        }
+      }
+      durationMs = 0;
     } else {
-      const template = getLocaleMessage(
-        'exportPartialSkipped',
-        'Exported with {ok} attachment(s); {skipped} skipped or failed.'
-      );
-      showExportToast(
-        template.replace('{ok}', String(successCount)).replace('{skipped}', String(skippedTotal)),
-        true
-      );
+      // P4/P5-B: Non-retryable hard limits (size / deleted / unsupported Google Workspace)
+      if (isVaultMode) {
+        message = getLocaleMessage(
+          'exportWarnVaultSkippedTitle',
+          'Saved to Vault ({n} skipped)'
+        ).replace('{n}', String(skippedTotal));
+        if (onOpenInObsidian) {
+          actions.push({
+            label: openInObsidianLabel,
+            variant: 'primary',
+            onClick: (dismiss) => {
+              dismiss();
+              onOpenInObsidian();
+            }
+          });
+        }
+      } else if (isObsidianUriMode) {
+        message = getLocaleMessage(
+          'exportWarnObsidianUriSkippedTitle',
+          'Sent to Obsidian ({n} skipped)'
+        ).replace('{n}', String(skippedTotal));
+      } else {
+        const titleKey = savedAsZip ? 'exportWarnZipSkippedTitle' : 'exportWarnMdSkippedTitle';
+        const titleFallback = savedAsZip
+          ? 'ZIP downloaded ({n} skipped)'
+          : 'Saved Markdown ({n} skipped)';
+        message = getLocaleMessage(titleKey, titleFallback).replace('{n}', String(skippedTotal));
+      }
+      subMessage = buildHardLimitReasonsSummary(counts);
+      durationMs = 6000;
     }
+
+    const Obsidian = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Obsidian;
+    if (Obsidian && typeof Obsidian.showActionToast === 'function') {
+      if (typeof Obsidian.hideActionToast === 'function') {
+        Obsidian.hideActionToast('aise-obsidian-saved-toast', true);
+        Obsidian.hideActionToast('aise-obsidian-fallback-toast', true);
+        Obsidian.hideActionToast('aise-obsidian-unsupported-toast', true);
+        Obsidian.hideActionToast('aise-no-data-toast', true);
+      }
+      Obsidian.showActionToast({
+        id: 'aise-export-warning-toast',
+        tone: 'warning',
+        accent: isObsidianAccent ? 'obsidian' : 'zip',
+        iconName: 'warningTriangle',
+        message,
+        subMessage,
+        leftAction,
+        actions,
+        durationMs
+      });
+      return;
+    }
+
+    showExportToast(message, true);
   }
 
   /**
@@ -579,6 +905,11 @@
       }
     }
     hideExportProgressCard({ clearState: true, target: 'markdown' });
+    const Obsidian = global.__AIStudioEnhancer__ && global.__AIStudioEnhancer__.Obsidian;
+    if (Obsidian && typeof Obsidian.hideActionToast === 'function') {
+      Obsidian.hideActionToast('aise-export-warning-toast', true);
+      Obsidian.hideActionToast('aise-no-data-toast', true);
+    }
     setExportButtonState('idle');
     return hadActive;
   }
@@ -630,13 +961,27 @@
     const promptTitle = global.__AIStudioEnhancer__.State.getTitle();
 
     if (!conversationHistory || conversationHistory.length === 0) {
-      alert(chrome.i18n.getMessage('errorNoDataSource'));
+      if (Obsidian && typeof Obsidian.showNoDataToast === 'function') {
+        Obsidian.showNoDataToast('zip');
+      } else {
+        showExportToast(
+          getLocaleMessage('errorNoDataSource', 'Failed to get conversation data source!'),
+          true
+        );
+      }
       return;
     }
 
     const exportId = `aise_exp_${Date.now()}_${++exportSeq}`;
     const runEpoch = ++exportEpoch;
     const abortController = new AbortController();
+    const startUrl = typeof window !== 'undefined' && window.location ? window.location.href : '';
+    const retryDownloadOnSameRoute = () => {
+      if (startUrl && typeof window !== 'undefined' && window.location && window.location.href !== startUrl) {
+        return;
+      }
+      exportToMarkdown(safeOptions);
+    };
     const isAborted = () => abortController.signal.aborted || exportEpoch !== runEpoch;
     activeExport = { abortController, exportId };
 
@@ -748,7 +1093,11 @@
 
       if (successCount === 0) {
         downloadMarkdownFile(markdown, `${safeTitle}.md`);
-        notifySkipped(successCount, skippedTotal, reasonCounts);
+        notifySkipped(successCount, skippedTotal, reasonCounts, {
+          mode: 'zip',
+          savedAsZip: false,
+          onRetry: retryDownloadOnSameRoute
+        });
         // Do not flash a green success checkmark when all attachments failed
         didSucceed = false;
         return;
@@ -775,7 +1124,11 @@
       triggerBlobDownload(zipBlob, zipFilename);
 
       if (skippedTotal > 0) {
-        notifySkipped(successCount, skippedTotal, reasonCounts);
+        notifySkipped(successCount, skippedTotal, reasonCounts, {
+          mode: 'zip',
+          savedAsZip: true,
+          onRetry: retryDownloadOnSameRoute
+        });
       }
       markSuccess(zipFilename);
     } catch (err) {
