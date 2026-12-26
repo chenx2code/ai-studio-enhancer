@@ -44,7 +44,7 @@
       obsidianModalSetDefault: '记住设置，下次不再询问',
       obsidianVaultTitle: 'Obsidian 仓库',
       obsidianVaultDesc: '留空则导出至当前活动仓库',
-      obsidianVaultRestoreBtn: '连接仓库',
+      obsidianVaultRestoreBtn: '关联仓库',
       obsidianModalIncludeAtt: '包含附件',
       obsidianModalSelectVaultPlaceholder: '选择你的仓库文件夹',
       obsidianModalPickFolder: '选择目录',
@@ -97,7 +97,7 @@
       obsidianModalSetDefault: '記住設定，下次不再詢問',
       obsidianVaultTitle: 'Obsidian 保管庫',
       obsidianVaultDesc: '留空則匯出至目前使用中的保管庫',
-      obsidianVaultRestoreBtn: '連接保管庫',
+      obsidianVaultRestoreBtn: '連結保管庫',
       obsidianModalIncludeAtt: '包含附件',
       obsidianModalSelectVaultPlaceholder: '選擇你的保管庫資料夾',
       obsidianModalPickFolder: '選擇資料夾',
@@ -150,7 +150,7 @@
       obsidianModalSetDefault: '設定を記憶して次回から確認しない',
       obsidianVaultTitle: 'Obsidian Vault',
       obsidianVaultDesc: '空欄の場合はアクティブな Vault を使用',
-      obsidianVaultRestoreBtn: 'Vault を接続',
+      obsidianVaultRestoreBtn: '保管庫を連携',
       obsidianModalIncludeAtt: '添付ファイルを含める',
       obsidianModalSelectVaultPlaceholder: 'Vault フォルダを選択',
       obsidianModalPickFolder: 'フォルダを選択',
@@ -203,7 +203,7 @@
       obsidianModalSetDefault: '설정을 기억하고 다시 묻지 않기',
       obsidianVaultTitle: 'Obsidian Vault',
       obsidianVaultDesc: '비워 두면 활성 Vault 사용',
-      obsidianVaultRestoreBtn: 'Vault 연결',
+      obsidianVaultRestoreBtn: '보관함 연결',
       obsidianModalIncludeAtt: '첨부 파일 포함',
       obsidianModalSelectVaultPlaceholder: 'Vault 폴더 선택',
       obsidianModalPickFolder: '폴더 선택',
@@ -1931,7 +1931,7 @@
         vaultBoxValue.title = '';
         vaultBoxValue.classList.remove('is-hidden');
         vaultBoxValue.classList.add('is-placeholder');
-        vaultActionBtn.textContent = strings.obsidianModalPickFolder;
+        vaultActionBtn.textContent = strings.obsidianVaultRestoreBtn;
         vaultActionBtn.dataset.action = 'pick';
         vaultActionBtn.classList.remove('is-hidden');
       }

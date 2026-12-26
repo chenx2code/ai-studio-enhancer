@@ -54,7 +54,7 @@ const I18N_STRINGS = {
     obsidianVaultZipDesc: '当前使用 Obsidian ZIP 导出',
     obsidianVaultUnboundPill: '未设置',
     obsidianVaultClearTooltip: '解除绑定，下次导出重新选择目录',
-    obsidianVaultRestoreBtn: '连接仓库',
+    obsidianVaultRestoreBtn: '关联仓库',
     obsidianDuplicatePolicyTitle: '已有笔记时',
     obsidianDuplicatePolicyDesc: '同文件夹中已存在当前对话',
     obsidianPolicyOverwrite: '更新',
