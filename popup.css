@@ -591,12 +591,24 @@ body {
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
+  line-height: 1;
   white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+/* Trim asymmetric font ascent/descent inside the button (e.g. Microsoft YaHei / Segoe UI). */
+@supports (text-box: trim-both cap alphabetic) {
+  .feedback-copy-btn {
+    display: block;
+    height: auto;
+    padding-block: 7.5px;
+    text-align: center;
+    text-box: trim-both cap alphabetic;
+  }
 }
 
 .feedback-copy-btn:hover {
