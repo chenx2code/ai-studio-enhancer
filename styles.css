@@ -72,8 +72,8 @@
   --aise-vault-accent-text: #7c3aed;
   --aise-vault-accent-hover-bg: rgba(124, 58, 237, 0.08);
   --aise-vault-amber-text: #b45309;
-  --aise-chip-active-bg: rgba(124, 58, 237, 0.1);
-  --aise-chip-active-border: #7c3aed;
+  --aise-chip-active-bg: rgba(124, 58, 237, 0.08);
+  --aise-chip-active-border: rgba(124, 58, 237, 0.45);
   --aise-chip-active-text: #7c3aed;
   --aise-checkbox-border: #9ca3af;
   --aise-btn-secondary-border-hover: #c5cdd8;
@@ -163,8 +163,8 @@
     --aise-vault-accent-text: #c4b5fd;
     --aise-vault-accent-hover-bg: rgba(167, 139, 250, 0.14);
     --aise-vault-amber-text: #fdd663;
-    --aise-chip-active-bg: rgba(167, 139, 250, 0.16);
-    --aise-chip-active-border: #a78bfa;
+    --aise-chip-active-bg: rgba(167, 139, 250, 0.14);
+    --aise-chip-active-border: rgba(167, 139, 250, 0.5);
     --aise-chip-active-text: #c4b5fd;
     --aise-checkbox-border: #6e7278;
     --aise-btn-secondary-border-hover: #52565c;
@@ -258,8 +258,8 @@ body[data-theme="dark"],
   --aise-vault-accent-text: #c4b5fd;
   --aise-vault-accent-hover-bg: rgba(167, 139, 250, 0.14);
   --aise-vault-amber-text: #fdd663;
-  --aise-chip-active-bg: rgba(167, 139, 250, 0.16);
-  --aise-chip-active-border: #a78bfa;
+  --aise-chip-active-bg: rgba(167, 139, 250, 0.14);
+  --aise-chip-active-border: rgba(167, 139, 250, 0.5);
   --aise-chip-active-text: #c4b5fd;
   --aise-checkbox-border: #6e7278;
   --aise-btn-secondary-border-hover: #52565c;
@@ -1348,7 +1348,7 @@ button[ms-button]#catalog-toggle-btn.ms-button-primary:not([aria-disabled="true"
 .enhancer-modal-chip {
   background-color: var(--catalog-badge-bg);
   color: var(--catalog-text-secondary);
-  border: 1px solid var(--catalog-border);
+  border: 1px solid transparent;
   border-radius: 12px;
   padding: 3px 9px;
   font-size: 11.5px;
@@ -1361,18 +1361,10 @@ button[ms-button]#catalog-toggle-btn.ms-button-primary:not([aria-disabled="true"
 }
 
 .enhancer-modal-chip:hover {
-  background-color: rgba(124, 58, 237, 0.1);
-  border-color: #7c3aed;
-  color: #7c3aed;
+  background-color: var(--aise-chip-active-bg);
+  border-color: var(--aise-chip-active-border);
+  color: var(--aise-chip-active-text);
   transform: translateY(-0.5px);
-}
-
-@media (prefers-color-scheme: dark) {
-  .enhancer-modal-chip:hover {
-    background-color: rgba(167, 139, 250, 0.14);
-    border-color: #a78bfa;
-    color: #a78bfa;
-  }
 }
 
 /* Modal Checkbox Row (Set as default) */
