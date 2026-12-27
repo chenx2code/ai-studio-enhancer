@@ -12,8 +12,8 @@
     "description": "瀏覽器工具列圖示提示文字（22 字元）。"
   },
   "extensionDescription": {
-    "message": "強化 Google AI Studio 體驗的擴充功能：提供長對話側邊欄大綱與快速導覽，支援一鍵儲存並備份聊天紀錄為 Markdown 與 Obsidian（可選擇包含思考過程）、輸入框上下鍵重複使用歷史提示詞，並於背景分頁回覆完成時自動提醒。",
-    "description": "應用程式商店簡短說明（122/132 字元）。"
+    "message": "強化 Google AI Studio 使用體驗：提供長對話側邊欄大綱與快速導覽，一鍵儲存備份含圖片、影音、檔案與思考過程的聊天紀錄（Markdown/ZIP），支援直存 Obsidian 本機保管庫、上下鍵重複使用歷史提示詞，並於背景回覆完成時自動提醒。",
+    "description": "應用程式商店簡短說明（128/132 字元）。"
   },
   "tooltipDownloadMarkdown": {
     "message": "將對話下載為 Markdown 檔案 (.md)",

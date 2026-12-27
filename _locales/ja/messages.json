@@ -12,8 +12,8 @@
     "description": "ブラウザツールバーのホバーツールチップ（26 文字）。"
   },
   "extensionDescription": {
-    "message": "Google AI Studio を快適にする拡張機能。サイドバーの会話アウトライン表示、チャットの Markdown・Obsidian へのワンクリック保存・書き出し（思考プロセス出力可）、上下キーでの履歴再利用、バックグラウンド時のデスクトップ通知に対応。",
-    "description": "ストア用短い説明（130/132 文字）。"
+    "message": "Google AI Studio 用拡張機能。長文チャットのアウトライン（TOC）・高速ジャンプ、思考プロセスや画像・ファイルを含む Markdown/ZIP 保存、Obsidian 保管庫へ直接書き出し、プロンプト履歴再利用、デスクトップ通知に対応。",
+    "description": "ストア用短い説明（126/132 文字）。"
   },
   "tooltipDownloadMarkdown": {
     "message": "会話を Markdown (.md) でダウンロード",
