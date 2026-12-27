@@ -12,8 +12,8 @@
     "description": "Hover tooltip on the browser toolbar icon."
   },
   "extensionDescription": {
-    "message": "Boost Google AI Studio with sidebar TOC navigation, 1-click save to Markdown & Obsidian, prompt history, and desktop notifications.",
-    "description": "Store short description (131/132 chars)."
+    "message": "Sidebar TOC for Google AI Studio: Markdown & ZIP download with images/files, Obsidian Vault export, prompt history & desktop alerts.",
+    "description": "Store short description (132/132 chars)."
   },
   "tooltipDownloadMarkdown": {
     "message": "Download conversation as Markdown (.md)",
