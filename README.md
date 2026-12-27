@@ -1,7 +1,7 @@
 <div align="center">
   <img src="https://raw.githubusercontent.com/chenx2code/ai-studio-enhancer/master/icons/icon128.png" width="100" alt="AI Studio Enhancer Logo" />
   <h1>AI Studio Enhancer</h1>
-  <p><b>Chat outline, Markdown, Obsidian export & notifications for Google AI Studio</b></p>
+  <p><b>Chat outline, Markdown/ZIP download, Obsidian Vault export, prompt history & notifications for Google AI Studio</b></p>
   <p>English · <a href="README_zh-CN.md">简体中文</a> · <a href="README_zh-TW.md">繁體中文</a> · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
   <p>
     <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
@@ -13,7 +13,7 @@
 
 ---
 
-**AI Studio Enhancer** is a browser extension built for Google AI Studio (available for Google Chrome and Microsoft Edge). It delivers a floating sidebar outline for long conversation navigation, structured Markdown export, seamless 1-click Obsidian sync, terminal-like prompt history recall, and background completion alerts—elevating your conversation archiving, knowledge management, and daily workflows.
+**AI Studio Enhancer** is a browser extension built for Google AI Studio (available for Google Chrome and Microsoft Edge). It delivers a floating sidebar outline for long conversation navigation, structured Markdown and complete ZIP downloads with bundled attachments, 1-click Obsidian Vault export, terminal-like prompt history recall, and background completion alerts—elevating your conversation archiving, knowledge management, and daily workflows.
 
 https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
@@ -23,10 +23,10 @@ https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
 ### 1. Conversation Outline and Quick Navigation
 
-A collapsable sidebar outline to eliminate endless scrolling through multi-turn chats.
+A collapsible sidebar outline to eliminate endless scrolling through multi-turn chats.
 
 * **Sidebar Outline Panel:** Click the list icon in the toolbar to slide out the outline, displaying chronological user prompt previews.
-* **Intelligent Attachment Badges:** Accurately identifies and badges file attachments, including `[Image]`, `[PDF File]`, `[Markdown File]`, `[Audio File]`, `[YouTube Video]`, and generic documents `[Document]`.
+* **Intelligent Attachment Badges:** Accurately identifies and badges file attachments with short uppercase tags such as `[IMG]`, `[VIDEO]`, `[PDF]`, `[MD]`, `[DOC]`, `[XLSX]`, `[PPT]`, `[YT]` (YouTube video with URL tooltip), `[FOLDER]`, and generic `[FILE]`.
 * **Smooth High-Speed Cruise & Stabilization:** Click any outline entry to smoothly scroll to the target turn with blue highlight feedback and landing stabilization.
 * **Scroll-to-Bottom Floating Button:** When reviewing past turns, a floating button appears automatically in the lower right. Click it to return immediately to the latest response.
 * **Keyboard Accessibility:** Use the Tab key to cycle through outline items, and press Enter or Space to jump.
@@ -40,18 +40,20 @@ A collapsable sidebar outline to eliminate endless scrolling through multi-turn 
 
 ---
 
-### 2. Markdown Export
+### 2. Markdown & Complete ZIP Download (Images, Audio, Video & Files)
 
-Export full conversations into well-structured, standardized `.md` files with support for code blocks, tables, LaTeX math, and attachment badges.
+Download clean `.md` files—or package your full conversation alongside **uploaded images, audio, videos, PDFs, code, and Google Drive files** into a local `.zip` archive—with full support for code blocks, tables, and LaTeX math.
 
-* **One-Click Download:** Click the download icon in the toolbar to save a `.md` file named after your conversation title.
-* **Smart Heading Demotion:** To avoid polluting outline trees in Typora, VS Code, or Obsidian, headings inside AI responses are dynamically demoted to level 3 (`###`) and below. Comments inside code blocks remain strictly intact.
+* **One-Click Bundled Download:** Click the download icon in the toolbar to save your conversation. With **Bundle attachments (ZIP)** enabled by default (toggleable in settings), AI Studio Enhancer downloads and bundles images, audio, videos, PDFs, documents, and Google Drive files (automatically exporting Google Docs, Sheets, and Slides as `.docx`, `.xlsx`, and `.pptx`) into `<Title>.zip` with zero extra permissions. Text-only conversations automatically skip zipping and download a single `.md` file.
+* **Live Progress & Cancellable Exports:** Displays a live export progress card while downloading attachments, with one-click cancellation and automatic retries for transient Google Drive errors.
+* **Smart Heading Demotion:** To avoid polluting outline trees in Typora, VS Code, or Obsidian, headings inside AI responses are dynamically demoted to level 3 (`###`) and below. `#` comments inside code blocks remain strictly intact.
 * **Customizable Export Fields:** Toggle the following items in the extension settings popup:
   * Prompt sequence numbers (e.g. `## 1. User Prompt`)
   * Model thought reasoning process
   * Original chat URL
   * Active Google account email
-* **Compact Attachment Grouping:** Prompts containing multiple images or file attachments are grouped and formatted cleanly per round.
+  * **Bundle attachments (ZIP)**
+* **Clear Boundaries (Saved Locally vs. Linked):** Individual files are capped at **80 MB** and total attachments per archive at **400 MB** to keep the browser responsive (oversized items are skipped with a clear notice). YouTube videos are preserved as clickable links.
 
 > <details>
 > <summary><b>Watch Full Demo</b> &nbsp;<code>0:17</code> &nbsp;·&nbsp; Click to expand</summary>
@@ -62,15 +64,17 @@ Export full conversations into well-structured, standardized `.md` files with su
 
 ---
 
-### 3. 1-Click Export to Obsidian
+### 3. 1-Click Export to Obsidian (Save Directly to Vault & Obsidian ZIP)
 
-Directly transfer conversations into your local Obsidian vault via the official Obsidian URI protocol without manual copy-pasting or file creation.
+Send plain-text notes quickly or archive full conversations—including **images, audio, videos, PDFs, and Google Drive attachments**—straight into your local Obsidian Vault.
 
-* **Official URI Protocol Dispatch:** Uses `obsidian://new` to communicate with the local Obsidian desktop client. Oversized conversations automatically use a fast clipboard transit route to prevent URL truncation.
-* **Custom Destination Folder:** Specify any target folder (e.g. `AI Studio` or `Work/AI`); non-existent subfolders are automatically created by Obsidian.
-* **Quick History Chips:** Automatically remembers recently used folders. Click any chip to fill the input instantly.
-* **Default Folder and Silent Export:** Check "Set as default folder and do not ask again" in the modal or popup settings to export directly on subsequent clicks.
-* **Target Vault Selection:** Configure a specific Vault name in settings, or leave blank to write into your currently active Obsidian vault.
+* **Three Seamless Export Modes:**
+  * **Save Directly to Vault (Recommended):** Bind your local Obsidian Vault folder once to save `<Note>.md` and `./assets/<Note>/` (with **Attachments** enabled by default) directly into your chosen subfolder, with one-click **Open in Obsidian**. When a local folder is bound, plain-text conversations also save directly into your Vault.
+  * **Obsidian ZIP (Extract & Drop):** Designed for macOS iCloud Vaults, protected system folders, or browsers without direct folder saving. Unlike regular ZIP downloads (which wrap files inside a `<Title>/` folder), an Obsidian ZIP extracts straight into your target note folder with no manual reorganization needed, producing the exact same layout as saving directly to your Vault. (When a chat has no attachments and no local folder is bound, single-file zipping is skipped and the note transfers via `obsidian://new`.)
+  * **`obsidian://` URI (Plain Text):** Used when **Attachments** is unchecked—or when a chat has no attachments—and no local folder is bound. Sends Markdown via the official `obsidian://new` clipboard route (Obsidian 1.7.2+) with zero setup, and lets you specify a target Vault name in settings (leave blank for the active Vault).
+* **Duplicate Policy (Update vs. Copy):** Saved conversations record `chat_id` in YAML Frontmatter. When saving directly to a local Vault, re-exporting to the same folder automatically recognizes whether an existing note belongs to the same conversation—choose **Update** (overwrites `<Note>.md` in place) or **Copy** (appends ` (2)`, ` (3)` to keep older snapshots). If you have already added manual notes, custom tags, or `[[backlinks]]` in Obsidian, choose **Copy** or rename the title to avoid overwriting your edits. Different conversations that share the same title are always saved as numbered copies so they never overwrite each other.
+* **Custom Title, Folder & Silent Export:** Customize the note title, destination folder (e.g. `AI Studio` or `Work/AI`), and recent folder chips in the export dialog. Check **"Remember settings and don't ask again"** (or turn off **"Ask before each export"** in settings) for one-click silent exports.
+* **Built-In Export Guide:** Click the `?` icon next to **Obsidian Settings** (or **Learn more** on any fallback notice) to view folder layouts, permissions, and troubleshooting anytime—no internet connection required.
 
 > <details>
 > <summary><b>Watch Full Demo</b> &nbsp;<code>0:22</code> &nbsp;·&nbsp; Click to expand</summary>
@@ -95,7 +99,7 @@ Brings the terminal's intuitive `ArrowUp` / `ArrowDown` command recall into the 
 
 Free yourself to switch tabs during long generations. Receive native desktop notifications as soon as the model finishes.
 
-* **Generation Completion Alert:** Sends an OS desktop alert when generation finishes. Clicking the notification focuses the corresponding tab.
+* **Generation Completion Alert:** Sends an OS desktop alert when generation finishes. Clicking the notification focuses the corresponding browser window and tab.
 * **Smart Do-Not-Disturb:** Only triggers when the tab is blurred (e.g. switched tabs, minimized, or working on another monitor). It will never interrupt you while actively looking at the page.
 * **Conversation Title Context:** Includes the current conversation title so you know which task finished when juggling multiple chats.
 
@@ -103,11 +107,12 @@ Free yourself to switch tabs during long generations. Receive native desktop not
 
 ### 6. Personalization Settings Center
 
-Click the extension icon in your browser toolbar to open the configuration popup with instant auto-saving.
+Click the extension icon in your browser toolbar to open the configuration popup with instant auto-saving (localized in English, Simplified Chinese, Traditional Chinese, Japanese, and Korean).
 
-* **Export Preferences:** Toggle thought process, original link, account email, and prompt sequence numbers.
+* **Export Preferences:** Toggle thought process, original link, account email, prompt sequence numbers, and **Bundle attachments (ZIP)** (enabled by default).
 * **Notification Control:** Toggle background generation completion alerts.
-* **Obsidian Preferences:** Toggle folder prompt before export, configure default destination folder, and specify target Vault name.
+* **Obsidian Settings:** Toggle **Ask before each export** and **Attachments** (enabled by default), configure the default destination folder, manage local Vault folder binding or Obsidian ZIP mode, specify a target Vault name for URI mode (leave blank for the active Vault), set the default **When note exists** (`Update` / `Copy`) policy, and open the built-in offline export guide via `?`.
+* **Feedback & Repository:** Copy the support email (`cx2dev@outlook.com`) with one click or jump straight to the GitHub repository from the popup footer.
 
 > <details>
 > <summary><b>Watch Full Demo</b> &nbsp;<code>0:11</code> &nbsp;·&nbsp; Click to expand</summary>
@@ -166,11 +171,16 @@ If you cannot access the official extension stores or prefer installing manually
 
 * **Why does the export button not respond or say conversation not saved?**
   Google AI Studio automatically syncs conversation data to Google Drive in real time. This extension relies on the internal data stream triggered by this auto-save mechanism to capture the complete, lossless conversation history. If you just sent a prompt, wait 1–3 seconds until the cloud save indicator appears near the top (e.g. "Saved to Drive" / cloud icon) before exporting or refreshing the outline.
-
-* **Why does "Export to Obsidian" not open Obsidian?**
-  1-Click Obsidian export requires the Obsidian desktop application installed on your machine. On the first export, your browser may prompt for permission to open the `obsidian://` protocol; click "Allow".
+* **What if my macOS iCloud Vault or a protected system folder cannot be saved to directly?**
+  Chromium security policies block browser extensions from writing directly into iCloud Drive or protected system folders. There is no need to move your Vault—click **Download ZIP once** or **Always use ZIP** on the notification, then extract the Obsidian ZIP straight into your note folder for the exact same result.
+* **Why were some large files, Drive attachments, or YouTube videos not bundled?**
+  Individual files larger than **80 MB** or total attachments exceeding **400 MB** are skipped and marked with a notice. If Google Drive attachments show as not ready or session expired, scroll to an attachment or refresh the page and re-export—with **Update** selected in Obsidian, missing attachments are filled in automatically. YouTube videos are preserved as clickable links rather than downloaded.
+* **Why does "Export to Obsidian" or "Open in Obsidian" not open Obsidian?**
+  Make sure the **Obsidian desktop application (v1.7.2 or later)** is installed, your browser did not block the `obsidian://` protocol prompt, and—when saving directly to a local Vault—the Vault folder has been opened in Obsidian at least once.
+* **Temporary Chat Mode:**
+  In Google AI Studio's **Temporary Chat** mode, the extension intentionally skips UI injection and does not persist Drive file metadata locally.
 * **Browser Compatibility:**
-  Officially supports **Google Chrome** and **Microsoft Edge**, and works on most other Chromium-based browsers (e.g. Brave). Official compatibility for Firefox, Safari, or other non-Chromium browsers is not yet supported.
+  Officially supports **Google Chrome** and **Microsoft Edge**, and works on most other Chromium-based browsers (e.g. Brave, Arc). Official compatibility for Firefox, Safari, or other non-Chromium browsers is not yet supported.
 * **Google AI Studio Interface Changes:**
   The extension depends on Google AI Studio's DOM structure and network responses. Major UI redesigns by Google may affect button placement or outline parsing. If this occurs, please open an Issue and we will update promptly.
 
