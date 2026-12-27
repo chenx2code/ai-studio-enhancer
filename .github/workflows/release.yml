@@ -131,7 +131,11 @@ jobs:
 
                                 ### 📦 Installation
 
-                                **For Chrome/Edge/Chromium browsers:**
+                                **Official Extension Stores (Recommended, auto-updates):**
+                                - [Chrome Web Store](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?utm_source=github&utm_medium=referral&utm_campaign=release_notes)
+                                - [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep)
+
+                                **Manual installation (for Chrome/Edge/Chromium browsers):**
                                 1. Download `ai-studio-enhancer-v${{ env.VERSION }}.zip` below
                                 2. Extract the zip file to a folder
                                 3. Open Chrome and navigate to `chrome://extensions/`
