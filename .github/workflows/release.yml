@@ -36,6 +36,8 @@ jobs:
       build-and-release:
             name: Build and Release
             runs-on: ubuntu-latest
+            permissions:
+                  contents: write
             steps:
                   - name: Check out code
                     uses: actions/checkout@v4
@@ -115,7 +117,7 @@ jobs:
 
                   - name: Create GitHub Release
                     if: steps.check_tag.outputs.tag_exists == 'false'
-                    uses: softprops/action-gh-release@v1
+                    uses: softprops/action-gh-release@v2
                     with:
                           tag_name: v${{ env.VERSION }}
                           name: Release v${{ env.VERSION }}
@@ -143,7 +145,7 @@ jobs:
                                 - [Usage Guide](https://github.com/chenx2code/ai-studio-enhancer#readme)
 
                                 ---
-                                *This extension enhances your Google AI Studio experience with improved clipboard functionality and better user interface.*
+                                *AI Studio Enhancer enhances Google AI Studio with a sidebar chat outline, Markdown/ZIP attachment downloads, Obsidian Vault export, prompt history navigation, and background completion notifications.*
                           files: |
                                 dist/ai-studio-enhancer-v${{ env.VERSION }}.zip
                           draft: false
