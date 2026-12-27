@@ -4,7 +4,7 @@
   <p><b>Google AI Studio 對話目錄、Markdown/ZIP 下載、Obsidian 本機保管庫匯出、提問回溯與背景回覆通知</b></p>
   <p><a href="README.md">English</a> · <a href="README_zh-CN.md">简体中文</a> · 繁體中文 · <a href="README_ja.md">日本語</a> · <a href="README_ko.md">한국어</a></p>
   <p>
-    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
+    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?utm_source=github&utm_medium=referral&utm_campaign=readme_zh_tw"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://badgen.net/edge-addons/v/nckipahndddlakbhjiapfhkpmcaehfep?icon=https%3A%2F%2Fapi.iconify.design%2Fbi%2Fbrowser-edge.svg%3Fcolor%3Dwhite" alt="Microsoft Edge Add-ons Version" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Local--Only-green.svg" alt="Privacy: Local-Only" /></a>
@@ -131,7 +131,7 @@ https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
 最便利的安裝方式，無須開啟開發人員模式，並支援隨商店**於背景自動更新**：
 
-* **Google Chrome：** 前往 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo)，點選 **「加到 Chrome」**（Add to Chrome）。
+* **Google Chrome：** 前往 [Chrome 線上應用程式商店](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?utm_source=github&utm_medium=referral&utm_campaign=readme_zh_tw)，點選 **「加到 Chrome」**（Add to Chrome）。
 * **Microsoft Edge：** 前往 [Microsoft Edge 附加元件](https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep)，點選 **「取得」**（Get）。
 
 安裝完成後，點選瀏覽器工具列右上角的拼圖圖示（擴充功能），找到 **Google AI Studio 對話目錄...**（藍底加號圖示）並將其釘選至工具列，方便隨時檢視狀態與調整設定。

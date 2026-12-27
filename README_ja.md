@@ -4,7 +4,7 @@
   <p><b>Google AI Studio の会話目次・Markdown/ZIP ダウンロード・Obsidian 保管庫エクスポート・プロンプト履歴・完了通知</b></p>
   <p><a href="README.md">English</a> · <a href="README_zh-CN.md">简体中文</a> · <a href="README_zh-TW.md">繁體中文</a> · 日本語 · <a href="README_ko.md">한국어</a></p>
   <p>
-    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
+    <a href="https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?utm_source=github&utm_medium=referral&utm_campaign=readme_ja"><img src="https://badgen.net/chrome-web-store/v/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?icon=chrome" alt="Chrome Web Store Version" /></a>
     <a href="https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep"><img src="https://badgen.net/edge-addons/v/nckipahndddlakbhjiapfhkpmcaehfep?icon=https%3A%2F%2Fapi.iconify.design%2Fbi%2Fbrowser-edge.svg%3Fcolor%3Dwhite" alt="Microsoft Edge Add-ons Version" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" /></a>
     <a href="PRIVACY.md"><img src="https://img.shields.io/badge/Privacy-Local--Only-green.svg" alt="Privacy: Local-Only" /></a>
@@ -131,7 +131,7 @@ https://github.com/user-attachments/assets/e4fc7892-a351-4718-b590-1935acecbd1f
 
 デベロッパーモードを有効にする必要がなく、ストア経由の**自動アップデート**にも対応する最も簡単な方法です。
 
-* **Google Chrome：** [Chrome ウェブストア](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo) にアクセスし、**「Chrome に追加」**をクリックします。
+* **Google Chrome：** [Chrome ウェブストア](https://chromewebstore.google.com/detail/ilomdejhlbkbfmmlakdgbnhbdjgdobmo?utm_source=github&utm_medium=referral&utm_campaign=readme_ja) にアクセスし、**「Chrome に追加」**をクリックします。
 * **Microsoft Edge：** [Microsoft Edge アドオン](https://microsoftedge.microsoft.com/addons/detail/nckipahndddlakbhjiapfhkpmcaehfep) にアクセスし、**「入手」**をクリックします。
 
 インストール後、ブラウザのツールバーにある拡張機能アイコン（パズルピース）をクリックし、**Google AI Studio 目次・...**（青い＋アイコン）をピン留めしておくと、いつでも素早く設定を開けます。
